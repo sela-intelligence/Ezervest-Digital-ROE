@@ -1,0 +1,57 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+    function verifiedMember() {
+      return signedIn() && request.auth.token.email_verified == true;
+    }
+    function isAdmin() {
+      return verifiedMember()
+        && request.auth.token.email == 'kehosea7@gmail.com';
+    }
+
+    match /submissions/{submissionId} {
+      allow create: if signedIn()
+        && submissionId == request.auth.uid
+        && !exists(/databases/$(database)/documents/submissions/$(submissionId))
+        && request.resource.data.keys().hasAll([
+          'ownerUid', 'name', 'nin', 'phone', 'email',
+          'lockPeriod', 'agreement', 'signatureData', 'createdAt',
+          'clientSubmittedAt', 'timezone', 'documentVersion'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'ownerUid', 'name', 'nin', 'phone', 'email',
+          'lockPeriod', 'agreement', 'signatureData', 'createdAt',
+          'clientSubmittedAt', 'timezone', 'documentVersion'
+        ])
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 2
+        && request.resource.data.name.size() <= 120
+        && request.resource.data.nin is string
+        && request.resource.data.nin.size() == 14
+        && request.resource.data.phone is string
+        && request.resource.data.phone.size() >= 7
+        && request.resource.data.phone.size() <= 25
+        && request.resource.data.lockPeriod in ['2 years', '3 years', '5 years']
+        && request.resource.data.agreement == 'YES'
+        && request.resource.data.signatureData is string
+        && request.resource.data.signatureData.size() < 480000
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.clientSubmittedAt is string
+        && request.resource.data.timezone == 'Africa/Kampala'
+        && request.resource.data.documentVersion == 'Ezervest Rules of Engagement Version 1.0';
+
+      allow read: if isAdmin()
+        || (signedIn() && request.auth.uid == submissionId);
+      allow update, delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
