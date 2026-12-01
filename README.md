@@ -3,17 +3,17 @@
 Digital Rules of Engagement signing form for Ezervest (Version 1.0).
 
 ## Structure
-- `public/index.html` – the 8-page signing form (the only website file)
-- `public/documents/` – the 8 governing PDFs linked from the form
-- `firestore.rules` – database security rules (NOT part of the website)
-- `firebase.json` – Firebase configuration
+- `index.html` – the digital Rules of Engagement signing form
+- `portal.html` – the authenticated member portal
+- `verify.html` – verification support page
+- `documents/` – the eight governing PDFs linked from the application
+- `firestore.rules` – Firestore security rules (not part of the website)
+- `firebase.json` – Firebase Hosting and Firestore configuration
 
-## Deploy the website
-Connect this repository to Cloudflare Pages (or any static host) and set:
-- Build command: none
-- Build output directory: `public`
+## Deploy with Firebase Hosting
+The application files are stored at the repository root. The Firebase Hosting configuration therefore publishes the repository root and explicitly excludes Firestore rules, backups and development reports. From the project directory run `firebase deploy --only hosting` after signing in to the correct Firebase account and confirming the project target.
 
-Only the `public/` folder is published, so the rules and this README stay private to the repository.
+For another static host, use the repository root as the output directory. Never publish `firestore.rules`, backups or exported member data.
 
 ## Publish the database rules
 Copy the contents of `firestore.rules` into Firebase Console > Firestore Database > Rules and click Publish. Do this every time the file changes.

@@ -1,7 +1,16 @@
 {
   "hosting": {
-    "public": "public",
-    "ignore": ["**/.*", "**/node_modules/**"],
+    "public": ".",
+    "ignore": [
+      "**/.*",
+      "**/node_modules/**",
+      "firebase.json",
+      "firestore.rules",
+      "README.md",
+      "PHASE*_CHANGE_REPORT.md",
+      "backup/**",
+      "portal.html.original"
+    ],
     "cleanUrls": true
   },
   "firestore": {
