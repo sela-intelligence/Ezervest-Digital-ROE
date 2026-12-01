@@ -161,6 +161,32 @@ body>header{display:none}#app{max-width:none;margin:0;padding:0;min-height:100vh
 .financial-disclaimer{margin:12px 0 0;padding:10px 12px;border-radius:8px;background:#f6f8fb;color:#657187;font-size:10px;line-height:1.55}
 @media(max-width:680px){.financial-snapshot{padding:15px}.financial-snapshot-head{display:block}.financial-snapshot-head button{margin:2px 0 8px}.financial-breakdown{grid-template-columns:1fr}.financial-line{padding:11px 0}.financial-line strong{font-size:13px}}
 
+
+/* Final Overview polish: one consistent type system and a compact greeting banner */
+.overview-head,.overview-head *,.overview-metrics,.overview-metrics *,.overview-columns,.overview-columns *{font-family:Arial,Helvetica,sans-serif!important}
+.overview-head{min-height:0!important;padding:17px 24px!important;margin:0 0 15px!important;border-radius:13px!important;align-items:center!important;gap:18px!important;box-shadow:0 5px 16px rgba(12,43,104,.10)!important}
+.overview-head:after{width:210px!important;height:210px!important;right:-70px!important;top:-125px!important}
+.overview-head .eyebrow{font-size:10px!important;line-height:1.35!important;letter-spacing:.12em!important;margin:0 0 4px!important}
+.overview-head h2{font-family:Arial,Helvetica,sans-serif!important;font-size:22px!important;font-weight:700!important;line-height:1.25!important;letter-spacing:-.02em!important;margin:0 0 4px!important}
+.overview-head p{font-size:13px!important;line-height:1.45!important;margin:0!important;color:#edf2fb!important}
+.overview-date{font-size:11px!important;line-height:1.4!important;letter-spacing:.06em!important}
+.overview-date strong{font-family:Arial,Helvetica,sans-serif!important;font-size:14px!important;font-weight:700!important;line-height:1.35!important;margin-bottom:2px!important}
+.overview-metrics{gap:12px!important;margin-bottom:16px!important}
+.overview-metric{padding:15px 16px!important;min-height:105px!important;border-radius:11px!important}
+.overview-metric .label{font-size:10px!important;line-height:1.4!important;letter-spacing:.07em!important;font-weight:700!important}
+.overview-metric strong{font-family:Arial,Helvetica,sans-serif!important;font-size:22px!important;line-height:1.25!important;font-weight:700!important;letter-spacing:-.025em!important;margin:6px 0 3px!important}
+.overview-metric small{font-size:11px!important;line-height:1.45!important}
+.overview-panel{padding:19px 20px!important}
+.overview-panel h3{font-family:Arial,Helvetica,sans-serif!important;font-size:16px!important;font-weight:700!important;line-height:1.35!important;letter-spacing:0!important}
+.overview-panel .panel-intro{font-size:12px!important;line-height:1.55!important}
+.overview-task b,.overview-news b,.overview-event b{font-size:13px!important;line-height:1.45!important;font-weight:700!important}
+.overview-task p,.overview-news p,.overview-event p{font-size:12px!important;line-height:1.6!important}
+.overview-task button,.overview-panel>button,.overview-link{font-size:12px!important}
+.overview-event .event-date,.overview-news small{font-size:10px!important;line-height:1.45!important}
+.overview-empty{font-size:12px!important;line-height:1.6!important}
+@media(max-width:900px){.overview-head{padding:16px 19px!important}.overview-metrics{gap:10px!important}}
+@media(max-width:680px){.overview-head{display:flex!important;flex-direction:column!important;align-items:flex-start!important;padding:14px 16px!important;gap:8px!important;margin-bottom:12px!important}.overview-head h2{font-size:19px!important;margin-bottom:3px!important}.overview-head p{font-size:12px!important;line-height:1.45!important}.overview-date{text-align:left!important;margin:0!important;padding:7px 0 0!important;border-top:1px solid #ffffff30!important;width:100%!important;font-size:10px!important}.overview-date strong{font-size:13px!important}.overview-metrics{gap:8px!important;margin-bottom:12px!important}.overview-metric{min-height:94px!important;padding:12px 11px!important}.overview-metric strong{font-size:18px!important}.overview-metric .label{font-size:9px!important}.overview-metric small{font-size:10px!important}.overview-panel{padding:15px 14px!important}}
+
 </style></head><body>
 <header><img src="logo.jpg" alt="Ezervest"><div><b>EZERVEST</b><small>MEMBER PORTAL</small></div><div id="who"></div></header>
 <div id="toast" style="display:none;position:fixed;top:8px;left:8px;right:8px;z-index:9;background:#123D91;color:#fff;border-radius:12px;padding:14px;box-shadow:0 6px 20px #0005"></div><main id="app"></main>
