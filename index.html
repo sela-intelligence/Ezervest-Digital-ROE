@@ -17,6 +17,32 @@ canvas{width:100%;height:180px;border:1.5px dashed #9aaac3;border-radius:11px;ba
 .page{display:none}.page.on{display:block}.nav{display:flex;justify-content:space-between;gap:10px;margin-top:6px}ol{padding-left:22px}li{margin:4px 0}.key{background:#eaf7ef;border-left:4px solid #2e9a5b;padding:12px 14px;border-radius:8px;font-size:15px;margin:8px 0 12px}.ex{background:#f7f9fd;border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0}#authCard{max-width:460px;margin:14px auto}.tabs{display:grid;grid-template-columns:1fr 1fr;background:#edf2fa;border-radius:10px;padding:4px;margin:10px 0 14px}.tabs button{background:transparent;color:var(--navy);padding:10px}.tabs button.on{background:#fff;box-shadow:0 1px 4px #0002}.wide{width:100%}.linkbtn{background:none;color:var(--navy);padding:6px 0;font-size:13px;text-decoration:underline}.bar2{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--muted);padding:4px 2px}.bar2 button{padding:6px 12px;font-size:13px}#sigPreview{max-width:100%;max-height:230px;border:1px solid var(--line);border-radius:10px;background:#fff;display:block;margin-top:12px}.hide{display:none}footer{text-align:center;color:var(--muted);font-size:12px;padding:22px}
 @media(max-width:600px){.grid{grid-template-columns:1fr}.card{padding:15px}.hero h1{font-size:24px}}
 @media print{.nav,.progress,#authCard,.actions{display:none!important}.page{display:block!important}body{background:#fff}.card{box-shadow:none}}
+
+/* Professional ROE submission confirmation */
+.completion{max-width:760px;margin:28px auto 34px;background:#fff;border:1px solid #e2e8f1;border-radius:22px;overflow:hidden;box-shadow:0 18px 55px rgba(18,43,83,.10)}
+.completion-top{display:flex;align-items:flex-start;gap:20px;padding:34px 36px 30px;background:linear-gradient(135deg,#102f68 0%,#17468e 68%,#2057a0 100%);color:#fff;position:relative}
+.completion-top:after{content:"";position:absolute;width:230px;height:230px;border:1px solid rgba(255,255,255,.10);border-radius:50%;right:-72px;top:-112px;box-shadow:0 0 0 28px rgba(255,255,255,.035),0 0 0 58px rgba(255,255,255,.025)}
+.success-mark{flex:0 0 58px;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:#e7f5ec;color:#187044;box-shadow:0 0 0 7px rgba(255,255,255,.10);position:relative;z-index:1}
+.success-mark svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.completion-kicker{font-size:11px;letter-spacing:.16em;font-weight:800;color:#f2cb70;margin:2px 0 9px}
+.completion-top h2{font-size:clamp(23px,4vw,31px);line-height:1.2;color:#fff;margin:0 0 9px;max-width:540px}
+.completion-lead{font-size:15px;line-height:1.65;color:#e4ebf8;margin:0;max-width:520px}
+.receipt-panel{margin:24px 36px 8px;padding:17px 19px;border:1px solid #dce9e0;background:#f5faf6;border-radius:13px}
+.receipt-label{font-size:10px;letter-spacing:.13em;font-weight:800;color:#657b6d}
+.receipt-status{display:flex;align-items:center;gap:9px;margin-top:5px;color:#17643a;font-size:15px;font-weight:800}
+.status-dot{width:9px;height:9px;border-radius:50%;background:#27945a;box-shadow:0 0 0 4px #dcefe3}
+.receipt-copy{font-size:13px;color:#53665a;margin:6px 0 0}
+.completion-section{padding:20px 36px 4px}.completion-section h3{border:0;padding:0;margin:0 0 14px;font-size:17px;color:#183b70}
+.next-step{display:flex;gap:14px;padding:13px 0;border-top:1px solid #edf0f5}
+.step-number{flex:0 0 32px;height:32px;border-radius:9px;background:#f5edda;color:#946817;font-size:12px;font-weight:800;display:grid;place-items:center}
+.next-step b{display:block;color:#203653;font-size:14px}.next-step p{margin:3px 0 0;color:#68768a;font-size:13px;line-height:1.55}
+.completion-actions{padding:22px 36px 28px;text-align:center}
+.portal-cta{display:inline-flex;align-items:center;justify-content:center;gap:15px;background:#123d91;color:#fff;text-decoration:none;font-weight:800;font-size:15px;padding:14px 24px;border-radius:10px;min-width:240px;box-shadow:0 6px 16px rgba(18,61,145,.18);transition:transform .15s,background .15s}
+.portal-cta:hover{background:#0e3073;transform:translateY(-1px)}.portal-cta span{font-size:20px;line-height:1}
+.secure-note{font-size:11px;color:#78869a;margin:13px 0 0}.secure-note span{color:#b18a36;margin-right:5px}
+.completion-footer{text-align:center;border-top:1px solid #edf0f5;padding:15px;color:#7b8799;font-size:10px;font-weight:800;letter-spacing:.13em}.completion-footer span{color:#d9a027;padding:0 5px}
+@media(max-width:600px){.completion{margin:18px 0 26px;border-radius:16px}.completion-top{padding:25px 20px 23px;gap:14px}.success-mark{flex-basis:46px;width:46px;height:46px}.success-mark svg{width:25px;height:25px}.completion-kicker{font-size:10px}.completion-lead{font-size:14px}.receipt-panel{margin:18px 18px 5px;padding:14px}.completion-section{padding:17px 20px 2px}.completion-actions{padding:20px 18px 24px}.portal-cta{width:100%;min-width:0}.completion-footer{font-size:9px}}
+
 </style></head><body>
 <header><div class="head"><img class="logo" src="logo.jpg" alt="Ezervest logo" width="48" height="48"><div><div class="brand">EZERVEST</div><div class="tag">BUILDING GENERATIONAL WEALTH</div></div></div></header>
 <main>
@@ -29,7 +55,13 @@ canvas{width:100%;height:180px;border:1.5px dashed #9aaac3;border-radius:11px;ba
 <button class="linkbtn" id="resetBtn" type="button">Forgot password?</button><div id="authStatus" class="status"></div></section>
 <div class="bar2" id="userBar" hidden><span id="userEmail"></span><button class="secondary" id="signOutBtn" type="button">Sign out</button></div>
 <div class="note" id="verifyBox" hidden>Administrator access needs a verified email. <button class="linkbtn" id="verifyBtn" type="button">Send verification email</button></div>
-<section class="card" id="done" hidden><h2>✓ Thank you — your ROE is submitted</h2><p id="doneText"></p><p>Ezervest has recorded your signed Rules of Engagement. You do not need to do anything else. If any detail needs correcting, contact the Ezervest Secretary.</p><p><a href="portal.html"><b>Open the Member Portal →</b></a></p></section>
+<section class="completion" id="done" hidden aria-live="polite" aria-labelledby="completionTitle">
+  <div class="completion-top"><div class="success-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.2 4.2L19.5 6.8"/></svg></div><div><div class="completion-kicker">SUBMISSION CONFIRMED</div><h2 id="completionTitle">Thank you — your ROE is submitted</h2><p class="completion-lead">Your signed Rules of Engagement has been successfully recorded by Ezervest.</p></div></div>
+  <div class="receipt-panel"><div class="receipt-label">SUBMISSION STATUS</div><div class="receipt-status"><span class="status-dot"></span> Received and recorded</div><p id="doneText" class="receipt-copy"></p></div>
+  <div class="completion-section"><h3>What happens next?</h3><div class="next-step"><span class="step-number">01</span><div><b>Your submission is on record</b><p>Ezervest has received your signed commitment. You do not need to submit the form again.</p></div></div><div class="next-step"><span class="step-number">02</span><div><b>Keep your membership details up to date</b><p>If any information in your submission needs correction, contact the Ezervest Secretary.</p></div></div><div class="next-step"><span class="step-number">03</span><div><b>Continue to your member space</b><p>Visit the Member Portal for your Ezervest membership information and updates.</p></div></div></div>
+  <div class="completion-actions"><a class="portal-cta" href="portal.html">Open the Member Portal <span aria-hidden="true">→</span></a><p class="secure-note"><span aria-hidden="true">▣</span> Your signed ROE is retained as an Ezervest membership record.</p></div>
+  <div class="completion-footer">EZERVEST <span>•</span> BUILDING GENERATIONAL WEALTH</div>
+</section>
 <section class="card" id="adminCard" hidden><h2>Administrator — ROE submissions</h2><p class="sub">Restricted to the verified administrator account.</p><div class="actions" style="margin-top:0"><button class="secondary" id="refreshAdmin" type="button">Refresh records</button></div><div id="adminStatus" class="small"></div>
 <div class="scroll"><table><thead><tr><th>Submitted</th><th>Member</th><th>Email</th><th>Lock-in</th><th>Agreement</th><th>Record</th></tr></thead><tbody id="adminRows"></tbody></table></div></section>
 
