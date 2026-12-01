@@ -50,6 +50,117 @@ body>header{display:none}#app{max-width:none;margin:0;padding:0;min-height:100vh
 @media(max-width:900px){.overview-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.overview-columns{grid-template-columns:1fr}}
 @media(max-width:680px){.overview-head{display:block;padding:19px}.overview-head h2{font-size:21px}.overview-date{text-align:left;margin-top:13px}.overview-metric{padding:12px}.overview-metric strong{font-size:18px}.overview-panel{padding:14px}}
 
+
+/* Typography refinement — member Overview: clear hierarchy and readable contrast */
+.overview-head .eyebrow,.overview-date,.overview-metric .label,.overview-event .event-date,.overview-link{
+  font-family:Arial,Helvetica,sans-serif; letter-spacing:.075em; font-weight:800;
+}
+.overview-head h2,.overview-panel h3{
+  font-family:Georgia,"Times New Roman",serif; font-weight:700; letter-spacing:-.025em;
+}
+.overview-head h2{font-size:clamp(25px,2.4vw,31px);line-height:1.22}
+.overview-head p{font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.65;color:#f0f4fb}
+.overview-date{font-size:13px;line-height:1.5;letter-spacing:.02em}
+.overview-date strong{font-family:Georgia,"Times New Roman",serif;font-size:17px;letter-spacing:0}
+.overview-metric .label{font-size:12px;line-height:1.45;color:#45536b;letter-spacing:.055em}
+.overview-metric strong{font-family:Georgia,"Times New Roman",serif;font-size:25px;line-height:1.25;font-weight:700;letter-spacing:-.02em}
+.overview-metric small{font-size:12px;line-height:1.5;color:#59677e}
+.overview-panel h3{font-size:19px;line-height:1.3}
+.overview-panel .panel-intro{font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.6;color:#53627a}
+.overview-task b,.overview-news b,.overview-event b{font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.45;font-weight:750;color:#17243b}
+.overview-task p,.overview-news p,.overview-event p{font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.65;color:#53627a}
+.overview-task button{font-size:12px;font-weight:700;padding:8px 12px}
+.overview-event .event-date{font-size:11px;line-height:1.5;color:#805500}
+.overview-news small{font-size:11px;color:#5b6880}
+.overview-empty{font-size:13px;line-height:1.65;color:#53627a}
+.overview-link{font-size:13px;letter-spacing:0}
+@media(max-width:680px){
+ .overview-head h2{font-size:24px;line-height:1.25}
+ .overview-head p{font-size:14px}
+ .overview-metric .label{font-size:11px}
+ .overview-metric strong{font-size:21px}
+ .overview-panel h3{font-size:18px}
+ .overview-panel .panel-intro,.overview-task p,.overview-news p,.overview-event p,.overview-empty{font-size:13px}
+ .overview-task b,.overview-news b,.overview-event b{font-size:14px}
+}
+
+
+/* Visual refinement — Overview layout, spacing and typographic rhythm */
+.overview-head{min-height:166px;padding:30px 34px;border-radius:16px;margin-bottom:20px;align-items:center;box-shadow:0 10px 26px rgba(12,43,104,.13)}
+.overview-head:after{width:300px;height:300px;right:-82px;top:-165px;pointer-events:none}
+.overview-head .eyebrow{display:inline-block;font-family:Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:.16em;color:#f3cf78;margin-bottom:8px}
+.overview-head h2{font-family:Georgia,"Times New Roman",serif;font-size:clamp(27px,2.5vw,34px);font-weight:700;line-height:1.2;letter-spacing:-.025em;margin:0 0 9px}
+.overview-head p{max-width:610px;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.7;color:#edf2fb}
+.overview-date{font-family:Arial,Helvetica,sans-serif;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#e6edf9;line-height:1.6}
+.overview-date strong{font-family:Georgia,"Times New Roman",serif;font-size:18px;line-height:1.4;letter-spacing:0;color:#fff;text-transform:none}
+.overview-metrics{gap:15px;margin-bottom:21px}
+.overview-metric{position:relative;padding:19px 19px 17px;border:1px solid #e1e7f0;border-radius:13px;box-shadow:0 3px 12px rgba(16,43,87,.045);min-height:124px;display:flex;flex-direction:column;justify-content:center}
+.overview-metric:before{content:"";position:absolute;left:0;top:15px;bottom:15px;width:3px;border-radius:0 4px 4px 0;background:#d9a027}
+.overview-metric .label{font-family:Arial,Helvetica,sans-serif;font-size:11px;font-weight:800;line-height:1.5;letter-spacing:.105em;color:#52617a}
+.overview-metric strong{font-family:Arial,Helvetica,sans-serif;font-variant-numeric:tabular-nums;font-size:clamp(21px,2vw,27px);font-weight:800;line-height:1.25;letter-spacing:-.035em;color:#102e6d;margin:8px 0 5px}
+.overview-metric small{font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.5;color:#66748a}
+.overview-columns{grid-template-columns:minmax(0,1.35fr) minmax(300px,.9fr);gap:18px}
+.overview-panel{padding:22px 23px;border:1px solid #e1e7f0;border-radius:14px;margin-bottom:17px;box-shadow:0 4px 15px rgba(16,43,87,.045)}
+.overview-panel h3{font-family:Georgia,"Times New Roman",serif;font-size:21px;line-height:1.3;letter-spacing:-.015em;color:#102e6d;margin:0 0 7px}
+.overview-panel .panel-intro{font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.65;color:#65728a;margin:0 0 16px}
+.overview-task{gap:13px;padding:15px 0;border-top:1px solid #edf0f5}
+.task-mark{width:34px;height:34px;flex-basis:34px;border-radius:10px;font-size:15px;background:#fff6e2;color:#865900}
+.overview-task>div{min-width:0;flex:1}
+.overview-task b,.overview-news b,.overview-event b{font-family:Arial,Helvetica,sans-serif;font-size:14px;font-weight:750;line-height:1.5;color:#1b2a42}
+.overview-task p,.overview-news p,.overview-event p{font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.7;color:#596981;margin:4px 0 0}
+.overview-task button,.overview-panel>button{font-family:Arial,Helvetica,sans-serif;font-size:12px;font-weight:700;letter-spacing:.01em;padding:9px 13px;border:1px solid #dce4f0;border-radius:8px}
+.overview-task button.p,.overview-panel>button.p{background:#123d91;border-color:#123d91;color:#fff}
+.overview-event{padding:16px;border-radius:11px;background:#f8faff;border-color:#e2e9f4;margin-top:12px}
+.overview-event .event-date{font-family:Arial,Helvetica,sans-serif;font-size:11px;font-weight:800;letter-spacing:.11em;color:#805500}
+.overview-event b{display:block;font-size:15px;margin:7px 0 3px;color:#102e6d}
+.overview-news{padding:14px 0;border-top:1px solid #edf0f5}
+.overview-news b{font-size:14px}
+.overview-news p{margin-top:5px}
+.overview-news small{display:inline-block;margin-top:6px;font-family:Arial,Helvetica,sans-serif;font-size:11px;color:#718096}
+.overview-empty{padding:16px 0;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.7;color:#596981}
+.overview-link{display:inline-flex;margin-top:12px;font-family:Arial,Helvetica,sans-serif;font-size:13px;font-weight:750;color:#123d91;text-decoration:none;border-bottom:1px solid #d9a027;padding-bottom:3px}
+.overview-link:hover{color:#805500}
+@media(max-width:900px){.overview-columns{grid-template-columns:1fr}.overview-head{padding:25px}}
+@media(max-width:680px){
+ .overview-head{min-height:0;padding:23px 20px;border-radius:13px;margin-bottom:14px}
+ .overview-head h2{font-size:25px;line-height:1.25;margin-bottom:8px}
+ .overview-head p{font-size:14px;line-height:1.65}
+ .overview-date{text-align:left;margin-top:17px;padding-top:13px;border-top:1px solid #ffffff30;font-size:11px}
+ .overview-date strong{font-size:17px}
+ .overview-metrics{gap:9px;margin-bottom:15px}
+ .overview-metric{min-height:112px;padding:14px 12px 13px;border-radius:11px}
+ .overview-metric:before{top:12px;bottom:12px}
+ .overview-metric .label{font-size:10px;line-height:1.45;letter-spacing:.075em}
+ .overview-metric strong{font-size:19px;line-height:1.3;margin:7px 0 4px;overflow-wrap:anywhere}
+ .overview-metric small{font-size:11px;line-height:1.45}
+ .overview-panel{padding:17px 15px;border-radius:12px;margin-bottom:13px}
+ .overview-panel h3{font-size:19px}
+ .overview-panel .panel-intro{font-size:12px;line-height:1.6;margin-bottom:12px}
+ .overview-task{gap:10px;padding:13px 0}
+ .task-mark{width:31px;height:31px;flex-basis:31px}
+ .overview-task b,.overview-news b,.overview-event b{font-size:13px}
+ .overview-task p,.overview-news p,.overview-event p{font-size:12px;line-height:1.65}
+ .overview-task button,.overview-panel>button{font-size:11px;padding:8px 10px}
+ .overview-event{padding:13px}
+ .overview-news{padding:12px 0}
+ .overview-news small{font-size:10px}
+ .overview-empty{font-size:12px}
+}
+
+
+/* Member financial position: separate approved record categories without implying a cash balance. */
+.financial-snapshot{padding:20px 22px;margin-bottom:18px;border-top:3px solid #d9a027}
+.financial-snapshot-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
+.financial-snapshot-head button{white-space:nowrap;font-size:11px;padding:8px 12px}
+.financial-breakdown{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px;margin-top:5px}
+.financial-line{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:13px 0;border-top:1px solid #e9edf3;min-width:0}
+.financial-line span{display:flex;flex-direction:column;min-width:0}
+.financial-line b{font-size:12px;color:#182b4a}
+.financial-line small{font-size:10px;color:#68768a;line-height:1.45;margin-top:3px}
+.financial-line strong{font-size:14px;color:#123d91;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.financial-disclaimer{margin:12px 0 0;padding:10px 12px;border-radius:8px;background:#f6f8fb;color:#657187;font-size:10px;line-height:1.55}
+@media(max-width:680px){.financial-snapshot{padding:15px}.financial-snapshot-head{display:block}.financial-snapshot-head button{margin:2px 0 8px}.financial-breakdown{grid-template-columns:1fr}.financial-line{padding:11px 0}.financial-line strong{font-size:13px}}
+
 </style></head><body>
 <header><img src="logo.jpg" alt="Ezervest"><div><b>EZERVEST</b><small>MEMBER PORTAL</small></div><div id="who"></div></header>
 <div id="toast" style="display:none;position:fixed;top:8px;left:8px;right:8px;z-index:9;background:#123D91;color:#fff;border-radius:12px;padding:14px;box-shadow:0 6px 20px #0005"></div><main id="app"></main>
@@ -116,7 +227,8 @@ function home(){
  const eventHtml=upcoming?`<div class="overview-event"><div class="event-date">${upcoming.start.toDate().toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'}).toUpperCase()}</div><b>${esc(upcoming.title)}</b><p>${upcoming.start.toDate().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}${upcoming.location?' · '+esc(upcoming.location):''}</p>${upcoming.note?`<p>${esc(upcoming.note)}</p>`:''}</div>`:'<div class="overview-empty">There are no upcoming events on the calendar.</div>';
  const news=anns.slice(0,3).map(a=>`<div class="overview-news"><b>${esc(a.title)}</b><p>${esc((a.body||'').length>170?(a.body||'').slice(0,167)+'…':a.body||'')}</p><small>${a.createdAt&&a.createdAt.toDate?a.createdAt.toDate().toLocaleDateString('en-GB'):''}</small></div>`).join('')||'<div class="overview-empty">No new institutional announcements.</div>';
  return `<section class="overview-head"><div><span class="eyebrow">MEMBER OVERVIEW · DAILY BRIEFING</span><h2>Good ${now.getHours()<12?'morning':now.getHours()<17?'afternoon':'evening'}, ${esc((me.name||'Member').split(' ')[0])}</h2><p>Your membership, finances and important updates at a glance.</p></div><div class="overview-date"><strong>${dateLabel}</strong>Ezervest Digital ROE</div></section>
- <section class="overview-metrics" aria-label="Your key membership figures"><div class="overview-metric"><div class="label">TOTAL APPROVED SAVINGS</div><strong>${NF(sum('saving'))}</strong><small>Verified member records</small></div><div class="overview-metric"><div class="label">SHAREHOLDING</div><strong>${shares.toLocaleString('en-UG')}</strong><small>Shares currently recorded</small></div><div class="overview-metric"><div class="label">DIVIDENDS RECEIVED</div><strong>${NF(sum('dividend'))}</strong><small>Approved distributions</small></div><div class="overview-metric"><div class="label">ITEMS NEEDING REVIEW</div><strong>${pending+unread.length+openReviews.length}</strong><small>${pending} submissions · ${unread.length} messages · ${openReviews.length} formal notice${openReviews.length===1?'':'s'}</small></div></section>
+ <section class="overview-metrics" aria-label="Your key membership figures"><div class="overview-metric"><div class="label">APPROVED SAVINGS</div><strong>${NF(sum('saving'))}</strong><small>Member savings recorded and approved</small></div><div class="overview-metric"><div class="label">SUBSCRIPTIONS PAID</div><strong>${NF(sum('subscription'))}</strong><small>Approved membership subscriptions</small></div><div class="overview-metric"><div class="label">SHARES HELD</div><strong>${shares.toLocaleString('en-UG')}</strong><small>Net share units recorded</small></div><div class="overview-metric"><div class="label">DIVIDENDS RECEIVED</div><strong>${NF(sum('dividend'))}</strong><small>Approved dividend distributions</small></div></section>
+ <section class="overview-panel financial-snapshot"><div class="financial-snapshot-head"><div><h3>Your financial position</h3><p class="panel-intro">A clear breakdown of your approved financial records.</p></div><button onclick="tab='stm';render()">View full statement →</button></div><div class="financial-breakdown"><div class="financial-line"><span><b>Personal savings</b><small>Accumulated approved savings contributions</small></span><strong>${NF(sum('saving'))}</strong></div><div class="financial-line"><span><b>Membership subscriptions</b><small>Separate from personal savings</small></span><strong>${NF(sum('subscription'))}</strong></div><div class="financial-line"><span><b>Shareholding</b><small>${shares.toLocaleString('en-UG')} approved net share units · valuation not displayed</small></span><strong>${shares.toLocaleString('en-UG')} shares</strong></div><div class="financial-line"><span><b>Dividends received</b><small>Approved distributions recorded to your account</small></span><strong>${NF(sum('dividend'))}</strong></div></div><p class="financial-disclaimer">Figures reflect approved records currently available in the member portal. Savings, subscriptions, share units and dividends are presented separately; they are not combined into an estimated cash balance or share valuation.</p></section>
  <section class="overview-columns"><div><div class="overview-panel"><h3>Today’s priorities</h3><p class="panel-intro">Only actions and notices that may need your attention.</p>${tasks.join('')||'<div class="overview-empty">You are up to date. There are no outstanding actions requiring your attention.</div>'}</div><div class="overview-panel"><h3>Latest from Ezervest</h3><p class="panel-intro">Recent institutional announcements.</p>${news}<a class="overview-link" href="#" onclick="tab='dcs';render();return false">View institutional updates →</a></div></div><div><div class="overview-panel"><h3>Next on your calendar</h3><p class="panel-intro">Your next scheduled member event.</p>${eventHtml}<button style="margin-top:10px" onclick="tab='cal';render()">Open calendar</button></div><div class="overview-panel"><h3>Quick access</h3><p class="panel-intro">Go directly to the areas members use most.</p><div class="overview-task"><span class="task-mark">▤</span><div><b>My finances</b><p>Review savings, subscriptions and financial records.</p><button onclick="tab='stm';render()">Open finances</button></div></div><div class="overview-task"><span class="task-mark">⇄</span><div><b>Transactions</b><p>Check submitted and approved records.</p><button onclick="tab='rec';render()">View transactions</button></div></div><div class="overview-task"><span class="task-mark">✉</span><div><b>Member inbox</b><p>Read official notices and correspondence.</p><button onclick="tab='inb';render()">Open inbox</button></div></div></div></div></section>`
 }
 function form(types,wm){const ms=Object.values(members).filter(m=>m.status==='active');return `<div class="card"><h3 style="margin-top:0">${wm?'Add a record for a member':'Submit your reading activity'}</h3>${wm?`<select id="fm">${ms.map(m=>`<option value="${m.id}">${esc(m.name)}</option>`).join('')}</select>`:''}
@@ -255,8 +367,29 @@ async function issueCert(){try{const u=$('cu').value,m=members[u],kind=$('ck').v
 async function revoke(id){if(confirm('Revoke this certificate?'))try{await db.collection('certs').doc(id).update({status:'revoked'});await refresh();render()}catch(e){alert(e.message)}}
 const cv=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
 function csv(rows,n){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(cv).join(',')).join('\r\n')],{type:'text/csv'}));a.download=n;a.click()}
-const expE=()=>csv([['Member','Type','Date','Amount (UGX)','Shares','Detail']].concat(allA.map(e=>[(members[e.uid]||{}).name,e.type,e.date,e.amount,e.shares,e.detail])),'ezervest_approved_records.csv'),expM=()=>csv([['Name','Email','Status','Role','Lock-in','Joined']].concat(Object.values(members).map(m=>[m.name,m.email,m.status,m.role,m.lockPeriod,m.joinedAt?m.joinedAt.toDate().toISOString().slice(0,10):''])),'ezervest_members.csv');
-function dash(){const act=Object.values(members).filter(m=>m.status==='active'),n=new Date(),mo=k=>ym(new Date(n.getFullYear(),n.getMonth()-k,1)),has=(u,m)=>allA.some(e=>e.uid===u&&e.type==='saving'&&e.date.startsWith(m)),sv=allA.filter(e=>e.type==='saving').reduce((a,e)=>a+(e.amount||0),0),sh=allA.filter(e=>e.type==='share').reduce((a,e)=>a+(e.shares||0),0),un=act.filter(m=>!has(m.id,mo(0))),fl=act.filter(m=>m.joinedAt&&n-m.joinedAt.toDate()>5.4e9&&!has(m.id,mo(1))&&!has(m.id,mo(2))),sec=['secretary','admin'].includes(me.role),see=['secretary','admin','auditor'].includes(me.role),cf=['cfo','admin'].includes(me.role),S=(a,b)=>`<div class="st"><b>${b}</b><span>${a}</span></div>`;
+function cfoExport(){
+ const records=[...allA,...queue].filter(e=>MONEY.includes(e.type)).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+ const rows=[['Member Name','Member Email','Member ID','Transaction Date','Financial Category','Amount (UGX)','Share Units','Description / Receipt Reference','Approval Status','Record ID','Recorded By']];
+ records.forEach(e=>{const m=members[e.uid]||{};rows.push([m.name||'Name not found',m.email||'',e.uid||'',e.date||'',LB[e.type]||e.type,e.amount??'',e.shares??'',e.detail||'',e.status||'unknown',e.id||'',e.createdBy||''])});
+ const stamp=today();csv(rows,'Ezervest_CFO_Financial_Register_'+stamp+'.csv');
+}
+const expE=cfoExport,expM=()=>csv([['Name','Email','Status','Role','Lock-in','Joined']].concat(Object.values(members).map(m=>[m.name,m.email,m.status,m.role,m.lockPeriod,m.joinedAt&&m.joinedAt.toDate?m.joinedAt.toDate().toISOString().slice(0,10):''])),'ezervest_members.csv');
+function cfoDash(){
+ const active=Object.values(members).filter(m=>m.status==='active'),pending=queue.filter(e=>MONEY.includes(e.type));
+ const approved=allA.filter(e=>MONEY.includes(e.type));
+ const total=t=>approved.filter(e=>e.type===t).reduce((a,e)=>a+(Number(e.amount)||0),0);
+ const shareUnits=approved.filter(e=>e.type==='share').reduce((a,e)=>a+(Number(e.shares)||0),0);
+ const pendingValue=pending.reduce((a,e)=>a+(Number(e.amount)||0),0);
+ const recent=[...approved,...pending].sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,8);
+ const name=e=>(members[e.uid]||{}).name||'Member name unavailable';
+ const stat=(label,value,note='')=>`<div class="st"><b>${value}</b><span>${label}</span>${note?`<small>${note}</small>`:''}</div>`;
+ return `<div class="admin-hero"><span class="eyebrow">FINANCE & TREASURY · CFO WORKSPACE</span><h2>Chief Financial Officer</h2><p>A structured control centre for member financial records, transaction review, savings monitoring and institutional reporting.</p></div>
+ <div class="card"><div class="admin-head"><div><h2>Financial control summary</h2><p class="sub">Figures are calculated from approved financial entries. Pending entries are shown separately.</p></div><span class="bd approved">CFO access</span></div><div class="stats admin-stats">${stat('Active members',active.length)}${stat('Approved savings',NF(total('saving')),'UGX')}${stat('Subscriptions received',NF(total('subscription')),'UGX')}${stat('Dividends recorded',NF(total('dividend')),'UGX')}${stat('Share units recorded',shareUnits)}${stat('Pending financial entries',pending.length,NF(pendingValue)+' UGX value where applicable')}</div></div>
+ <div class="g2"><div class="card"><h3 style="margin-top:0">Financial register</h3><p class="sub">Download a spreadsheet-ready register with member names, email addresses, member IDs, dates, categories, amounts, share units, references and approval status.</p><button class="p w" onclick="cfoExport()">Download financial register (Excel-compatible CSV)</button><button class="w" style="margin-top:8px" onclick="expM()">Download member register</button></div><div class="card"><h3 style="margin-top:0">Priority actions</h3><div class="row"><span>Financial entries awaiting review</span><b>${pending.length}</b></div><div class="row"><span>Active members</span><b>${active.length}</b></div><div class="row"><span>Members with no approved savings this month</span><b>${active.filter(m=>!allA.some(e=>e.uid===m.id&&e.type==='saving'&&e.date&&e.date.startsWith(ym(new Date())))).length}</b></div><button class="p w" style="margin-top:10px" onclick="tab='off';render()">Review pending approvals</button></div></div>
+ <div class="card sheet"><div class="admin-head"><div><h2>Recent financial activity</h2><p class="sub">Latest approved and pending financial entries, identified by member.</p></div><button onclick="tab='led';render()">Open full ledger</button></div><div class="scroll"><table><thead><tr><th>Member name</th><th>Date</th><th>Category</th><th>Amount / shares</th><th>Status</th></tr></thead><tbody>${recent.map(e=>`<tr><td><b>${esc(name(e))}</b></td><td>${esc(e.date||'—')}</td><td>${esc(LB[e.type]||e.type)}</td><td>${e.type==='share'?esc(e.shares||0)+' shares':e.amount!==undefined?NF(e.amount):'—'}</td><td><span class="bd ${e.status==='approved'?'approved':e.status==='rejected'?'rejected':''}">${esc(e.status||'unknown')}</span></td></tr>`).join('')||'<tr><td colspan="5" class="s">No financial entries are available.</td></tr>'}</tbody></table></div></div>
+ <div class="card"><h3 style="margin-top:0">CFO work areas</h3><div class="g2"><button onclick="tab='led';render()">Financial ledger & member savings matrix</button><button onclick="tab='off';render()">Approvals & financial review</button></div></div>`;
+}
+function dash(){if(me.role==='cfo')return cfoDash();const act=Object.values(members).filter(m=>m.status==='active'),n=new Date(),mo=k=>ym(new Date(n.getFullYear(),n.getMonth()-k,1)),has=(u,m)=>allA.some(e=>e.uid===u&&e.type==='saving'&&e.date.startsWith(m)),sv=allA.filter(e=>e.type==='saving').reduce((a,e)=>a+(e.amount||0),0),sh=allA.filter(e=>e.type==='share').reduce((a,e)=>a+(e.shares||0),0),un=act.filter(m=>!has(m.id,mo(0))),fl=act.filter(m=>m.joinedAt&&n-m.joinedAt.toDate()>5.4e9&&!has(m.id,mo(1))&&!has(m.id,mo(2))),sec=['secretary','admin'].includes(me.role),see=['secretary','admin','auditor'].includes(me.role),cf=['cfo','admin'].includes(me.role),S=(a,b)=>`<div class="st"><b>${b}</b><span>${a}</span></div>`;
 let o=`<div class="admin-hero"><span class="eyebrow">OFFICER WORKSPACE · ${esc(me.role||'officer').toUpperCase()}</span><h2>Institutional operations</h2><p>Authorised oversight of membership, financial records, governance administration and outstanding member actions. Information shown reflects records currently available to your role.</p></div><div class="card"><div class="admin-head"><div><h2>Operational overview</h2><p class="sub">Live totals from the existing Ezervest records.</p></div><span class="bd approved">Access: ${esc(me.role)}</span></div><div class="stats">${S('Active members',act.length)}${S('Approved savings',NF(sv))}${S('Shares recorded',sh)}${S('Records awaiting approval',queue.length)}${S('Apologies waiting',apos.filter(a=>a.status==='pending').length)}</div><div class="g2" style="margin-top:10px"><button class="p" onclick="expE()">Export records (CSV)</button><button onclick="expM()">Export members (CSV)</button></div></div>`;
 o+=`<div class="card"><h3 style="margin-top:0">No approved saving yet this month (${un.length})</h3><p class="s">${un.map(m=>esc(m.name)).join(', ')||'Everyone is up to date.'}</p></div>`;
 o+=`<div class="card"><h3 style="margin-top:0">Possible formal review (${fl.length})</h3><p class="s">No approved saving in the last two months. Check for accepted explanations first.</p>${fl.map(m=>`<div class="row"><span>${esc(m.name)}</span>${sec?`<button onclick="openRev('${m.id}')">Open review</button>`:''}</div>`).join('')}</div>`;
@@ -322,7 +455,7 @@ const blank=()=>({u:'',t:'saving',d:today(),v:'',r:''});
 function syncGr(){gr=gr.map((x,i)=>$('gu'+i)?{u:$('gu'+i).value,t:$('gt'+i).value,d:$('gd'+i).value,v:$('gv'+i).value,r:$('gr'+i).value}:x)}
 function ledger(){const cfo=me.role==='cfo',ms=Object.values(members).filter(m=>m.status==='active').sort(byName);if(cfo&&!gr.length)gr=[blank(),blank(),blank()];
 const grid=cfo?`<div class="card sheet"><h2>Record entries</h2><p class="sub">Fill the rows like a spreadsheet, or paste lines from Excel: Name, Type, Date (YYYY-MM-DD), Amount or shares, Reference. Members see saved entries straight away. Your own entries wait for the administrator's approval.</p><textarea id="lgp" rows="3" placeholder="Jane Doe, savings, 2026-12-05, 30000, MoMo ref 123"></textarea><button onclick="importPaste()">Import pasted rows</button><div class="scroll" style="margin-top:10px"><table><tr><th>Member</th><th>Type</th><th>Date</th><th>Amount / shares</th><th>Reference</th><th></th></tr>${gr.map((x,i)=>`<tr><td><select id="gu${i}"><option value="">Member…</option>${ms.map(m=>`<option value="${m.id}" ${m.id===x.u?'selected':''}>${esc(m.name)}</option>`).join('')}</select></td><td><select id="gt${i}">${['saving','subscription','fine','share','dividend'].map(t=>`<option value="${t}" ${t===x.t?'selected':''}>${LB[t]}</option>`).join('')}</select></td><td><input id="gd${i}" type="date" value="${esc(x.d)}"></td><td><input id="gv${i}" inputmode="numeric" value="${esc(x.v)}" placeholder="UGX or shares"></td><td><input id="gr${i}" value="${esc(x.r)}" placeholder="Receipt / reference"></td><td><button onclick="delRow(${i})">✕</button></td></tr>`).join('')}</table></div><div class="g2" style="margin-top:10px"><button onclick="addRows()">+ Add 5 rows</button><button class="p" onclick="saveGr()">Save all rows</button></div><div id="lgm" class="msg"></div></div>`:'';
-return grid+`<div class="card sheet"><h2>Ledger</h2><div class="g2"><select onchange="lf.u=this.value;$('ltb').innerHTML=ledRows()"><option value="">All members</option>${ms.map(m=>`<option value="${m.id}">${esc(m.name)}</option>`).join('')}</select><select onchange="lf.t=this.value;$('ltb').innerHTML=ledRows()"><option value="">All types</option>${MONEY.map(t=>`<option value="${t}">${LB[t]}</option>`).join('')}</select></div><input type="month" onchange="lf.m=this.value;$('ltb').innerHTML=ledRows()"><div class="scroll" style="margin-top:8px"><table><tr><th>Date</th><th>Member</th><th>Type</th><th>Amount / shares</th><th>Reference</th><th>Status</th><th></th></tr><tbody id="ltb">${ledRows()}</tbody></table></div></div>`+matrix(ms)}
+return grid+`<div class="card sheet"><div class="admin-head"><div><span class="eyebrow">FINANCIAL CONTROL</span><h2 style="margin:4px 0">Master financial ledger</h2><p class="sub">Searchable member-level record of approved and pending financial activity.</p></div><button class="p" onclick="cfoExport()">Export Excel-compatible register</button></div><div class="g2"><select onchange="lf.u=this.value;$('ltb').innerHTML=ledRows()"><option value="">All members</option>${ms.map(m=>`<option value="${m.id}">${esc(m.name)}</option>`).join('')}</select><select onchange="lf.t=this.value;$('ltb').innerHTML=ledRows()"><option value="">All types</option>${MONEY.map(t=>`<option value="${t}">${LB[t]}</option>`).join('')}</select></div><input type="month" onchange="lf.m=this.value;$('ltb').innerHTML=ledRows()"><div class="scroll" style="margin-top:8px"><table><tr><th>Date</th><th>Member</th><th>Type</th><th>Amount / shares</th><th>Reference</th><th>Status</th><th></th></tr><tbody id="ltb">${ledRows()}</tbody></table></div></div>`+matrix(ms)}
 function ledRows(){const L=[...allA,...queue].filter(e=>MONEY.includes(e.type)&&(!lf.u||e.uid===lf.u)&&(!lf.t||e.type===lf.t)&&(!lf.m||e.date.startsWith(lf.m))).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,300);
 return L.map(e=>`<tr class="l"><td>${esc(e.date)}</td><td>${esc((members[e.uid]||{}).name||'')}</td><td>${LB[e.type]}</td><td>${e.type==='share'?e.shares:NF(e.amount)}</td><td>${esc(e.detail||'')}</td><td>${e.status}</td><td>${me.role==='cfo'&&e.status==='approved'&&!e.reverses?`<button onclick="revEntry('${e.id}')">Reverse</button>`:''}</td></tr>`).join('')||'<tr><td colspan="7" class="s">No entries.</td></tr>'}
 function matrix(ms){const n=new Date(),cols=[5,4,3,2,1,0].map(k=>new Date(n.getFullYear(),n.getMonth()-k,1)),sum=(u,d)=>allA.filter(e=>e.uid===u&&e.type==='saving'&&e.date.startsWith(ym(d))).reduce((a,e)=>a+(e.amount||0),0);
