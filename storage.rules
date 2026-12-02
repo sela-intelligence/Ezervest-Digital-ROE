@@ -1,0 +1,23 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function signedIn() { return request.auth != null; }
+    function memberDoc() { return firestore.get(/databases/(default)/documents/members/$(request.auth.uid)).data; }
+    function active() { return signedIn() && memberDoc().status == 'active'; }
+    function isAdmin() { return signedIn() && request.auth.token.email_verified == true && request.auth.token.email == 'kehosea7@gmail.com'; }
+    function isSecretary() { return active() && memberDoc().role == 'secretary'; }
+    function canReadMinutes() { return active() || isAdmin(); }
+    match /meeting-minutes/{uid}/{fileName} {
+      allow read: if canReadMinutes();
+      allow create: if (isSecretary() || isAdmin())
+        && uid == request.auth.uid
+        && request.resource.size > 0
+        && request.resource.size <= 15 * 1024 * 1024
+        && request.resource.contentType == 'application/pdf';
+      allow update, delete: if false;
+    }
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -9,11 +9,15 @@
       "README.md",
       "PHASE*_CHANGE_REPORT.md",
       "backup/**",
-      "portal.html.original"
+      "portal.html.original",
+      "storage.rules"
     ],
     "cleanUrls": true
   },
   "firestore": {
     "rules": "firestore.rules"
+  },
+  "storage": {
+    "rules": "storage.rules"
   }
 }
