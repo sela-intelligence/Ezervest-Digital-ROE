@@ -256,14 +256,22 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
+    // Confidential Next of Kin details: each member may access only their own record.
     match /nextOfKin/{uid} {
       allow read: if signedIn() && (uid == request.auth.uid || isAdmin());
-      allow create, update: if active() && uid == request.auth.uid
-        && request.resource.data.keys().hasOnly(['name', 'relationship', 'phone', 'updatedAt'])
+      allow create, update: if active()
+        && uid == request.auth.uid
         && request.resource.data.keys().hasAll(['name', 'relationship', 'phone', 'updatedAt'])
-        && request.resource.data.name is string && request.resource.data.name.size() <= 120
-        && request.resource.data.relationship is string && request.resource.data.relationship.size() <= 60
-        && request.resource.data.phone is string && request.resource.data.phone.size() <= 25
+        && request.resource.data.keys().hasOnly(['name', 'relationship', 'phone', 'updatedAt'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 2
+        && request.resource.data.name.size() <= 120
+        && request.resource.data.relationship is string
+        && request.resource.data.relationship.size() >= 2
+        && request.resource.data.relationship.size() <= 60
+        && request.resource.data.phone is string
+        && request.resource.data.phone.size() >= 7
+        && request.resource.data.phone.size() <= 25
         && request.resource.data.updatedAt == request.time;
       allow delete: if false;
     }
