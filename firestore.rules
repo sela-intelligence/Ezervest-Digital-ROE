@@ -58,7 +58,8 @@ service cloud.firestore {
 
       allow read: if isAdmin()
         || (signedIn() && request.auth.uid == submissionId);
-      allow update, delete: if false;
+      allow update: if false;
+      allow delete: if isAdmin();
     }
 
     match /members/{uid} {
@@ -74,7 +75,7 @@ service cloud.firestore {
         && request.resource.data.lockPeriod in ['2 years', '3 years', '5 years']
         && request.resource.data.createdAt == request.time;
       allow update: if isAdmin();
-      allow delete: if false;
+      allow delete: if isAdmin();
     }
 
     match /entries/{id} {
@@ -265,19 +266,13 @@ service cloud.firestore {
     // Confidential Next of Kin details: each member may access only their own record.
     match /nextOfKin/{uid} {
       allow read: if signedIn() && (uid == request.auth.uid || isAdmin());
-      allow create, update: if activeNonAuditor()
+      allow create, update: if (active() || isAdmin())
         && uid == request.auth.uid
         && request.resource.data.keys().hasAll(['name', 'relationship', 'phone', 'updatedAt'])
         && request.resource.data.keys().hasOnly(['name', 'relationship', 'phone', 'updatedAt'])
         && request.resource.data.name is string
-        && request.resource.data.name.size() >= 2
-        && request.resource.data.name.size() <= 120
         && request.resource.data.relationship is string
-        && request.resource.data.relationship.size() >= 2
-        && request.resource.data.relationship.size() <= 60
         && request.resource.data.phone is string
-        && request.resource.data.phone.size() >= 7
-        && request.resource.data.phone.size() <= 25
         && request.resource.data.updatedAt == request.time;
       allow delete: if false;
     }
@@ -511,6 +506,14 @@ service cloud.firestore {
         && request.resource.data.askedBy == request.auth.uid && request.resource.data.askedByName == mname()
         && request.resource.data.status == 'open' && request.resource.data.createdAt == request.time;
       allow update, delete: if false;
+    }
+
+    // Membership number sequence: only the verified administrator may read or
+    // update the counter used for atomic EZV-### allocation.
+    match /settings/membershipSequence {
+      allow get: if isAdmin();
+      allow create, update: if isAdmin();
+      allow delete: if false;
     }
 
     match /{document=**} {
