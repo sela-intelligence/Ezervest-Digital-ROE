@@ -8,6 +8,7 @@ function show(cls,lines){const r=$('r');r.className='c '+cls;r.innerHTML='';line
 async function check(code){code=code.trim().toUpperCase();if(!/^[0-9A-F]{12}$/.test(code))return show('bad',['Invalid code','Codes have 12 letters and numbers.']);
  try{const d=await db.collection('certs').doc(code).get();if(!d.exists)return show('bad',['Not found','No certificate has this code.']);const c=d.data(),dt=c.issuedAt&&c.issuedAt.toDate?c.issuedAt.toDate().toLocaleDateString('en-GB'):'';
  if(c.status!=='valid')return show('bad',['Revoked','This certificate is no longer valid.',c.name]);
- show('ok',['Valid certificate',c.name,c.kind==='shares'?'Shareholding: '+c.shares+' share(s)':'Membership'+(c.since?' since '+c.since:''),'Issued '+dt])}catch(e){show('bad',['Could not check','Please try again.'])}}
+ if(c.kind==='membership'&&!c.membershipNumber)return show('bad',['Legacy certificate — reissue required','This certificate predates the current signed membership-certificate standard. Contact Ezervest administration for a replacement.',c.name]);
+ show('ok',['Valid certificate',c.name,c.kind==='shares'?'Shareholding: '+c.shares+' share(s)':'Membership number: '+(c.membershipNumber||'Not recorded')+(c.since?' · admitted '+c.since:''),'Membership is recorded as active in Ezervest.','Issued '+dt])}catch(e){show('bad',['Could not check','Please try again.'])}}
 $('f').onsubmit=e=>{e.preventDefault();check($('c').value)};const q=new URLSearchParams(location.search).get('c');if(q){$('c').value=q;check(q)}
 </script></body></html>

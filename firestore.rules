@@ -78,42 +78,195 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // ---------------------------------------------------------------
+    // FINANCIAL GOVERNANCE: only the CFO may create, approve or reverse
+    // financial records. Every CFO financial write must be accompanied, in
+    // the same batch, by an append-only financialAudit document.
+    // ---------------------------------------------------------------
+    function isCfo() { return active() && role() == 'cfo'; }
+    function auditAfter(kind, rid) {
+      return existsAfter(/databases/$(database)/documents/financialAudit/$(kind + '_' + rid));
+    }
+
     match /entries/{id} {
       allow read: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin()
         || (active() && role() in ['cfo', 'secretary', 'auditor', 'cio']));
       allow create: if active()
         && request.resource.data.keys().hasAll(['uid', 'type', 'date', 'status', 'createdBy', 'createdAt'])
-        && request.resource.data.keys().hasOnly(['uid', 'type', 'date', 'amount', 'shares', 'detail', 'link', 'reverses', 'status', 'createdBy', 'createdAt'])
-        && (request.resource.data.status == 'pending'
-            || (role() == 'cfo' && request.resource.data.type in money()
-                && request.resource.data.status == 'approved' && request.resource.data.uid != request.auth.uid))
+        && request.resource.data.keys().hasOnly(['uid', 'type', 'date', 'amount', 'shares', 'detail', 'link', 'reverses', 'status', 'createdBy', 'createdAt', 'meetingId', 'recordedBy', 'recordedAt'])
         && request.resource.data.createdBy == request.auth.uid
         && request.resource.data.createdAt == request.time
         && request.resource.data.uid is string
         && request.resource.data.date is string && request.resource.data.date.size() == 10
-        && (!('detail' in request.resource.data) || request.resource.data.detail.size() <= 300)
-        && (!('link' in request.resource.data) || request.resource.data.link.size() <= 300)
-        && (!('reverses' in request.resource.data) || (role() == 'cfo' && request.resource.data.reverses is string))
-        && (request.resource.data.type in ['attendance', 'reading', 'share']
-            || (request.resource.data.amount is number && request.resource.data.amount != 0
+        && (!('detail' in request.resource.data) || (request.resource.data.detail is string && request.resource.data.detail.size() <= 300))
+        && (!('link' in request.resource.data) || (request.resource.data.link is string && request.resource.data.link.size() <= 300))
+        && (!('meetingId' in request.resource.data) || request.resource.data.meetingId is string)
+        && (!('recordedBy' in request.resource.data) || request.resource.data.recordedBy == request.auth.uid)
+        && (!('recordedAt' in request.resource.data) || request.resource.data.recordedAt == request.time)
+        && (
+          // CFO: the only role that may create financial records (incl. reversals).
+          (role() == 'cfo' && request.resource.data.type in money()
+            && request.resource.data.status in ['pending', 'approved']
+            && (!('reverses' in request.resource.data) || request.resource.data.reverses is string)
+            && (request.resource.data.type == 'share' || (request.resource.data.amount is number && request.resource.data.amount != 0
                 && (request.resource.data.amount > 0 || 'reverses' in request.resource.data)))
-        && (request.resource.data.type != 'share'
-            || (request.resource.data.shares is number && request.resource.data.shares != 0
-                && (request.resource.data.shares > 0 || 'reverses' in request.resource.data)))
-        && ((role() != 'auditor' && request.resource.data.uid == request.auth.uid
-              && request.resource.data.type == 'reading')
-            || (role() == 'cfo' && request.resource.data.type in money())
-            || (role() == 'secretary' && request.resource.data.type in ['attendance', 'reading']));
-      allow update: if signedIn() && resource.data.status == 'pending'
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'reviewedBy', 'reviewedAt', 'reviewNote'])
-        && request.resource.data.status in ['approved', 'rejected']
-        && request.resource.data.reviewedBy == request.auth.uid
-        && request.resource.data.reviewedAt == request.time
-        && resource.data.createdBy != request.auth.uid
-        && (isAdmin() || (active()
-              && ((role() == 'cfo' && resource.data.type in money())
-                  || (role() == 'secretary' && resource.data.type in ['attendance', 'reading']))));
+            && (request.resource.data.type != 'share'
+                || (request.resource.data.shares is number && request.resource.data.shares != 0
+                    && (request.resource.data.shares > 0 || 'reverses' in request.resource.data)))
+            && auditAfter('create', id))
+          // Secretary: attendance only (non-financial participation record).
+          || (role() == 'secretary' && request.resource.data.type == 'attendance'
+            && request.resource.data.status == 'approved'
+            && !('amount' in request.resource.data) && !('shares' in request.resource.data)
+            && !('reverses' in request.resource.data))
+          // Any active non-auditor member: own reading submission, pending review.
+          || (request.resource.data.type == 'reading' && role() != 'auditor'
+            && request.resource.data.uid == request.auth.uid
+            && request.resource.data.status == 'pending'
+            && !('amount' in request.resource.data) && !('shares' in request.resource.data)
+            && !('reverses' in request.resource.data))
+        );
+      allow update: if active() && (
+        // Approval / rejection of a pending record.
+        (resource.data.status == 'pending'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'reviewedBy', 'reviewedAt', 'reviewNote'])
+          && request.resource.data.status in ['approved', 'rejected']
+          && request.resource.data.reviewedBy == request.auth.uid
+          && request.resource.data.reviewedAt == request.time
+          && (!('reviewNote' in request.resource.data) || (request.resource.data.reviewNote is string && request.resource.data.reviewNote.size() <= 300))
+          && (
+            // CFO is the sole financial approver (may approve own entries; audit-logged).
+            (role() == 'cfo' && resource.data.type in money()
+              && ((request.resource.data.status == 'approved' && auditAfter('approve', id))
+                  || (request.resource.data.status == 'rejected' && auditAfter('reject', id))))
+            || (role() == 'secretary' && resource.data.type in ['attendance', 'reading']
+              && resource.data.createdBy != request.auth.uid)))
+        // Secretary may correct an existing attendance row (non-financial).
+        || (role() == 'secretary' && resource.data.type == 'attendance' && resource.data.status == 'approved'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['detail', 'recordedBy', 'recordedAt'])
+          && request.resource.data.detail is string && request.resource.data.detail.size() <= 300
+          && request.resource.data.recordedBy == request.auth.uid
+          && request.resource.data.recordedAt == request.time)
+      );
       allow delete: if false;
+    }
+
+    // Append-only audit trail for CFO financial actions.
+    // Document id = '<create|approve|reject>_<recordId>'.
+    match /financialAudit/{id} {
+      allow read: if isAdmin() || (active() && role() in ['cfo', 'auditor']);
+      allow create: if isCfo()
+        && request.resource.data.keys().hasAll(['action', 'collection', 'recordId', 'actorUid', 'actorRole', 'summary', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['action', 'collection', 'recordId', 'actorUid', 'actorRole', 'summary', 'createdAt'])
+        && request.resource.data.action in ['create', 'reverse', 'approve', 'reject', 'record_transfer', 'complete_transfer', 'decline_transfer', 'approve_dividend_run', 'close_period', 'answer_question', 'reconcile']
+        && request.resource.data.collection in ['entries', 'cashPositions', 'budgets', 'dividendRuns', 'financialPeriods', 'transfers', 'auditQuestions', 'reconciliations']
+        && request.resource.data.recordId is string && request.resource.data.recordId.size() > 0 && request.resource.data.recordId.size() <= 40
+        && id.matches('^(create|approve|reject)_[A-Za-z0-9]+$')
+        && id.matches('^[a-z]+_' + request.resource.data.recordId + '$')
+        && request.resource.data.actorUid == request.auth.uid
+        && request.resource.data.actorRole == 'cfo'
+        && request.resource.data.summary is string && request.resource.data.summary.size() <= 300
+        && request.resource.data.createdAt == request.time;
+      allow update, delete: if false;
+    }
+
+    // CFO financial control registers. Records are readable by active users; only the CFO can create them.
+    match /cashPositions/{id} {
+      allow read: if isAdmin() || (active() && role() in ['cfo', 'auditor']);
+      allow create: if active() && role() == 'cfo'
+        && request.resource.data.keys().hasAll(['accountType','accountName','balance','asOf','reference','createdBy','createdAt'])
+        && request.resource.data.keys().hasOnly(['accountType','accountName','balance','asOf','reference','createdBy','createdAt'])
+        && request.resource.data.accountType in ['Bank','Mobile Money','Cash','Other']
+        && request.resource.data.accountName is string && request.resource.data.accountName.size() > 0 && request.resource.data.accountName.size() <= 80
+        && request.resource.data.balance is number && request.resource.data.balance >= 0
+        && request.resource.data.asOf is string && request.resource.data.asOf.size() == 10
+        && request.resource.data.reference is string && request.resource.data.reference.size() <= 200
+        && request.resource.data.createdBy == request.auth.uid && request.resource.data.createdAt == request.time
+        && auditAfter('create', id);
+      allow update, delete: if false;
+    }
+
+    // Statement reconciliations (CFO only, immutable snapshots, audit-logged).
+    match /reconciliations/{id} {
+      allow read: if isAdmin() || (active() && role() in ['cfo', 'auditor']);
+      allow create: if isCfo()
+        && request.resource.data.keys().hasAll(['account','accountType','statementFrom','statementTo','statementTotal','matchedTotal','explainedTotal','unexplainedTotal','matchedCount','explainedCount','unexplainedCount','lines','note','status','createdBy','createdAt'])
+        && request.resource.data.keys().hasOnly(['account','accountType','statementFrom','statementTo','statementTotal','matchedTotal','explainedTotal','unexplainedTotal','matchedCount','explainedCount','unexplainedCount','lines','note','status','closingBalance','createdBy','createdAt'])
+        && request.resource.data.account is string && request.resource.data.account.size() > 0 && request.resource.data.account.size() <= 80
+        && request.resource.data.accountType in ['Bank','Mobile Money','Cash','Other']
+        && request.resource.data.statementFrom is string && request.resource.data.statementFrom.size() == 10
+        && request.resource.data.statementTo is string && request.resource.data.statementTo.size() == 10
+        && request.resource.data.statementFrom <= request.resource.data.statementTo
+        && request.resource.data.statementTotal is number && request.resource.data.matchedTotal is number
+        && request.resource.data.explainedTotal is number && request.resource.data.unexplainedTotal is number
+        && request.resource.data.matchedCount is int && request.resource.data.matchedCount >= 0
+        && request.resource.data.explainedCount is int && request.resource.data.explainedCount >= 0
+        && request.resource.data.unexplainedCount is int && request.resource.data.unexplainedCount >= 0
+        && request.resource.data.lines is list && request.resource.data.lines.size() >= 1 && request.resource.data.lines.size() <= 400
+        && request.resource.data.matchedCount + request.resource.data.explainedCount + request.resource.data.unexplainedCount == request.resource.data.lines.size()
+        && request.resource.data.note is string && request.resource.data.note.size() <= 250
+        && request.resource.data.status in ['balanced', 'differences']
+        && ((request.resource.data.unexplainedCount == 0) == (request.resource.data.status == 'balanced'))
+        && (!('closingBalance' in request.resource.data) || request.resource.data.closingBalance is number)
+        && request.resource.data.createdBy == request.auth.uid && request.resource.data.createdAt == request.time
+        && auditAfter('create', id);
+      allow update, delete: if false;
+    }
+
+    match /budgets/{id} {
+      allow read: if isAdmin() || (active() && role() in ['cfo', 'auditor']);
+      allow create: if active() && role() == 'cfo'
+        && request.resource.data.keys().hasAll(['period','category','budget','actual','createdBy','createdAt'])
+        && request.resource.data.keys().hasOnly(['period','category','budget','actual','createdBy','createdAt'])
+        && request.resource.data.period is string && request.resource.data.period.size() == 7
+        && request.resource.data.category is string && request.resource.data.category.size() > 0 && request.resource.data.category.size() <= 80
+        && request.resource.data.budget is number && request.resource.data.budget >= 0
+        && request.resource.data.actual is number && request.resource.data.actual >= 0
+        && request.resource.data.createdBy == request.auth.uid && request.resource.data.createdAt == request.time
+        && auditAfter('create', id);
+      allow update, delete: if false;
+    }
+
+    match /dividendRuns/{id} {
+      allow read: if isAdmin() || (active() && role() in ['cfo', 'auditor']);
+      allow create: if active() && role() == 'cfo'
+        && request.resource.data.keys().hasAll(['period','realisedEarnings','expenses','taxes','otherProvisions','netEarnings','reserve','reserveRate','distributable','eligibleShares','status','createdBy','createdAt'])
+        && request.resource.data.keys().hasOnly(['period','realisedEarnings','expenses','taxes','otherProvisions','netEarnings','reserve','reserveRate','distributable','eligibleShares','status','createdBy','createdAt'])
+        && request.resource.data.period is string && request.resource.data.period.size() == 7
+        && request.resource.data.realisedEarnings is number && request.resource.data.realisedEarnings >= 0
+        && request.resource.data.expenses is number && request.resource.data.expenses >= 0
+        && request.resource.data.taxes is number && request.resource.data.taxes >= 0
+        && request.resource.data.otherProvisions is number && request.resource.data.otherProvisions >= 0
+        && request.resource.data.netEarnings is number && request.resource.data.netEarnings >= 0
+        && request.resource.data.reserve is number && request.resource.data.reserve >= 0
+        && request.resource.data.reserveRate == 0.20
+        && request.resource.data.distributable is number && request.resource.data.distributable >= 0
+        && request.resource.data.eligibleShares is number && request.resource.data.eligibleShares >= 0
+        && request.resource.data.status == 'draft'
+        && request.resource.data.createdBy == request.auth.uid && request.resource.data.createdAt == request.time
+        && auditAfter('create', id);
+      // CFO approves a draft calculation run. Approval records the calculation only; it does not authorise payment.
+      allow update: if isCfo() && resource.data.status == 'draft'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'approvedBy', 'approvedAt'])
+        && request.resource.data.status == 'approved'
+        && request.resource.data.approvedBy == request.auth.uid
+        && request.resource.data.approvedAt == request.time
+        && auditAfter('approve', id);
+      allow delete: if false;
+    }
+
+    match /financialPeriods/{id} {
+      allow read: if isAdmin() || (active() && role() in ['cfo', 'auditor']);
+      allow create: if active() && role() == 'cfo'
+        && request.resource.data.keys().hasAll(['period','note','controls','closedBy','closedAt','status'])
+        && request.resource.data.keys().hasOnly(['period','note','controls','closedBy','closedAt','status'])
+        && request.resource.data.period is string && request.resource.data.period.size() == 7
+        && request.resource.data.note is string && request.resource.data.note.size() <= 250
+        && request.resource.data.controls is list && request.resource.data.controls.size() == 5
+        && request.resource.data.closedBy == request.auth.uid && request.resource.data.closedAt == request.time
+        && request.resource.data.status == 'closed'
+        && auditAfter('create', id);
+      allow update, delete: if false;
     }
 
     match /announcements/{id} {
@@ -175,13 +328,15 @@ service cloud.firestore {
         && request.resource.data.remind is list && request.resource.data.remind.size() <= 5
         && request.resource.data.createdBy == request.auth.uid
         && request.resource.data.createdAt == request.time;
-      allow update: if (isAdmin() || (active() && role() == 'secretary' && resource.data.createdBy == request.auth.uid))
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title', 'start', 'location', 'note'])
+      // The Secretary (or administrator) may change any meeting, including its alerts.
+      allow update: if (isAdmin() || (active() && role() == 'secretary'))
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title', 'start', 'location', 'note', 'remind'])
+        && request.resource.data.remind is list && request.resource.data.remind.size() <= 5
         && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 150
         && request.resource.data.start is timestamp
         && (!('location' in request.resource.data) || request.resource.data.location.size() <= 300)
         && (!('note' in request.resource.data) || request.resource.data.note.size() <= 300);
-      allow delete: if isAdmin() || (active() && role() == 'secretary' && resource.data.createdBy == request.auth.uid);
+      allow delete: if isAdmin() || (active() && role() == 'secretary');
     }
 
     match /notices/{id} {
@@ -224,29 +379,26 @@ service cloud.firestore {
 
     match /transfers/{id} {
       allow read: if active() || isAdmin();
-      allow create: if activeNonAuditor()
-        && request.resource.data.keys().hasOnly(['sellerUid', 'sellerName', 'shares', 'status', 'createdAt'])
-        && request.resource.data.keys().hasAll(['sellerUid', 'sellerName', 'shares', 'status', 'createdAt'])
-        && request.resource.data.sellerUid == request.auth.uid
-        && request.resource.data.sellerName == mname()
+      allow create: if active() && role() == 'cfo'
+        && request.resource.data.keys().hasOnly(['sellerUid', 'sellerName', 'buyerUid', 'buyerName', 'shares', 'status', 'createdAt', 'reviewedBy'])
+        && request.resource.data.keys().hasAll(['sellerUid', 'sellerName', 'buyerUid', 'buyerName', 'shares', 'status', 'createdAt'])
+        && request.resource.data.sellerUid is string
+        && request.resource.data.sellerName is string && request.resource.data.sellerName.size() > 0
+        && request.resource.data.buyerUid is string
+        && request.resource.data.buyerName is string && request.resource.data.buyerName.size() > 0
+        && request.resource.data.sellerUid != request.resource.data.buyerUid
         && request.resource.data.shares is int && request.resource.data.shares > 0
-        && request.resource.data.status == 'offered'
-        && request.resource.data.createdAt == request.time;
-      allow update: if
-        (activeNonAuditor() && resource.data.status == 'offered' && resource.data.sellerUid != request.auth.uid
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'buyerUid', 'buyerName'])
-          && request.resource.data.status == 'accepted'
-          && request.resource.data.buyerUid == request.auth.uid
-          && request.resource.data.buyerName == mname())
-        || (activeNonAuditor() && resource.data.sellerUid == request.auth.uid
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
-          && ((resource.data.status == 'offered' && request.resource.data.status in ['cancelled', 'buyback_requested'])
-              || (resource.data.status == 'accepted' && request.resource.data.status == 'cancelled')))
-        || ((isAdmin() || (active() && role() == 'cfo'))
-          && resource.data.status in ['accepted', 'buyback_requested']
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'reviewedBy'])
-          && request.resource.data.status in ['completed', 'declined']
-          && request.resource.data.reviewedBy == request.auth.uid);
+        && request.resource.data.status == 'completed'
+        && request.resource.data.createdAt == request.time
+        && (!('reviewedBy' in request.resource.data) || request.resource.data.reviewedBy == request.auth.uid)
+        && auditAfter('create', id);
+      allow update: if active() && role() == 'cfo'
+        && resource.data.status in ['offered', 'accepted', 'buyback_requested']
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'reviewedBy'])
+        && request.resource.data.status in ['completed', 'declined']
+        && request.resource.data.reviewedBy == request.auth.uid
+        && ((request.resource.data.status == 'completed' && auditAfter('approve', id))
+            || (request.resource.data.status == 'declined' && auditAfter('reject', id)));
       allow delete: if false;
     }
 
@@ -306,22 +458,59 @@ service cloud.firestore {
     }
 
     match /certs/{code} {
+      // Public verification reads only the certificate record, never the private signature images.
       allow get: if true;
       allow list: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin()
         || (active() && role() in ['cfo', 'auditor', 'cio']));
-      allow create: if (isAdmin() || (active() && role() == 'cfo'))
+      // Issuance is restricted to the verified administrative email account.
+      allow create: if isAdmin()
         && code.size() == 12
-        && request.resource.data.keys().hasOnly(['uid', 'name', 'kind', 'shares', 'since', 'status', 'issuedBy', 'issuedAt'])
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'kind', 'shares', 'since', 'membershipNumber', 'status', 'issuedBy', 'issuedAt', 'chairName', 'secretaryName'])
         && request.resource.data.keys().hasAll(['uid', 'name', 'kind', 'shares', 'since', 'status', 'issuedBy', 'issuedAt'])
         && request.resource.data.kind in ['membership', 'shares']
         && request.resource.data.shares is int && request.resource.data.shares >= 0
         && request.resource.data.status == 'valid'
         && request.resource.data.issuedBy == request.auth.uid
-        && request.resource.data.issuedAt == request.time;
-      allow update: if (isAdmin() || (active() && role() == 'cfo'))
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
-        && request.resource.data.status in ['valid', 'revoked'];
+        && request.resource.data.issuedAt == request.time
+        && (request.resource.data.kind != 'membership' || (
+          request.resource.data.membershipNumber is string
+          && request.resource.data.membershipNumber.matches('^EZV-[0-9]{3,}$')
+          && request.resource.data.chairName == 'MUGANYIZI HOSEA'
+          && request.resource.data.secretaryName is string
+          && existsAfter(/databases/$(database)/documents/certificateSignatures/$(code)/signatures/chairperson)
+          && existsAfter(/databases/$(database)/documents/certificateSignatures/$(code)/signatures/secretary)
+        ));
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'revokedAt', 'revokedBy', 'revocationReason'])
+        && request.resource.data.status == 'revoked'
+        && (request.resource.data.status != 'revoked' || (
+          request.resource.data.revokedAt == request.time
+          && request.resource.data.revokedBy == request.auth.uid
+          && request.resource.data.revocationReason is string
+        ));
       allow delete: if false;
+    }
+
+    match /certificateSignatures/{code}/signatures/{signatory} {
+      function certificateOwner() {
+        return signedIn()
+          && exists(/databases/$(database)/documents/certs/$(code))
+          && get(/databases/$(database)/documents/certs/$(code)).data.uid == request.auth.uid;
+      }
+      allow get: if isAdmin() || certificateOwner();
+      allow list: if false;
+      allow create, update: if isAdmin()
+        && signatory in ['chairperson', 'secretary']
+        && request.resource.data.keys().hasOnly(['signatureData', 'signatoryName', 'signatoryTitle', 'sourceDocumentVersion', 'extractedAt'])
+        && request.resource.data.keys().hasAll(['signatureData', 'signatoryName', 'signatoryTitle', 'sourceDocumentVersion', 'extractedAt'])
+        && request.resource.data.signatureData is string
+        && request.resource.data.signatureData.size() < 480000
+        && request.resource.data.signatureData.matches('^data:image/(png|jpeg);base64,[A-Za-z0-9+/=]+$')
+        && request.resource.data.sourceDocumentVersion == 'Ezervest Rules of Engagement Version 1.0'
+        && request.resource.data.extractedAt == request.time
+        && ((signatory == 'chairperson' && request.resource.data.signatoryTitle == 'CHAIRPERSON' && request.resource.data.signatoryName == 'MUGANYIZI HOSEA')
+          || (signatory == 'secretary' && request.resource.data.signatoryTitle == 'SECRETARY'));
+      allow delete: if isAdmin();
     }
 
     match /suggestions/{id} {
@@ -495,18 +684,105 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // Auditors may submit questions only. Questions are immutable once submitted.
+    // Financial / record questions. Any active user may ask (create-only); the
+    // asker can never alter the underlying record. Only the CFO may answer, once.
     match /auditQuestions/{id} {
-      allow read: if isAdmin() || (active() && role() in ['auditor', 'cfo', 'secretary', 'cio'] && resource.data.askedBy == request.auth.uid);
-      allow create: if active() && role() == 'auditor'
+      allow read: if isAdmin() || (active() && role() == 'cfo') || (active() && resource.data.askedBy == request.auth.uid);
+      allow create: if active()
         && request.resource.data.keys().hasAll(['title', 'question', 'askedBy', 'askedByName', 'status', 'createdAt'])
-        && request.resource.data.keys().hasOnly(['title', 'question', 'askedBy', 'askedByName', 'status', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['title', 'question', 'askedBy', 'askedByName', 'status', 'createdAt', 'recordType', 'recordId', 'subjectUid'])
         && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 120
         && request.resource.data.question is string && request.resource.data.question.size() >= 5 && request.resource.data.question.size() <= 1200
         && request.resource.data.askedBy == request.auth.uid && request.resource.data.askedByName == mname()
-        && request.resource.data.status == 'open' && request.resource.data.createdAt == request.time;
+        && request.resource.data.status == 'open' && request.resource.data.createdAt == request.time
+        && (!('recordType' in request.resource.data) || (request.resource.data.recordType is string && request.resource.data.recordType.size() <= 30))
+        && (!('recordId' in request.resource.data) || (request.resource.data.recordId is string && request.resource.data.recordId.size() <= 40))
+        && (!('subjectUid' in request.resource.data) || (request.resource.data.subjectUid is string && request.resource.data.subjectUid.size() <= 40));
+      allow update: if isCfo() && resource.data.status == 'open'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'response', 'respondedBy', 'respondedAt'])
+        && request.resource.data.status == 'answered'
+        && request.resource.data.response is string && request.resource.data.response.size() >= 2 && request.resource.data.response.size() <= 1200
+        && request.resource.data.respondedBy == request.auth.uid
+        && request.resource.data.respondedAt == request.time
+        && auditAfter('approve', id);
+      allow delete: if false;
+    }
+
+    // ---------------------------------------------------------------
+    // SECRETARIAT RECORDS: agendas, resolutions and the action log.
+    // Written only by the Secretary (or verified administrator); readable by
+    // active members. Resolutions are permanent: the document id is the
+    // resolution number (R-YYYY-NNN), so a number can never be reused.
+    // ---------------------------------------------------------------
+    function secretaryWrite() { return isAdmin() || (active() && role() == 'secretary'); }
+
+    match /agendas/{id} {
+      allow read: if active() || isAdmin();
+      allow create: if secretaryWrite()
+        && exists(/databases/$(database)/documents/events/$(id))
+        && request.resource.data.keys().hasAll(['eventId', 'eventTitle', 'items', 'status', 'createdBy', 'createdAt', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['eventId', 'eventTitle', 'items', 'status', 'createdBy', 'createdAt', 'updatedAt'])
+        && request.resource.data.eventId == id
+        && request.resource.data.eventTitle is string && request.resource.data.eventTitle.size() <= 150
+        && request.resource.data.items is list && request.resource.data.items.size() >= 1 && request.resource.data.items.size() <= 20
+        && request.resource.data.status in ['draft', 'published']
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+      // A published agenda may still be amended, but can never go back to draft.
+      allow update: if secretaryWrite()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['items', 'status', 'updatedAt'])
+        && request.resource.data.items is list && request.resource.data.items.size() >= 1 && request.resource.data.items.size() <= 20
+        && request.resource.data.status in ['draft', 'published']
+        && (resource.data.status == 'draft' || request.resource.data.status == 'published')
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    match /resolutions/{id} {
+      allow read: if active() || isAdmin();
+      allow create: if secretaryWrite()
+        && id.matches('^R-[0-9]{4}-[0-9]{3,}$')
+        && request.resource.data.keys().hasAll(['title', 'text', 'outcome', 'date', 'createdBy', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['title', 'text', 'outcome', 'date', 'meetingId', 'motionId', 'createdBy', 'createdAt'])
+        && request.resource.data.title is string && request.resource.data.title.size() >= 3 && request.resource.data.title.size() <= 150
+        && request.resource.data.text is string && request.resource.data.text.size() >= 3 && request.resource.data.text.size() <= 1000
+        && request.resource.data.outcome in ['passed', 'failed', 'noted']
+        && request.resource.data.date is string && request.resource.data.date.size() == 10
+        && (!('meetingId' in request.resource.data) || (request.resource.data.meetingId is string && request.resource.data.meetingId.size() <= 40))
+        && (!('motionId' in request.resource.data) || (request.resource.data.motionId is string && request.resource.data.motionId.size() <= 40))
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.createdAt == request.time;
       allow update, delete: if false;
     }
+
+    match /actionLog/{id} {
+      allow read: if active() || isAdmin();
+      allow create: if secretaryWrite()
+        && request.resource.data.keys().hasAll(['task', 'ownerUid', 'ownerName', 'due', 'status', 'createdBy', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['task', 'ownerUid', 'ownerName', 'due', 'status', 'resolutionId', 'createdBy', 'createdAt'])
+        && request.resource.data.task is string && request.resource.data.task.size() >= 3 && request.resource.data.task.size() <= 300
+        && request.resource.data.ownerUid is string && request.resource.data.ownerUid.size() > 0 && request.resource.data.ownerUid.size() <= 40
+        && request.resource.data.ownerName is string && request.resource.data.ownerName.size() <= 120
+        && request.resource.data.due is string && request.resource.data.due.size() == 10
+        && request.resource.data.status == 'open'
+        && (!('resolutionId' in request.resource.data) || (request.resource.data.resolutionId is string && request.resource.data.resolutionId.size() <= 40))
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.createdAt == request.time;
+      allow update: if secretaryWrite()
+        && resource.data.status == 'open'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'doneAt'])
+        && request.resource.data.status == 'done'
+        && request.resource.data.doneAt == request.time;
+      allow delete: if false;
+    }
+
+    // Dashboards are system-generated from role + authorised records. There is
+    // deliberately NO collection for user dashboard configuration; this explicit
+    // deny documents that and blocks any attempt to create one.
+    match /dashboardConfig/{doc=**} { allow read, write: if false; }
+    match /dashboards/{doc=**} { allow read, write: if false; }
+    match /userDashboards/{doc=**} { allow read, write: if false; }
 
     // Membership number sequence: only the verified administrator may read or
     // update the counter used for atomic EZV-### allocation.
