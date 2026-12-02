@@ -20,7 +20,11 @@
       "DECISIONS_REQUIRED.md",
       "SECURITY.md",
       "LICENSE",
-      ".github/**"
+      ".github/**",
+      "firestore.indexes.json",
+      "PRIVACY_NOTICE.md",
+      "CHANGELOG.md",
+      "CONTRIBUTING.md"
     ],
     "cleanUrls": true,
     "headers": [
@@ -48,7 +52,8 @@
     ]
   },
   "firestore": {
-    "rules": "firestore.rules"
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
   },
   "storage": {
     "rules": "storage.rules"
