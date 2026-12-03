@@ -462,32 +462,6 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
-    // Governance document register: active members may read; only the Secretary or Administrator may publish edits.
-    // Every update must advance the document version by exactly one minor revision (V1.0 -> V1.1 -> V1.2 ...).
-    match /governanceDocuments/{id} {
-      allow read: if active() || isAdmin();
-      allow create: if isAdmin() || (active() && role() == 'secretary')
-        && request.resource.data.keys().hasAll(['title', 'content', 'versionMajor', 'versionMinor', 'createdBy', 'createdAt', 'updatedBy', 'updatedAt'])
-        && request.resource.data.keys().hasOnly(['title', 'content', 'versionMajor', 'versionMinor', 'createdBy', 'createdAt', 'updatedBy', 'updatedAt'])
-        && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 150
-        && request.resource.data.content is string && request.resource.data.content.size() > 0 && request.resource.data.content.size() <= 120000
-        && request.resource.data.versionMajor == 1
-        && request.resource.data.versionMinor == 0
-        && request.resource.data.createdBy == request.auth.uid
-        && request.resource.data.updatedBy == request.auth.uid
-        && request.resource.data.createdAt == request.time
-        && request.resource.data.updatedAt == request.time;
-      allow update: if (isAdmin() || (active() && role() == 'secretary'))
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title', 'content', 'versionMajor', 'versionMinor', 'updatedBy', 'updatedAt'])
-        && request.resource.data.title == resource.data.title
-        && request.resource.data.content is string && request.resource.data.content.size() > 0 && request.resource.data.content.size() <= 120000
-        && request.resource.data.updatedBy == request.auth.uid
-        && request.resource.data.updatedAt == request.time
-        && ((request.resource.data.versionMajor == resource.data.versionMajor && request.resource.data.versionMinor == resource.data.versionMinor + 1)
-            || (request.resource.data.versionMajor == resource.data.versionMajor + 1 && resource.data.versionMinor == 9 && request.resource.data.versionMinor == 0));
-      allow delete: if false;
-    }
-
     // Official meeting minutes: visible to active members; uploads restricted to Secretariat/admin.
     match /minutes/{id} {
       allow read: if active() || isAdmin();
