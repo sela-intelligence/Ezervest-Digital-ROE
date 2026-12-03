@@ -1,0 +1,546 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+    function mref() { return /databases/$(database)/documents/members/$(request.auth.uid); }
+    function hasMember() { return signedIn() && exists(mref()); }
+    function role() { return hasMember() ? get(mref()).data.role : 'none'; }
+    function active() { return hasMember() && get(mref()).data.status == 'active'; }
+    function activeNonAuditor() { return active() && role() != 'auditor'; }
+    function mname() { return hasMember() ? get(mref()).data.name : 'Administrator'; }
+    function motionOf(mid) { return get(/databases/$(database)/documents/motions/$(mid)).data; }
+    function sessionOf(sid) { return get(/databases/$(database)/documents/sessions/$(sid)).data; }
+    function officerRead() { return isAdmin() || (active() && role() in ['secretary', 'auditor', 'cio']); }
+    function chair() { return isAdmin() || (active() && role() == 'secretary'); }
+    function money() { return ['saving', 'subscription', 'share', 'fine', 'dividend']; }
+    function verifiedMember() {
+      return signedIn() && request.auth.token.email_verified == true;
+    }
+    function isAdmin() {
+      return verifiedMember()
+        && request.auth.token.email == 'kehosea7@gmail.com';
+    }
+
+    match /submissions/{submissionId} {
+      allow create: if signedIn() && (!hasMember() || role() != 'auditor')
+        && submissionId == request.auth.uid
+        && !exists(/databases/$(database)/documents/submissions/$(submissionId))
+        && request.resource.data.keys().hasAll([
+          'ownerUid', 'name', 'nin', 'phone', 'email',
+          'lockPeriod', 'agreement', 'signatureData', 'createdAt',
+          'clientSubmittedAt', 'timezone', 'documentVersion'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'ownerUid', 'name', 'nin', 'phone', 'email',
+          'lockPeriod', 'agreement', 'signatureData', 'createdAt',
+          'clientSubmittedAt', 'timezone', 'documentVersion'
+        ])
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 2
+        && request.resource.data.name.size() <= 120
+        && request.resource.data.nin is string
+        && request.resource.data.nin.size() == 14
+        && request.resource.data.phone is string
+        && request.resource.data.phone.size() >= 7
+        && request.resource.data.phone.size() <= 25
+        && request.resource.data.lockPeriod in ['2 years', '3 years', '5 years']
+        && request.resource.data.agreement == 'YES'
+        && request.resource.data.signatureData is string
+        && request.resource.data.signatureData.size() < 480000
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.clientSubmittedAt is string
+        && request.resource.data.timezone == 'Africa/Kampala'
+        && request.resource.data.documentVersion == 'Ezervest Rules of Engagement Version 1.0';
+
+      allow read: if isAdmin()
+        || (signedIn() && request.auth.uid == submissionId);
+      allow update, delete: if false;
+    }
+
+    match /members/{uid} {
+      allow read: if signedIn() && (uid == request.auth.uid || isAdmin()
+        || (active() && role() in ['cfo', 'secretary', 'auditor', 'cio']));
+      allow create: if signedIn() && uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['name', 'email', 'lockPeriod', 'role', 'status', 'createdAt'])
+        && request.resource.data.keys().hasAll(['name', 'email', 'lockPeriod', 'role', 'status', 'createdAt'])
+        && request.resource.data.role == 'member'
+        && request.resource.data.status == 'pending'
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.name is string && request.resource.data.name.size() <= 120
+        && request.resource.data.lockPeriod in ['2 years', '3 years', '5 years']
+        && request.resource.data.createdAt == request.time;
+      allow update: if isAdmin();
+      allow delete: if false;
+    }
+
+    match /entries/{id} {
+      allow read: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin()
+        || (active() && role() in ['cfo', 'secretary', 'auditor', 'cio']));
+      allow create: if active()
+        && request.resource.data.keys().hasAll(['uid', 'type', 'date', 'status', 'createdBy', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['uid', 'type', 'date', 'amount', 'shares', 'detail', 'link', 'reverses', 'status', 'createdBy', 'createdAt'])
+        && (request.resource.data.status == 'pending'
+            || (role() == 'cfo' && request.resource.data.type in money()
+                && request.resource.data.status == 'approved' && request.resource.data.uid != request.auth.uid))
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.uid is string
+        && request.resource.data.date is string && request.resource.data.date.size() == 10
+        && (!('detail' in request.resource.data) || request.resource.data.detail.size() <= 300)
+        && (!('link' in request.resource.data) || request.resource.data.link.size() <= 300)
+        && (!('reverses' in request.resource.data) || (role() == 'cfo' && request.resource.data.reverses is string))
+        && (request.resource.data.type in ['attendance', 'reading', 'share']
+            || (request.resource.data.amount is number && request.resource.data.amount != 0
+                && (request.resource.data.amount > 0 || 'reverses' in request.resource.data)))
+        && (request.resource.data.type != 'share'
+            || (request.resource.data.shares is number && request.resource.data.shares != 0
+                && (request.resource.data.shares > 0 || 'reverses' in request.resource.data)))
+        && ((role() != 'auditor' && request.resource.data.uid == request.auth.uid
+              && request.resource.data.type == 'reading')
+            || (role() == 'cfo' && request.resource.data.type in money())
+            || (role() == 'secretary' && request.resource.data.type in ['attendance', 'reading']));
+      allow update: if signedIn() && resource.data.status == 'pending'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'reviewedBy', 'reviewedAt', 'reviewNote'])
+        && request.resource.data.status in ['approved', 'rejected']
+        && request.resource.data.reviewedBy == request.auth.uid
+        && request.resource.data.reviewedAt == request.time
+        && resource.data.createdBy != request.auth.uid
+        && (isAdmin() || (active()
+              && ((role() == 'cfo' && resource.data.type in money())
+                  || (role() == 'secretary' && resource.data.type in ['attendance', 'reading']))));
+      allow delete: if false;
+    }
+
+    match /announcements/{id} {
+      allow read: if active() || isAdmin();
+      allow create: if (isAdmin() || (active() && role() == 'secretary'))
+        && request.resource.data.keys().hasOnly(['title', 'body', 'kind', 'createdBy', 'createdAt'])
+        && request.resource.data.keys().hasAll(['title', 'body', 'kind', 'createdBy', 'createdAt'])
+        && request.resource.data.title is string && request.resource.data.title.size() <= 120
+        && request.resource.data.body is string && request.resource.data.body.size() <= 1000
+        && request.resource.data.kind in ['news', 'book', 'meeting']
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.createdAt == request.time;
+      allow update, delete: if isAdmin();
+    }
+
+    match /posts/{id} {
+      allow read: if active() || isAdmin();
+      allow create: if (activeNonAuditor() || isAdmin())
+        && request.resource.data.keys().hasAll(['kind', 'title', 'body', 'uid', 'name', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['kind', 'title', 'body', 'uid', 'name', 'createdAt', 'month', 'parent', 'amount', 'status'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.name == (hasMember() ? get(mref()).data.name : 'Administrator')
+        && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 150
+        && request.resource.data.body is string && request.resource.data.body.size() <= 1500
+        && request.resource.data.get('status', 'open') == 'open'
+        && (request.resource.data.kind in ['reflection', 'suggestion', 'comment']
+            || (request.resource.data.kind == 'proposal' && (isAdmin() || role() == 'committee')));
+      allow update: if (isAdmin() || (active() && role() == 'committee'))
+        && resource.data.kind == 'proposal'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && request.resource.data.status in ['open', 'closed'];
+      allow delete: if isAdmin();
+    }
+
+    match /votes/{id} {
+      allow read: if active() || isAdmin();
+      allow create: if activeNonAuditor()
+        && request.resource.data.keys().hasOnly(['kind', 'key', 'target', 'choice', 'uid', 'createdAt'])
+        && request.resource.data.keys().hasAll(['kind', 'key', 'target', 'choice', 'uid', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && id == request.resource.data.key + '_' + request.auth.uid
+        && ((request.resource.data.kind == 'book' && request.resource.data.choice == 'yes')
+            || (request.resource.data.kind == 'proposal' && request.resource.data.choice in ['for', 'against', 'abstain']));
+      allow update: if activeNonAuditor() && resource.data.uid == request.auth.uid && resource.data.kind == 'book'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['target', 'createdAt'])
+        && request.resource.data.createdAt == request.time;
+      allow delete: if false;
+    }
+
+    match /events/{id} {
+      allow read: if active() || isAdmin();
+      allow create: if (isAdmin() || (active() && role() == 'secretary'))
+        && request.resource.data.keys().hasAll(['title', 'start', 'remind', 'createdBy', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['title', 'start', 'location', 'note', 'remind', 'createdBy', 'createdAt'])
+        && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 150
+        && request.resource.data.start is timestamp
+        && request.resource.data.remind is list && request.resource.data.remind.size() <= 5
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.createdAt == request.time;
+      allow update: if (isAdmin() || (active() && role() == 'secretary' && resource.data.createdBy == request.auth.uid))
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title', 'start', 'location', 'note'])
+        && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 150
+        && request.resource.data.start is timestamp
+        && (!('location' in request.resource.data) || request.resource.data.location.size() <= 300)
+        && (!('note' in request.resource.data) || request.resource.data.note.size() <= 300);
+      allow delete: if isAdmin() || (active() && role() == 'secretary' && resource.data.createdBy == request.auth.uid);
+    }
+
+    match /notices/{id} {
+      allow read: if signedIn() && resource.data.uid == request.auth.uid;
+      allow create: if (isAdmin() || (active() && role() in ['cfo', 'secretary']))
+        && request.resource.data.keys().hasOnly(['uid', 'title', 'body', 'read', 'createdAt'])
+        && request.resource.data.keys().hasAll(['uid', 'title', 'body', 'read', 'createdAt'])
+        && request.resource.data.uid is string
+        && request.resource.data.title is string && request.resource.data.title.size() <= 120
+        && request.resource.data.body is string && request.resource.data.body.size() <= 400
+        && request.resource.data.read == false
+        && request.resource.data.createdAt == request.time;
+      allow update: if signedIn() && role() != 'auditor' && resource.data.uid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read'])
+        && request.resource.data.read == true;
+      allow delete: if false;
+    }
+
+    match /apologies/{id} {
+      allow read: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin()
+        || (active() && role() in ['secretary', 'auditor']));
+      allow create: if activeNonAuditor()
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'eventId', 'eventTitle', 'eventStart', 'reason', 'status', 'createdAt'])
+        && request.resource.data.keys().hasAll(['uid', 'name', 'eventId', 'eventTitle', 'eventStart', 'reason', 'status', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.name == mname()
+        && request.resource.data.status == 'pending'
+        && request.resource.data.eventStart is timestamp
+        && request.time < request.resource.data.eventStart
+        && request.resource.data.reason is string && request.resource.data.reason.size() >= 5 && request.resource.data.reason.size() <= 500
+        && request.resource.data.createdAt == request.time;
+      allow update: if (isAdmin() || (active() && role() == 'secretary'))
+        && resource.data.status == 'pending'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'reviewedBy', 'reviewedAt'])
+        && request.resource.data.status in ['accepted', 'declined']
+        && request.resource.data.reviewedBy == request.auth.uid
+        && request.resource.data.reviewedAt == request.time;
+      allow delete: if false;
+    }
+
+    match /transfers/{id} {
+      allow read: if active() || isAdmin();
+      allow create: if activeNonAuditor()
+        && request.resource.data.keys().hasOnly(['sellerUid', 'sellerName', 'shares', 'status', 'createdAt'])
+        && request.resource.data.keys().hasAll(['sellerUid', 'sellerName', 'shares', 'status', 'createdAt'])
+        && request.resource.data.sellerUid == request.auth.uid
+        && request.resource.data.sellerName == mname()
+        && request.resource.data.shares is int && request.resource.data.shares > 0
+        && request.resource.data.status == 'offered'
+        && request.resource.data.createdAt == request.time;
+      allow update: if
+        (activeNonAuditor() && resource.data.status == 'offered' && resource.data.sellerUid != request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'buyerUid', 'buyerName'])
+          && request.resource.data.status == 'accepted'
+          && request.resource.data.buyerUid == request.auth.uid
+          && request.resource.data.buyerName == mname())
+        || (activeNonAuditor() && resource.data.sellerUid == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+          && ((resource.data.status == 'offered' && request.resource.data.status in ['cancelled', 'buyback_requested'])
+              || (resource.data.status == 'accepted' && request.resource.data.status == 'cancelled')))
+        || ((isAdmin() || (active() && role() == 'cfo'))
+          && resource.data.status in ['accepted', 'buyback_requested']
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'reviewedBy'])
+          && request.resource.data.status in ['completed', 'declined']
+          && request.resource.data.reviewedBy == request.auth.uid);
+      allow delete: if false;
+    }
+
+    match /acks/{id} {
+      allow read: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin()
+        || (active() && role() in ['secretary', 'auditor']));
+      allow create: if activeNonAuditor()
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'key', 'version', 'createdAt'])
+        && request.resource.data.keys().hasAll(['uid', 'name', 'key', 'version', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.name == mname()
+        && id == request.auth.uid + '_' + request.resource.data.key + '_' + request.resource.data.version
+        && request.resource.data.createdAt == request.time;
+      allow update, delete: if false;
+    }
+
+    // Confidential Next of Kin details: each member may access only their own record.
+    match /nextOfKin/{uid} {
+      allow read: if signedIn() && (uid == request.auth.uid || isAdmin());
+      allow create, update: if activeNonAuditor()
+        && uid == request.auth.uid
+        && request.resource.data.keys().hasAll(['name', 'relationship', 'phone', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['name', 'relationship', 'phone', 'updatedAt'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 2
+        && request.resource.data.name.size() <= 120
+        && request.resource.data.relationship is string
+        && request.resource.data.relationship.size() >= 2
+        && request.resource.data.relationship.size() <= 60
+        && request.resource.data.phone is string
+        && request.resource.data.phone.size() >= 7
+        && request.resource.data.phone.size() <= 25
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    match /reviews/{id} {
+      allow read: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin()
+        || (active() && role() in ['secretary', 'auditor']));
+      allow create: if (isAdmin() || (active() && role() == 'secretary'))
+        && request.resource.data.keys().hasOnly(['uid', 'memberName', 'notice', 'status', 'createdBy', 'createdAt'])
+        && request.resource.data.keys().hasAll(['uid', 'memberName', 'notice', 'status', 'createdBy', 'createdAt'])
+        && request.resource.data.status == 'open'
+        && request.resource.data.notice is string && request.resource.data.notice.size() >= 5 && request.resource.data.notice.size() <= 1000
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.createdAt == request.time;
+      allow update: if
+        (signedIn() && role() != 'auditor' && resource.data.uid == request.auth.uid
+          && ((!('response' in resource.data)
+                && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['response', 'respondedAt'])
+                && request.resource.data.respondedAt == request.time
+                && request.resource.data.response.size() <= 1000)
+              || ('decision' in resource.data && !('appeal' in resource.data)
+                && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['appeal', 'appealedAt'])
+                && request.resource.data.appealedAt == request.time
+                && request.resource.data.appeal.size() <= 1000)))
+        || ((isAdmin() || (active() && role() == 'secretary'))
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['decision', 'decidedAt', 'status'])
+          && request.resource.data.status in ['open', 'closed']
+          && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['decidedAt'])
+              || request.resource.data.decidedAt == request.time));
+      allow delete: if false;
+    }
+
+    match /certs/{code} {
+      allow get: if true;
+      allow list: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin()
+        || (active() && role() in ['cfo', 'auditor', 'cio']));
+      allow create: if (isAdmin() || (active() && role() == 'cfo'))
+        && code.size() == 12
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'kind', 'shares', 'since', 'status', 'issuedBy', 'issuedAt'])
+        && request.resource.data.keys().hasAll(['uid', 'name', 'kind', 'shares', 'since', 'status', 'issuedBy', 'issuedAt'])
+        && request.resource.data.kind in ['membership', 'shares']
+        && request.resource.data.shares is int && request.resource.data.shares >= 0
+        && request.resource.data.status == 'valid'
+        && request.resource.data.issuedBy == request.auth.uid
+        && request.resource.data.issuedAt == request.time;
+      allow update: if (isAdmin() || (active() && role() == 'cfo'))
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && request.resource.data.status in ['valid', 'revoked'];
+      allow delete: if false;
+    }
+
+    match /suggestions/{id} {
+      allow read: if signedIn() && (resource.data.uid == request.auth.uid || officerRead());
+      allow create: if activeNonAuditor()
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'text', 'anon', 'createdAt'])
+        && request.resource.data.keys().hasAll(['uid', 'name', 'text', 'anon', 'createdAt'])
+        && request.resource.data.text is string && request.resource.data.text.size() >= 3 && request.resource.data.text.size() <= 800
+        && request.resource.data.createdAt == request.time
+        && ((request.resource.data.anon == true && request.resource.data.uid == '' && request.resource.data.name == 'Anonymous')
+            || (request.resource.data.anon == false && request.resource.data.uid == request.auth.uid && request.resource.data.name == mname()));
+      allow update: if chair()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reply', 'repliedAt'])
+        && request.resource.data.reply.size() <= 500 && request.resource.data.repliedAt == request.time;
+      allow delete: if false;
+    }
+
+    match /surveys/{id} {
+      allow read: if active() || isAdmin();
+      allow create: if chair()
+        && request.resource.data.keys().hasOnly(['title', 'questions', 'status', 'createdBy', 'createdAt'])
+        && request.resource.data.keys().hasAll(['title', 'questions', 'status', 'createdBy', 'createdAt'])
+        && request.resource.data.title is string && request.resource.data.title.size() <= 150
+        && request.resource.data.questions is list && request.resource.data.questions.size() >= 1 && request.resource.data.questions.size() <= 10
+        && request.resource.data.status == 'open'
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.createdAt == request.time;
+      allow update: if chair()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && request.resource.data.status == 'closed';
+      allow delete: if false;
+    }
+
+    match /responses/{id} {
+      allow read: if signedIn() && (resource.data.uid == request.auth.uid || officerRead());
+      allow create: if activeNonAuditor()
+        && request.resource.data.keys().hasOnly(['survey', 'uid', 'answers', 'createdAt'])
+        && request.resource.data.keys().hasAll(['survey', 'uid', 'answers', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && id == request.resource.data.survey + '_' + request.auth.uid
+        && request.resource.data.answers is list && request.resource.data.answers.size() <= 10
+        && request.resource.data.createdAt == request.time
+        && get(/databases/$(database)/documents/surveys/$(request.resource.data.survey)).data.status == 'open';
+      allow update, delete: if false;
+    }
+
+    match /sessions/{id} {
+      allow read: if active() || isAdmin();
+      allow create: if chair()
+        && request.resource.data.keys().hasOnly(['title', 'date', 'status', 'createdBy', 'createdAt'])
+        && request.resource.data.keys().hasAll(['title', 'date', 'status', 'createdBy', 'createdAt'])
+        && request.resource.data.title is string && request.resource.data.title.size() <= 150
+        && request.resource.data.date is string && request.resource.data.date.size() == 10
+        && request.resource.data.status == 'open'
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.createdAt == request.time;
+      allow update: if chair()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && request.resource.data.status == 'closed';
+      allow delete: if false;
+    }
+
+    match /checkins/{id} {
+      allow read: if signedIn() && (resource.data.uid == request.auth.uid || officerRead());
+      allow create: if activeNonAuditor()
+        && request.resource.data.keys().hasOnly(['session', 'uid', 'name', 'createdAt'])
+        && request.resource.data.keys().hasAll(['session', 'uid', 'name', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.name == mname()
+        && id == request.resource.data.session + '_' + request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && sessionOf(request.resource.data.session).status == 'open';
+      allow update, delete: if false;
+    }
+
+    match /motions/{id} {
+      allow read: if active() || isAdmin();
+      allow create: if chair()
+        && request.resource.data.keys().hasOnly(['session', 'title', 'description', 'threshold', 'status', 'createdBy', 'createdAt'])
+        && request.resource.data.keys().hasAll(['session', 'title', 'description', 'threshold', 'status', 'createdBy', 'createdAt'])
+        && request.resource.data.threshold in ['majority', 'twothirds']
+        && request.resource.data.status == 'open'
+        && request.resource.data.title is string && request.resource.data.title.size() <= 200
+        && request.resource.data.description is string && request.resource.data.description.size() <= 1000
+        && sessionOf(request.resource.data.session).status == 'open'
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.createdAt == request.time;
+      allow update: if chair() && resource.data.status == 'open'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'result', 'closedAt'])
+        && request.resource.data.status == 'closed'
+        && request.resource.data.closedAt == request.time;
+      allow delete: if false;
+    }
+
+    match /ballots/{id} {
+      allow read: if signedIn() && (resource.data.uid == request.auth.uid || officerRead());
+      allow create: if activeNonAuditor()
+        && request.resource.data.keys().hasOnly(['motion', 'uid', 'choice', 'createdAt'])
+        && request.resource.data.keys().hasAll(['motion', 'uid', 'choice', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.choice in ['for', 'against', 'abstain']
+        && id == request.resource.data.motion + '_' + request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && motionOf(request.resource.data.motion).status == 'open'
+        && exists(/databases/$(database)/documents/checkins/$(motionOf(request.resource.data.motion).session + '_' + request.auth.uid));
+      allow update, delete: if false;
+    }
+
+    match /profiles/{uid} {
+      allow read: if active() && (resource.data.listed == true || uid == request.auth.uid);
+      allow create, update: if activeNonAuditor() && uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['name', 'bio', 'skills', 'learn', 'mentor', 'seek', 'listed', 'updatedAt'])
+        && request.resource.data.keys().hasAll(['name', 'bio', 'skills', 'learn', 'mentor', 'seek', 'listed', 'updatedAt'])
+        && request.resource.data.name == mname()
+        && request.resource.data.bio is string && request.resource.data.bio.size() <= 300
+        && request.resource.data.skills is list && request.resource.data.skills.size() <= 8
+        && request.resource.data.learn is list && request.resource.data.learn.size() <= 8
+        && request.resource.data.mentor is bool && request.resource.data.seek is bool && request.resource.data.listed is bool
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    match /intros/{id} {
+      allow read: if signedIn() && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
+      allow create: if activeNonAuditor()
+        && request.resource.data.keys().hasOnly(['from', 'fromName', 'to', 'toName', 'message', 'contact', 'createdAt'])
+        && request.resource.data.keys().hasAll(['from', 'fromName', 'to', 'toName', 'message', 'contact', 'createdAt'])
+        && request.resource.data.from == request.auth.uid
+        && request.resource.data.fromName == mname()
+        && request.resource.data.message is string && request.resource.data.message.size() >= 5 && request.resource.data.message.size() <= 300
+        && request.resource.data.contact is string && request.resource.data.contact.size() <= 60
+        && request.resource.data.createdAt == request.time;
+      allow update, delete: if false;
+    }
+
+    // Governance document register: active members may read; only the Secretary or Administrator may publish edits.
+    // Every update must advance the document version by exactly one minor revision (V1.0 -> V1.1 -> V1.2 ...).
+    match /governanceDocuments/{id} {
+      allow read: if active() || isAdmin();
+      allow create: if isAdmin() || (active() && role() == 'secretary')
+        && request.resource.data.keys().hasAll(['title', 'content', 'versionMajor', 'versionMinor', 'createdBy', 'createdAt', 'updatedBy', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['title', 'content', 'versionMajor', 'versionMinor', 'createdBy', 'createdAt', 'updatedBy', 'updatedAt'])
+        && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 150
+        && request.resource.data.content is string && request.resource.data.content.size() > 0 && request.resource.data.content.size() <= 120000
+        && request.resource.data.versionMajor == 1
+        && request.resource.data.versionMinor == 0
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+      allow update: if (isAdmin() || (active() && role() == 'secretary'))
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title', 'content', 'versionMajor', 'versionMinor', 'updatedBy', 'updatedAt'])
+        && request.resource.data.title == resource.data.title
+        && request.resource.data.content is string && request.resource.data.content.size() > 0 && request.resource.data.content.size() <= 120000
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.updatedAt == request.time
+        && ((request.resource.data.versionMajor == resource.data.versionMajor && request.resource.data.versionMinor == resource.data.versionMinor + 1)
+            || (request.resource.data.versionMajor == resource.data.versionMajor + 1 && resource.data.versionMinor == 9 && request.resource.data.versionMinor == 0));
+      allow delete: if false;
+    }
+
+    // Official meeting minutes: visible to active members; uploads restricted to Secretariat/admin.
+    match /minutes/{id} {
+      allow read: if active() || isAdmin();
+      allow create: if (isAdmin() || (active() && role() == 'secretary'))
+        && request.resource.data.keys().hasAll(['title', 'meetingDate', 'storagePath', 'originalName', 'size', 'createdBy', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['title', 'meetingDate', 'storagePath', 'originalName', 'size', 'createdBy', 'createdAt'])
+        && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 150
+        && request.resource.data.meetingDate is string && request.resource.data.meetingDate.size() == 10
+        && request.resource.data.storagePath is string && request.resource.data.storagePath.matches('meeting-minutes/' + request.auth.uid + '/.*')
+        && request.resource.data.originalName is string && request.resource.data.originalName.size() <= 150
+        && request.resource.data.size is number && request.resource.data.size > 0 && request.resource.data.size <= 15728640
+        && request.resource.data.createdBy == request.auth.uid && request.resource.data.createdAt == request.time;
+      allow update, delete: if false;
+    }
+
+    // Investment register: CIO researches and recommends; this collection does not authorise spending.
+    match /investments/{id} {
+      allow read: if isAdmin() || (active() && role() in ['cio', 'cfo', 'secretary', 'auditor']);
+      allow create: if (isAdmin() || (active() && role() == 'cio'))
+        && request.resource.data.keys().hasAll(['title', 'sector', 'amount', 'expectedReturn', 'risk', 'diligence', 'recommendation', 'status', 'createdBy', 'createdByName', 'createdAt', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['title', 'sector', 'amount', 'expectedReturn', 'risk', 'diligence', 'recommendation', 'status', 'createdBy', 'createdByName', 'createdAt', 'updatedAt'])
+        && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 150
+        && request.resource.data.sector is string && request.resource.data.sector.size() <= 100
+        && request.resource.data.amount is number && request.resource.data.amount >= 0
+        && request.resource.data.expectedReturn is string && request.resource.data.expectedReturn.size() <= 300
+        && request.resource.data.risk is string && request.resource.data.risk.size() <= 1200
+        && request.resource.data.diligence is string && request.resource.data.diligence.size() <= 1500
+        && request.resource.data.recommendation is string && request.resource.data.recommendation.size() <= 1200
+        && request.resource.data.status in ['research', 'due-diligence', 'committee-review', 'member-approval', 'approved', 'declined', 'closed']
+        && request.resource.data.createdBy == request.auth.uid && request.resource.data.createdAt == request.time && request.resource.data.updatedAt == request.time
+        && (isAdmin() || request.resource.data.status in ['research', 'due-diligence', 'committee-review', 'member-approval']);
+      allow update: if (isAdmin() || (active() && role() == 'cio' && resource.data.createdBy == request.auth.uid))
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['sector', 'amount', 'expectedReturn', 'risk', 'diligence', 'recommendation', 'status', 'updatedAt'])
+        && request.resource.data.updatedAt == request.time
+        && (isAdmin() || request.resource.data.status in ['research', 'due-diligence', 'committee-review', 'member-approval']);
+      allow delete: if false;
+    }
+
+    // Auditors may submit questions only. Questions are immutable once submitted.
+    match /auditQuestions/{id} {
+      allow read: if isAdmin() || (active() && role() in ['auditor', 'cfo', 'secretary', 'cio'] && resource.data.askedBy == request.auth.uid);
+      allow create: if active() && role() == 'auditor'
+        && request.resource.data.keys().hasAll(['title', 'question', 'askedBy', 'askedByName', 'status', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['title', 'question', 'askedBy', 'askedByName', 'status', 'createdAt'])
+        && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 120
+        && request.resource.data.question is string && request.resource.data.question.size() >= 5 && request.resource.data.question.size() <= 1200
+        && request.resource.data.askedBy == request.auth.uid && request.resource.data.askedByName == mname()
+        && request.resource.data.status == 'open' && request.resource.data.createdAt == request.time;
+      allow update, delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
