@@ -470,6 +470,59 @@ body>header{display:none}#app{max-width:none;margin:0;padding:0;min-height:100vh
 @media print{.overview-head,.official-dashboard .admin-hero,.official-dashboard .cfo-hero{background:#fff!important;color:#183653!important;border:1px solid #cbd5e1!important;box-shadow:none!important}.overview-head h2,.overview-head p,.official-dashboard .admin-hero h2,.official-dashboard .admin-hero p,.official-dashboard .cfo-hero h2,.official-dashboard .cfo-hero p{color:#183653!important}}
 </style>
 
+
+<style>
+/* Professional Development — phone-first spacing and density */
+@media(max-width:480px){
+  .pd-shell{width:100%;max-width:100%;padding:0 2px;box-sizing:border-box}
+  .pd-page-hero{padding:16px 15px!important;border-radius:12px!important;margin-bottom:9px!important;box-shadow:0 8px 22px rgba(18,61,145,.10)!important}
+  .pd-page-hero:after{width:190px;height:190px;border-width:34px;right:-105px;top:-105px}
+  .pd-page-hero h2{font-size:20px!important;line-height:1.18!important;margin:4px 0 6px!important}
+  .pd-page-hero p{font-size:11px!important;line-height:1.5!important;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .pd-eyebrow{font-size:8px!important;letter-spacing:.12em!important}
+  .pd-subnav{margin-bottom:10px!important;padding:4px!important;gap:4px!important;border-radius:10px!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none!important;-webkit-overflow-scrolling:touch!important}
+  .pd-subnav::-webkit-scrollbar{display:none}
+  .pd-subnav button{padding:8px 10px!important;font-size:9px!important;flex:0 0 auto!important;min-height:34px!important}
+  .pd-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important;margin-bottom:10px!important}
+  .pd-stat{padding:10px!important;border-radius:10px!important;min-height:0!important}
+  .pd-stat small{font-size:8px!important;line-height:1.2!important}
+  .pd-stat strong{font-size:18px!important;margin-top:3px!important}
+  .pd-stat span{font-size:9px!important;margin-top:2px!important;line-height:1.25!important}
+  .pd-section-grid{grid-template-columns:1fr!important;gap:9px!important}
+  .pd-panel,.pd-composer{padding:12px!important;border-radius:11px!important;margin-bottom:9px!important}
+  .pd-panel-head{gap:7px!important;margin-bottom:9px!important}
+  .pd-panel-head h3,.pd-composer h3{font-size:13px!important;line-height:1.25!important}
+  .pd-panel-head p,.pd-composer p{font-size:9px!important;line-height:1.45!important;margin-top:3px!important}
+  .pd-panel-head button{padding:6px 8px!important;font-size:9px!important;white-space:nowrap!important}
+  .pd-profile{grid-template-columns:1fr!important;gap:7px!important}
+  .pd-profile-card{padding:10px!important;border-radius:9px!important}
+  .pd-profile-card b{font-size:10px!important}
+  .pd-profile-card p{font-size:9px!important;line-height:1.4!important}
+  .pd-action-grid{grid-template-columns:1fr!important;gap:7px!important}
+  .pd-action{padding:10px!important;border-radius:9px!important}
+  .pd-action b{font-size:10px!important}
+  .pd-action span{font-size:9px!important;line-height:1.35!important}
+  .pd-mini{padding:8px 0!important;gap:7px!important}
+  .pd-mini b{font-size:10px!important}
+  .pd-mini span,.pd-mini .s{font-size:9px!important;line-height:1.35!important}
+  .pd-book-grid{grid-template-columns:1fr!important;gap:8px!important}
+  .pd-book{padding:11px!important;border-radius:10px!important}
+  .pd-book h3{font-size:11px!important}
+  .pd-reflection{margin-top:7px!important;padding-top:7px!important}
+  .pd-reflection p{font-size:9px!important;line-height:1.4!important}
+  .pd-search{display:block!important;margin-bottom:8px!important}
+  .pd-search input{width:100%!important;box-sizing:border-box!important}
+  .pd-note,.pd-empty{padding:10px!important;font-size:9px!important;line-height:1.45!important}
+  .pd-composer input,.pd-composer textarea{font-size:11px!important;padding:9px!important;margin-bottom:7px!important}
+  .pd-composer textarea{min-height:92px!important}
+  .pd-composer button.p{width:100%!important}
+  .pd-footer{display:block!important;padding:12px!important;margin-top:9px!important;border-radius:11px!important}
+  .pd-footer p{font-size:9px!important;line-height:1.45!important}
+  .pd-footer button{width:100%!important;margin-top:8px!important}
+  .prodev-progress{height:6px!important}
+  .prodev-tag{font-size:8px!important;padding:2px 6px!important}
+}
+</style>
 </head><body>
 <header><img src="logo.jpg" alt="Ezervest"><div><b>EZERVEST</b><small>MEMBER PORTAL</small></div><div id="who"></div></header>
 <div id="toast" style="display:none;position:fixed;top:8px;left:8px;right:8px;z-index:9;background:#123D91;color:#fff;border-radius:12px;padding:14px;box-shadow:0 6px 20px #0005"></div><main id="app"></main>
@@ -719,58 +772,7 @@ function docs(){const mine=k=>{const v=govVersion(k);return acks.find(x=>x.id===
 async function saveKin(){const b=document.querySelector('[onclick="saveKin()"]');try{const d={name:$('kn').value.trim(),relationship:$('kr').value.trim(),phone:$('kp').value.trim(),updatedAt:TS()};if(d.name.length<2||!d.relationship||d.relationship.length>60||d.phone.length<7||d.phone.length>25)throw'Enter a valid full name, relationship and phone number.';if(b){b.disabled=true;b.textContent='Saving…'}await db.collection('nextOfKin').doc(U.uid).set(d);kin={name:d.name,relationship:d.relationship,phone:d.phone};note('kmsg','Next of Kin details saved successfully.',1);if(b)b.textContent='Saved'}catch(e){note('kmsg',e.message||e);if(b)b.textContent='Save'}finally{if(b)b.disabled=false}}
 async function kinView(id){try{const k=await db.collection('nextOfKin').doc(id).get();alert(k.exists?'Next of kin\n'+k.data().name+'\n'+k.data().relationship+'\n'+k.data().phone:'No next of kin recorded.')}catch(e){alert(e.message)}}
 function certView(id){const c=certs.find(x=>x.id===id);if(!c)return;const w=window.open('','_blank');if(!w)return alert('Allow pop-ups to view the certificate.');const vu=location.origin+location.pathname.replace(/[^/]*$/,'')+'verify.html?c='+id,lg=new URL('logo.jpg',location.href).href,dt=c.issuedAt&&c.issuedAt.toDate?c.issuedAt.toDate().toLocaleDateString('en-GB'):'';
-w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Certificate</title><style>body{font-family:Georgia,serif;text-align:center;padding:30px;color:#17243b}.b{border:6px double #D9A027;padding:30px;max-width:700px;margin:auto}h1{color:#123D91}.n{font-size:30px;color:#123D91;margin:10px 0}.s{color:#555;font-size:13px;word-break:break-all}@media print{button{display:none}}
-/* Professional Development — phone-first spacing and density */
-@media(max-width:480px){
-  .pd-shell{width:100%;max-width:100%;padding:0 2px;box-sizing:border-box}
-  .pd-page-hero{padding:16px 15px!important;border-radius:12px!important;margin-bottom:9px!important;box-shadow:0 8px 22px rgba(18,61,145,.10)!important}
-  .pd-page-hero:after{width:190px;height:190px;border-width:34px;right:-105px;top:-105px}
-  .pd-page-hero h2{font-size:20px!important;line-height:1.18!important;margin:4px 0 6px!important}
-  .pd-page-hero p{font-size:11px!important;line-height:1.5!important;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-  .pd-eyebrow{font-size:8px!important;letter-spacing:.12em!important}
-  .pd-subnav{margin-bottom:10px!important;padding:4px!important;gap:4px!important;border-radius:10px!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none!important;-webkit-overflow-scrolling:touch!important}
-  .pd-subnav::-webkit-scrollbar{display:none}
-  .pd-subnav button{padding:8px 10px!important;font-size:9px!important;flex:0 0 auto!important;min-height:34px!important}
-  .pd-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important;margin-bottom:10px!important}
-  .pd-stat{padding:10px!important;border-radius:10px!important;min-height:0!important}
-  .pd-stat small{font-size:8px!important;line-height:1.2!important}
-  .pd-stat strong{font-size:18px!important;margin-top:3px!important}
-  .pd-stat span{font-size:9px!important;margin-top:2px!important;line-height:1.25!important}
-  .pd-section-grid{grid-template-columns:1fr!important;gap:9px!important}
-  .pd-panel,.pd-composer{padding:12px!important;border-radius:11px!important;margin-bottom:9px!important}
-  .pd-panel-head{gap:7px!important;margin-bottom:9px!important}
-  .pd-panel-head h3,.pd-composer h3{font-size:13px!important;line-height:1.25!important}
-  .pd-panel-head p,.pd-composer p{font-size:9px!important;line-height:1.45!important;margin-top:3px!important}
-  .pd-panel-head button{padding:6px 8px!important;font-size:9px!important;white-space:nowrap!important}
-  .pd-profile{grid-template-columns:1fr!important;gap:7px!important}
-  .pd-profile-card{padding:10px!important;border-radius:9px!important}
-  .pd-profile-card b{font-size:10px!important}
-  .pd-profile-card p{font-size:9px!important;line-height:1.4!important}
-  .pd-action-grid{grid-template-columns:1fr!important;gap:7px!important}
-  .pd-action{padding:10px!important;border-radius:9px!important}
-  .pd-action b{font-size:10px!important}
-  .pd-action span{font-size:9px!important;line-height:1.35!important}
-  .pd-mini{padding:8px 0!important;gap:7px!important}
-  .pd-mini b{font-size:10px!important}
-  .pd-mini span,.pd-mini .s{font-size:9px!important;line-height:1.35!important}
-  .pd-book-grid{grid-template-columns:1fr!important;gap:8px!important}
-  .pd-book{padding:11px!important;border-radius:10px!important}
-  .pd-book h3{font-size:11px!important}
-  .pd-reflection{margin-top:7px!important;padding-top:7px!important}
-  .pd-reflection p{font-size:9px!important;line-height:1.4!important}
-  .pd-search{display:block!important;margin-bottom:8px!important}
-  .pd-search input{width:100%!important;box-sizing:border-box!important}
-  .pd-note,.pd-empty{padding:10px!important;font-size:9px!important;line-height:1.45!important}
-  .pd-composer input,.pd-composer textarea{font-size:11px!important;padding:9px!important;margin-bottom:7px!important}
-  .pd-composer textarea{min-height:92px!important}
-  .pd-composer button.p{width:100%!important}
-  .pd-footer{display:block!important;padding:12px!important;margin-top:9px!important;border-radius:11px!important}
-  .pd-footer p{font-size:9px!important;line-height:1.45!important}
-  .pd-footer button{width:100%!important;margin-top:8px!important}
-  .prodev-progress{height:6px!important}
-  .prodev-tag{font-size:8px!important;padding:2px 6px!important}
-}
-</style></head><body><div class="b"><img src="'+lg+'" width="80"><h1>'+(c.kind==='shares'?'Certificate of Shareholding':'Certificate of Membership')+'</h1><p>This certifies that</p><div class="n">'+esc(c.name)+'</div><p>'+(c.kind==='shares'?'holds <b>'+c.shares+'</b> share(s) in Ezervest as recorded in the Share Register on '+dt+'.':'is a member of Ezervest'+(c.since?' since '+esc(c.since):'')+'.')+'</p><p class="s">Certificate code: <b>'+esc(id)+'</b><br>Verify at: '+esc(vu)+'<br>Status when printed: '+esc(c.status)+'</p><p><i>Building Generational Wealth</i></p></div><p><button onclick="window.print()">Print / Save as PDF</button></p></body></html>');w.document.close()}
+w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Certificate</title><style>body{font-family:Georgia,serif;text-align:center;padding:30px;color:#17243b}.b{border:6px double #D9A027;padding:30px;max-width:700px;margin:auto}h1{color:#123D91}.n{font-size:30px;color:#123D91;margin:10px 0}.s{color:#555;font-size:13px;word-break:break-all}@media print{button{display:none}}</style></head><body><div class="b"><img src="'+lg+'" width="80"><h1>'+(c.kind==='shares'?'Certificate of Shareholding':'Certificate of Membership')+'</h1><p>This certifies that</p><div class="n">'+esc(c.name)+'</div><p>'+(c.kind==='shares'?'holds <b>'+c.shares+'</b> share(s) in Ezervest as recorded in the Share Register on '+dt+'.':'is a member of Ezervest'+(c.since?' since '+esc(c.since):'')+'.')+'</p><p class="s">Certificate code: <b>'+esc(id)+'</b><br>Verify at: '+esc(vu)+'<br>Status when printed: '+esc(c.status)+'</p><p><i>Building Generational Wealth</i></p></div><p><button onclick="window.print()">Print / Save as PDF</button></p></body></html>');w.document.close()}
 async function issueCert(){try{const u=$('cu').value,m=members[u],kind=$('ck').value;if(!m)throw'Choose a member.';const sh=allA.filter(e=>e.uid===u&&e.type==='share').reduce((a,e)=>a+(e.shares||0),0)+transfers.filter(t=>t.status==='completed').reduce((a,t)=>a+(t.buyerUid===u?t.shares:0)-(t.sellerUid===u?t.shares:0),0);if(kind==='shares'&&sh<1)throw'This member has no approved shares.';const a=new Uint8Array(6);crypto.getRandomValues(a);const id=[...a].map(x=>x.toString(16).padStart(2,'0')).join('').toUpperCase();await db.collection('certs').doc(id).set({uid:u,name:m.name,kind,shares:kind==='shares'?sh:0,since:m.joinedAt?m.joinedAt.toDate().toISOString().slice(0,10):'',status:'valid',issuedBy:U.uid,issuedAt:TS()});await refresh();render();alert('Issued. Code: '+id)}catch(e){alert(e.message||e)}}
 async function revoke(id){if(confirm('Revoke this certificate?'))try{await db.collection('certs').doc(id).update({status:'revoked'});await refresh();render()}catch(e){alert(e.message)}}
 const cv=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
