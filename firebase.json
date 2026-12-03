@@ -7,17 +7,69 @@
       "firebase.json",
       "firestore.rules",
       "README.md",
+      "*.md",
       "PHASE*_CHANGE_REPORT.md",
       "backup/**",
+      "tests/**",
       "portal.html.original",
-      "storage.rules"
+      "portal_html.*",
+      "portal.html.before-*",
+      "storage.rules",
+      "package.json",
+      "package-lock.json",
+      "DECISIONS_REQUIRED.md",
+      "SECURITY.md",
+      "LICENSE",
+      ".github/**",
+      "firestore.indexes.json",
+      "PRIVACY_NOTICE.md",
+      "CHANGELOG.md",
+      "CONTRIBUTING.md",
+      "*.zip",
+      "*.test.js",
+      "*.github-CODEOWNERS"
     ],
-    "cleanUrls": true
+    "cleanUrls": true,
+    "headers": [
+      {
+        "source": "**",
+        "headers": [
+          {
+            "key": "X-Content-Type-Options",
+            "value": "nosniff"
+          },
+          {
+            "key": "Referrer-Policy",
+            "value": "strict-origin-when-cross-origin"
+          },
+          {
+            "key": "X-Frame-Options",
+            "value": "DENY"
+          },
+          {
+            "key": "Permissions-Policy",
+            "value": "camera=(), microphone=(), geolocation=()"
+          }
+        ]
+      }
+    ]
   },
   "firestore": {
-    "rules": "firestore.rules"
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
   },
   "storage": {
     "rules": "storage.rules"
+  },
+  "emulators": {
+    "firestore": {
+      "port": 8080
+    },
+    "storage": {
+      "port": 9199
+    },
+    "ui": {
+      "enabled": false
+    }
   }
 }
