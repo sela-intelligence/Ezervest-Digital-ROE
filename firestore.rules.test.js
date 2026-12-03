@@ -202,3 +202,32 @@ describe('Secretary scheduler (events + member notices)', () => {
   });
   it('secretary can cancel (delete) a meeting', async () => assertSucceeds(deleteDoc(doc(db('sec1'), 'events', 'new1'))));
 });
+
+describe('Governance document editor', () => {
+  const base = { title: 'Constitution', content: '<h1>Constitution</h1><h2>1. Purpose</h2><p>Initial text.</p>', versionMajor: 1, versionMinor: 0, createdBy: 'sec1', createdAt: ts(), updatedBy: 'sec1', updatedAt: ts() };
+  it('Secretary can publish the initial editable document at V1.0', async () => {
+    await assertSucceeds(setDoc(doc(db('sec1'), 'governanceDocuments', 'constitution'), base));
+  });
+  it('Secretary must advance the version by one minor revision', async () => {
+    await assertSucceeds(updateDoc(doc(db('sec1'), 'governanceDocuments', 'constitution'), {
+      content: '<h1>Constitution</h1><h2>1. Purpose</h2><p>Updated text.</p>', versionMajor: 1, versionMinor: 1, updatedBy: 'sec1', updatedAt: ts()
+    }));
+  });
+  it('Secretary cannot skip a version', async () => {
+    await assertFails(updateDoc(doc(db('sec1'), 'governanceDocuments', 'constitution'), {
+      content: '<h1>Constitution</h1><p>Skipped revision.</p>', versionMajor: 1, versionMinor: 3, updatedBy: 'sec1', updatedAt: ts()
+    }));
+  });
+  it('Member can read but cannot edit governance documents', async () => {
+    const { getDoc } = require('firebase/firestore');
+    await assertSucceeds(getDoc(doc(db('mem1'), 'governanceDocuments', 'constitution')));
+    await assertFails(updateDoc(doc(db('mem1'), 'governanceDocuments', 'constitution'), {
+      content: '<p>Tampered</p>', versionMajor: 1, versionMinor: 2, updatedBy: 'mem1', updatedAt: ts()
+    }));
+  });
+  it('Auditor cannot edit governance documents', async () => {
+    await assertFails(updateDoc(doc(db('aud1'), 'governanceDocuments', 'constitution'), {
+      content: '<p>Tampered</p>', versionMajor: 1, versionMinor: 2, updatedBy: 'aud1', updatedAt: ts()
+    }));
+  });
+});
