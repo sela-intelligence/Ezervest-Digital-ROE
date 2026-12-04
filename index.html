@@ -154,7 +154,11 @@ function go(i){cur=Math.max(0,Math.min(pages.length-1,i));pages.forEach((p,k)=>p
 $('stepLabel').textContent='Step '+(cur+1)+' of '+pages.length+' — '+pages[cur].dataset.t;$('bar').style.width=((cur+1)/pages.length*100)+'%';
 $('backBtn').style.visibility=cur?'visible':'hidden';$('nextBtn').style.display=cur===pages.length-1?'none':'';$('navStatus').className='status';
 if(cur===pages.length-1)clock();window.scrollTo({top:$('form').offsetTop-10,behavior:'smooth'})}
-$('backBtn').onclick=()=>go(cur-1);
+/* Native back/forward buttons move between the form pages */
+(function(){const base=go;let fromPop=false;history.replaceState({roe:0},'');
+go=function(i){const prev=cur;base(i);if(!fromPop&&cur!==prev){try{history.pushState({roe:cur},'')}catch(e){}}};
+window.addEventListener('popstate',function(e){if(!e.state||typeof e.state.roe!=='number')return;fromPop=true;try{base(e.state.roe)}finally{fromPop=false}});})();
+$('backBtn').onclick=()=>{if(history.state&&history.state.roe>0)history.back();else go(cur-1)};
 $('nextBtn').onclick=()=>{for(const el of pages[cur].querySelectorAll('input,select')){if(!el.checkValidity()){el.reportValidity();return}}
 if(pages[cur].querySelector('[name="agreement"]')&&document.querySelector('input[name="agreement"]:checked')?.value!=='YES'){msg('navStatus','You must select YES to continue. A NO response cannot be submitted as an accepted ROE.');return}go(cur+1)};
 
