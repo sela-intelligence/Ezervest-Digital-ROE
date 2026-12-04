@@ -3,7 +3,7 @@
 //   firebase emulators:exec --only firestore "npx mocha tests/firestore.rules.test.js"
 const fs = require('fs');
 const { initializeTestEnvironment, assertFails, assertSucceeds } = require('@firebase/rules-unit-testing');
-const { doc, setDoc, updateDoc, deleteDoc, writeBatch, serverTimestamp } = require('firebase/firestore');
+const { doc, setDoc, getDoc, updateDoc, deleteDoc, writeBatch, serverTimestamp } = require('firebase/firestore');
 
 let env;
 const ts = serverTimestamp;
@@ -201,4 +201,60 @@ describe('Secretary scheduler (events + member notices)', () => {
     await assertSucceeds(b.commit());
   });
   it('secretary can cancel (delete) a meeting', async () => assertSucceeds(deleteDoc(doc(db('sec1'), 'events', 'new1'))));
+});
+
+describe('Governing documents (administrator-editable text)', () => {
+  const admin = () => env.authenticatedContext('adm1', { email: 'kehosea7@gmail.com', email_verified: true }).firestore();
+  const adminUnverified = () => env.authenticatedContext('adm2', { email: 'kehosea7@gmail.com', email_verified: false }).firestore();
+  const body = (rev, uid = 'adm1', extra = {}) => ({ title: 'Constitution', html: '<h1>Constitution</h1><p>Amended text of the Constitution.</p>', revision: rev, version: '1.' + rev, authority: 'Resolution R-2026-004 — Quorum', summary: 'Section 6: quorum changed.', updatedBy: uid, updatedAt: ts(), ...extra });
+  async function amend(d, key, rev, extra = {}, uid = 'adm1') {
+    const b = writeBatch(d), data = body(rev, uid, extra);
+    b.set(doc(d, 'governingDocs', key), data);
+    b.set(doc(d, 'governingDocs', key, 'history', String(rev)), { ...data, previousRevision: rev - 1 });
+    return b.commit();
+  }
+  it('administrator can publish revision 1, then 2, each with a history record', async () => {
+    await assertSucceeds(amend(admin(), 'constitution', 1));
+    await assertSucceeds(amend(admin(), 'constitution', 2));
+  });
+  it('any active member (and the auditor) can read the text and the amendment record', async () => {
+    for (const uid of ['mem1', 'aud1', 'sec1']) {
+      await assertSucceeds(getDoc(doc(db(uid), 'governingDocs', 'constitution')));
+      await assertSucceeds(getDoc(doc(db(uid), 'governingDocs', 'constitution', 'history', '1')));
+    }
+  });
+  it('members, CFO, secretary, auditor and CIO cannot write or delete', async () => {
+    for (const uid of ['mem1', 'cfo1', 'sec1', 'aud1', 'cio1']) {
+      await assertFails(setDoc(doc(db(uid), 'governingDocs', 'roe'), body(1, uid)));
+      await assertFails(updateDoc(doc(db(uid), 'governingDocs', 'constitution'), { html: '<p>tampered text of the constitution</p>' }));
+      await assertFails(deleteDoc(doc(db(uid), 'governingDocs', 'constitution')));
+    }
+  });
+  it('the administrative email must be verified', async () => assertFails(amend(adminUnverified(), 'roe', 1, {}, 'adm2')));
+  it('cannot skip a revision number, reuse one, or go backwards', async () => {
+    await assertFails(amend(admin(), 'constitution', 4));
+    await assertFails(amend(admin(), 'constitution', 2));
+    await assertFails(amend(admin(), 'constitution', 1));
+  });
+  it('the version label must be the next version (1.<revision>)', async () => {
+    await assertFails(amend(admin(), 'leadership', 1, { version: '2.0' }));
+    await assertFails(amend(admin(), 'leadership', 1, { version: '1.0' }));
+    await assertSucceeds(amend(admin(), 'leadership', 1));
+  });
+  it('a new document must start at revision 1', async () => assertFails(amend(admin(), 'shareholding', 2)));
+  it('only the eight known documents can be created', async () => assertFails(amend(admin(), 'bylaws', 1)));
+  it('authority and summary are mandatory; oversize text is refused', async () => {
+    await assertFails(amend(admin(), 'dividend', 1, { authority: '' }));
+    await assertFails(amend(admin(), 'dividend', 1, { summary: 'short' }));
+    await assertFails(amend(admin(), 'dividend', 1, { html: 'x'.repeat(250001) }));
+  });
+  it('the editor cannot be recorded as someone else, and no extra fields are accepted', async () => {
+    await assertFails(amend(admin(), 'investment', 1, {}, 'someoneElse'));
+    await assertFails(amend(admin(), 'investment', 1, { sneaky: true }));
+  });
+  it('history records are immutable and cannot be written without the matching document revision', async () => {
+    await assertFails(updateDoc(doc(admin(), 'governingDocs', 'constitution', 'history', '1'), { summary: 'Rewritten history entry' }));
+    await assertFails(deleteDoc(doc(admin(), 'governingDocs', 'constitution', 'history', '2')));
+    await assertFails(setDoc(doc(admin(), 'governingDocs', 'constitution', 'history', '9'), { ...body(9), previousRevision: 8 }));
+  });
 });

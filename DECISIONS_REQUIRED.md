@@ -28,3 +28,8 @@ Security headers (nosniff, referrer policy, frame denial, permissions policy) ar
 ## 6. Other open items from the change notes
 Members cannot yet see the resolution register or their own actions; conflict-of-interest and complaints registers and a governing-document version register are not built;
 period closing is an administrative marker, not a database lock; auditor/admin have no UI page for saved reconciliations.
+
+## Member polls (amendments and leadership)
+- Confirm under the Constitution which majority each kind of amendment needs (more than half or two-thirds) and whether the pilot quorum (more than half of registered members voted) applies to online polls.
+- Confirm the rule for leadership elections: the portal elects the candidate with the most votes (plurality) once quorum is met, and declares no winner on a tie.
+- Decide whether leadership ballots must be secret from the officers who count them. Today members cannot see each other's votes, but poll officers and the Auditor can read individual ballots in the database.

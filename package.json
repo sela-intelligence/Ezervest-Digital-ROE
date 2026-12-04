@@ -3,7 +3,7 @@
   "private": true,
   "description": "Ezervest member portal: Firebase rules tests (no runtime dependencies).",
   "scripts": {
-    "test": "firebase emulators:exec --only firestore,storage \"mocha tests/*.test.js --timeout 20000\""
+    "test": "firebase emulators:exec --only firestore,storage \"mocha *.test.js --timeout 20000\""
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^3.0.4",

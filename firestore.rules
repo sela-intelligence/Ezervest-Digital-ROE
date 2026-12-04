@@ -88,6 +88,42 @@ service cloud.firestore {
       return existsAfter(/databases/$(database)/documents/financialAudit/$(kind + '_' + rid));
     }
 
+    // NOWPAY: members submit payment journeys; only the member, CFO and Administrator can read them.
+    // Bank destination details are maintained by the CFO or verified Administrator.
+    match /nowPaySettings/{settingId} {
+      allow read: if signedIn() && (isAdmin() || active());
+      allow create, update: if (isAdmin() || isCfo())
+        && settingId == 'bankAccount'
+        && request.resource.data.keys().hasAll(['bankName', 'accountName', 'accountNumber', 'branch', 'instructions', 'updatedBy', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['bankName', 'accountName', 'accountNumber', 'branch', 'instructions', 'updatedBy', 'updatedAt'])
+        && request.resource.data.bankName is string && request.resource.data.bankName.size() >= 2 && request.resource.data.bankName.size() <= 100
+        && request.resource.data.accountName is string && request.resource.data.accountName.size() >= 2 && request.resource.data.accountName.size() <= 120
+        && request.resource.data.accountNumber is string && request.resource.data.accountNumber.size() >= 4 && request.resource.data.accountNumber.size() <= 50
+        && request.resource.data.branch is string && request.resource.data.branch.size() <= 100
+        && request.resource.data.instructions is string && request.resource.data.instructions.size() <= 500
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if isAdmin() || isCfo();
+    }
+
+    match /nowPayJourneys/{journeyId} {
+      allow read: if signedIn() && (isAdmin() || isCfo() || resource.data.uid == request.auth.uid);
+      allow create: if activeNonAuditor()
+        && request.resource.data.keys().hasAll(['uid', 'memberName', 'memberEmail', 'category', 'amount', 'currency', 'status', 'createdAt', 'bankDetailsSnapshot'])
+        && request.resource.data.keys().hasOnly(['uid', 'memberName', 'memberEmail', 'category', 'amount', 'currency', 'status', 'createdAt', 'bankDetailsSnapshot'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.memberName is string && request.resource.data.memberName.size() <= 120
+        && request.resource.data.memberEmail is string && request.resource.data.memberEmail.size() <= 254
+        && request.resource.data.category in ['subscription', 'saving', 'fine']
+        && request.resource.data.amount is number && request.resource.data.amount > 0 && request.resource.data.amount <= 1000000000
+        && request.resource.data.currency == 'UGX'
+        && request.resource.data.status == 'awaiting_bank_payment'
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.bankDetailsSnapshot is map
+        && request.resource.data.bankDetailsSnapshot.keys().hasOnly(['bankName', 'accountName', 'accountNumber', 'branch', 'instructions']);
+      allow update, delete: if false;
+    }
+
     match /entries/{id} {
       allow read: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin()
         || (active() && role() in ['cfo', 'secretary', 'auditor', 'cio']));
@@ -619,6 +655,86 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
+    // ---------------------------------------------------------------
+    // MEMBER POLLS: constitutional amendment and leadership polls.
+    // Set up by the Administrator, CFO, Secretary or Investment Officer (cio).
+    // A poll starts as a draft (makers only), is released as 'open' (every active
+    // member can read it) and is closed by its creator or the Administrator, who
+    // records the result. Each member has ONE ballot per poll (id = poll_uid), final.
+    // ---------------------------------------------------------------
+    function pollMaker() { return isAdmin() || (active() && role() in ['cfo', 'secretary', 'cio']); }
+    function pollReader() { return pollMaker() || (active() && role() == 'auditor'); }
+    function pollOwner(d) { return pollMaker() && (d.createdBy == request.auth.uid || isAdmin()); }
+    function pollOf(pid) { return get(/databases/$(database)/documents/polls/$(pid)).data; }
+    function pollKeys(d) {
+      return d.keys().hasAll(['type', 'title', 'description', 'optionIds', 'labels', 'status', 'createdBy', 'createdByName', 'createdAt'])
+        && d.keys().hasOnly(['type', 'title', 'description', 'optionIds', 'labels', 'status', 'docKey', 'office', 'threshold', 'closesAt', 'createdBy', 'createdByName', 'createdAt', 'releasedAt']);
+    }
+    function pollContent(d) {
+      return d.type in ['amendment', 'leadership']
+        && d.title is string && d.title.size() >= 5 && d.title.size() <= 150
+        && d.description is string && d.description.size() >= 10 && d.description.size() <= 3000
+        && d.optionIds is list && d.labels is list
+        && d.optionIds.size() == d.labels.size() && d.optionIds.size() >= 2 && d.optionIds.size() <= 12
+        && !('abstain' in d.optionIds)
+        && (!('closesAt' in d) || d.closesAt is timestamp)
+        && (
+          (d.type == 'amendment' && d.optionIds == ['for', 'against']
+            && d.docKey is string && govKey(d.docKey) && d.threshold in ['majority', 'twothirds']
+            && !('office' in d))
+          || (d.type == 'leadership' && d.office is string && d.office.size() >= 3 && d.office.size() <= 100
+            && !('docKey' in d) && !('threshold' in d))
+        );
+    }
+    function pollRelease(d) {
+      return d.status == 'open' && d.releasedAt == request.time
+        && (!('closesAt' in d) || d.closesAt > request.time);
+    }
+
+    match /polls/{id} {
+      allow read: if (active() || isAdmin()) && (resource.data.status in ['open', 'closed'] || pollMaker());
+      allow create: if pollMaker()
+        && pollKeys(request.resource.data) && pollContent(request.resource.data)
+        && request.resource.data.status in ['draft', 'open']
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.createdByName == mname()
+        && request.resource.data.createdAt == request.time
+        && ((request.resource.data.status == 'draft' && !('releasedAt' in request.resource.data))
+            || pollRelease(request.resource.data));
+      allow update: if pollOwner(resource.data) && (
+        // Draft: edit it, or release it to members.
+        (resource.data.status == 'draft'
+          && pollKeys(request.resource.data) && pollContent(request.resource.data)
+          && request.resource.data.status in ['draft', 'open']
+          && request.resource.data.createdBy == resource.data.createdBy
+          && request.resource.data.createdByName == resource.data.createdByName
+          && request.resource.data.createdAt == resource.data.createdAt
+          && ((request.resource.data.status == 'draft' && !('releasedAt' in request.resource.data))
+              || pollRelease(request.resource.data)))
+        // Open: close it and record the result (nothing else may change).
+        || (resource.data.status == 'open'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'result', 'closedAt', 'closedBy'])
+          && request.resource.data.status == 'closed'
+          && request.resource.data.result is map
+          && request.resource.data.closedAt == request.time
+          && request.resource.data.closedBy == request.auth.uid));
+      allow delete: if pollOwner(resource.data) && resource.data.status == 'draft';
+    }
+
+    match /pollBallots/{id} {
+      allow read: if signedIn() && (resource.data.uid == request.auth.uid || pollReader());
+      allow create: if activeNonAuditor()
+        && request.resource.data.keys().hasOnly(['poll', 'uid', 'choice', 'createdAt'])
+        && request.resource.data.keys().hasAll(['poll', 'uid', 'choice', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && id == request.resource.data.poll + '_' + request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && pollOf(request.resource.data.poll).status == 'open'
+        && (!('closesAt' in pollOf(request.resource.data.poll)) || request.time < pollOf(request.resource.data.poll).closesAt)
+        && (request.resource.data.choice == 'abstain' || request.resource.data.choice in pollOf(request.resource.data.poll).optionIds);
+      allow update, delete: if false;
+    }
+
     match /profiles/{uid} {
       allow read: if active() && (resource.data.listed == true || uid == request.auth.uid);
       allow create, update: if activeNonAuditor() && uid == request.auth.uid
@@ -786,6 +902,46 @@ service cloud.firestore {
 
     // Membership number sequence: only the verified administrator may read or
     // update the counter used for atomic EZV-### allocation.
+    // Governing documents: the editable text of the eight approved governing documents.
+    // Only the verified administrative email may write. Every change is a numbered revision (current text + an immutable history record).
+    function govKey(k) { return k in ['constitution', 'roe', 'membership', 'shareholding', 'dividend', 'investment', 'leadership', 'admin']; }
+    function govFields(d) {
+      return d.title is string && d.title.size() > 0 && d.title.size() <= 150
+        && d.html is string && d.html.size() > 20 && d.html.size() <= 250000
+        && d.revision is int && d.revision >= 1
+        && d.version is string && d.version == '1.' + string(d.revision)
+        && d.authority is string && d.authority.size() >= 3 && d.authority.size() <= 250
+        && d.summary is string && d.summary.size() >= 10 && d.summary.size() <= 1000
+        && d.updatedBy == request.auth.uid
+        && d.updatedAt == request.time;
+    }
+    match /governingDocs/{key} {
+      allow read: if active() || isAdmin();
+      allow create: if isAdmin() && govKey(key)
+        && request.resource.data.keys().hasOnly(['title', 'html', 'revision', 'version', 'authority', 'summary', 'updatedBy', 'updatedAt'])
+        && request.resource.data.keys().hasAll(['title', 'html', 'revision', 'version', 'authority', 'summary', 'updatedBy', 'updatedAt'])
+        && govFields(request.resource.data)
+        && request.resource.data.revision == 1;
+      allow update: if isAdmin() && govKey(key)
+        && request.resource.data.keys().hasOnly(['title', 'html', 'revision', 'version', 'authority', 'summary', 'updatedBy', 'updatedAt'])
+        && request.resource.data.keys().hasAll(['title', 'html', 'revision', 'version', 'authority', 'summary', 'updatedBy', 'updatedAt'])
+        && govFields(request.resource.data)
+        && request.resource.data.revision == resource.data.revision + 1;
+      allow delete: if false;
+
+      match /history/{rev} {
+        allow read: if active() || isAdmin();
+        allow create: if isAdmin() && govKey(key)
+          && request.resource.data.keys().hasOnly(['title', 'html', 'revision', 'version', 'authority', 'summary', 'updatedBy', 'updatedAt', 'previousRevision'])
+          && request.resource.data.keys().hasAll(['title', 'html', 'revision', 'version', 'authority', 'summary', 'updatedBy', 'updatedAt', 'previousRevision'])
+          && govFields(request.resource.data)
+          && rev == string(request.resource.data.revision)
+          && request.resource.data.previousRevision == request.resource.data.revision - 1
+          && getAfter(/databases/$(database)/documents/governingDocs/$(key)).data.revision == request.resource.data.revision;
+        allow update, delete: if false;
+      }
+    }
+
     match /settings/membershipSequence {
       allow get: if isAdmin();
       allow create, update: if isAdmin();

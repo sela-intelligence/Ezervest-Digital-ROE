@@ -11,6 +11,7 @@
       "PHASE*_CHANGE_REPORT.md",
       "backup/**",
       "tests/**",
+      "tools/**",
       "portal.html.original",
       "portal_html.*",
       "portal.html.before-*",

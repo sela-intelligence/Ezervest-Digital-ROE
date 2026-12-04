@@ -1,5 +1,85 @@
 # Changelog
 
+## v12 (2026-12-04) - Community hub ("Member engagement") rebuilt as four dashboards
+- **New `js/community.js`** (script tag in `portal.html`); old `com()`, `sugg()`, `refl()` and `vb()` removed from `js/member.js` (`post()`, `badges()` and `streak()` stay). CSS: SECTION 36 on top of the Voice `.vc` styles.
+- **Today:** coloured action tiles that open the right page: surveys waiting (green), votes and polls open (purple), next month's book (gold), next event (navy), plus the latest reflection. The hero says how many things are waiting; the tab shows the count.
+- **Book club:** gold dashboard header with the month, books ranked by votes with a bar each, a Leading chip, your vote highlighted, change-your-vote kept, and a suggest-a-book form.
+- **Reflections:** blue header with the total, composer with counter, All / Mine filter, feed with the book as a chip.
+- **My activity:** green header with badge count, four progress rings (reading streak, reflections shared, surveys answered, votes cast) and a badge grid.
+- Drafts (book suggestion, reflection) survive tab changes. Errors show inline, no pop-up alerts. Auditor and Administrator browse only (they cannot vote; the Auditor cannot post).
+- No change to `firestore.rules`, collections or saved fields. No deploy-order constraint. Asset version 6.
+- Checked: syntax; smoke run all roles including the hub; sample-data test for member, Auditor, Administrator, Secretary (all four tabs, draft kept, 0 errors); phone-width screenshots of Today and My activity. **Not run:** `npm test`, live Firebase, real phone, dark mode, Book club and Reflections screenshots.
+
+## v11 (2026-12-04) - Member directory rebuilt
+- **New `js/directory.js`** (script tag in `portal.html`); old `ppl()`, `dirList()`, `saveProf()` and `askIntro()` removed from `js/member.js`. CSS: SECTION 35 (reuses the Voice `.vc` styles).
+- **Tabs:** Directory, My profile, Introductions (badge = requests received). Hero shows members listed, mentors, requests for you.
+- **Directory:** live search (name, bio, skills, interests), filters (All, Can mentor, Seeking a mentor, Teach what I want to learn), suggested mentors for members who asked for one, skill chips, a hint if you are not listed yet, and **Request introduction** written inline (no pop-up prompts) with a note on who sees the message and contact. A sent request shows "Request sent".
+- **My profile:** completeness bar, character counter, plain explanation of what listing shares. Skills lists are capped at 8 (the rules limit). Drafts survive tab changes.
+- **Introductions:** received (with the contact shared) and sent, newest first.
+- **Admin and Auditor** browse only: they no longer see a profile form (the rules only let members write one, so saving failed for Auditor before).
+- No change to `firestore.rules`, collections or saved fields. No deploy-order constraint. Asset version 5.
+- Checked: syntax; smoke run all roles incl. directory; sample-data test for member, Auditor, Administrator (search, filters, intro form, drafts kept, 0 errors); phone-width screenshot. **Not run:** `npm test`, live Firebase, real phone, dark mode of this page.
+
+## v10 (2026-12-04) - Voice: fixes after review of v9
+- **Drafts are kept.** A suggestion being typed, its "Send anonymously" tick, reply text and half-answered surveys now survive tab changes, filter taps, Reply and any other re-render (`vcD` in `js/voice.js`). They are cleared after a successful send and reset if a different account signs in without a reload.
+- **Response rate** now divides by members who can actually answer (active, excluding Secretary, Administrator and Auditor, who are not shown survey forms).
+- **Closing a survey:** a failure now shows inline under the confirmation instead of a pop-up alert.
+- **Dark mode:** the portal keeps light surfaces on this page, so the dark-only accent colours in SECTION 34 (pale step numbers, gold chip text) were unreadable and were removed. Checked in dark and light at phone width.
+- **Layout:** the "Send anonymously" checkbox sits beside its text again (an app-wide rule was stacking them).
+- **Smoke check** (`tools/screen-check/smoke.py`) now opens Voice for every role and checks that a typed draft survives a filter tap. Voice is not in the hamburger menu (reached from Community), so the old run never covered it.
+- No change to `firestore.rules`, saved data or the survey format. No deploy-order constraint. Asset version 4.
+- Checked: syntax; smoke run, every role, 0 errors; draft and survey-answer persistence; dark and light screenshots. **Not run:** `npm test` (needs emulators), live Firebase, real phone.
+
+## v9 (2026-12-04) — Voice: "Suggestions & surveys" reorganised
+- **New file `js/voice.js`** (script tag added to `portal.html`); the old Voice code was removed from `js/member.js`. CSS: new SECTION 34 at the end of `css/portal.css`.
+- **Structure:** hero with the numbers that matter (members: surveys waiting, suggestions sent, replies received; officers: awaiting reply, open surveys, responses), then two tabs: **Surveys** and **Suggestion box**. Tab badges show what needs action (surveys waiting for a member; suggestions needing a reply for the Secretary/Administrator). A member with a survey waiting sees a one-tap shortcut in the hero.
+- **Members, Surveys:** grouped as *Waiting for you* / *Submitted* / *Closed*. Each waiting survey shows question count, time estimate, a progress bar, tap-to-choose answer buttons, and a plain note that answers are final and visible to officers. Missing answers are highlighted inline instead of an alert.
+- **Members, Suggestion box:** composer with character counter and a clear explanation of anonymous sending; list with filters (All / Awaiting reply / Answered), status chips and the reply shown under the suggestion.
+- **Officers:** replies are written inline (no more pop-up prompt). **New survey** is now a builder (title, up to 10 questions, short answer or multiple choice, options separated by commas) that saves in the same stored format as before. Results show response count and rate against active members, a bar per option for multiple choice, and answers for short-answer questions. Closing a survey asks for confirmation first. Auditor: read-only.
+- No change to `firestore.rules`, saved data, collection names or the stored survey format. No deploy-order constraint.
+- Checked: JavaScript syntax; member, Secretary and Auditor views rendered at phone width with sample data (answering, validation, reply form, builder, results); all menu screens in the smoke check run with 0 JavaScript errors. **Not run:** live Firebase, real-device tests, dark-mode review of the new page, `npm test` (needs the emulators). `tools/bump-version.sh` was run (asset version 3).
+
+## v8 (2026-12-04) — Professional Development dashboards redesigned
+- **Hub (`proDev()` in `js/member.js`):** new hero with an overall progress ring and a "suggested next step" pill; four dashboard cards (Resume, Career Pathway, Skills, Divine Purpose), each with an accent colour, status chip (Not started / In progress / Complete), one live detail line and a progress bar. Cards are `role="button"` divs with keyboard support.
+- **Inner pages:** shared header bar (`pdBackBar`: Back left, action right, eyebrow + title + subtitle). **Skills:** KPI strip, level word under each skill, count badges, round remove control, add-form moved below the list. **Career Pathway:** route card with days-left chip, goals header with count and percentage, overdue goals flagged. **Resume:** contact chips, section headings, ring-marker timeline, certification pills. **Divine Purpose:** the first answer as a banner, remaining answers as one numbered list; calmer edit form.
+- **Print / PDF resume (`pdPrintResume()`):** restyled to match (A4, header rule, right-aligned periods, no page-splitting entries). "Summary" is headed "Profile" on the printed page.
+- **CSS:** new SECTIONS 31, 32 and 33 at the end of `css/portal.css` (hub `pdh-*`; inner pages scoped under `#app .pd`). No older section was edited.
+- No change to `firestore.rules`, saved data, function names, element ids or tab ids. No deploy-order constraint.
+- Checked: JavaScript syntax; all 161 screens for the six roles render with 0 JavaScript errors (stubbed Firebase); hub and inner pages viewed at desktop and phone width, in dark mode and in edit mode; print resume rendered to a one-page A4 PDF. **Not run:** before/after screen comparison, live Firebase, real-device tests. Run `tools/bump-version.sh` before release.
+
+## v7 (2026-12-04) — member polls: constitutional amendments and leadership elections
+- New `js/polls.js`; new Section 30 in `css/portal.css`; script tag in `portal.html`; small hooks in `js/voting.js` and `js/core.js`.
+- **Who sets up polls:** Administrator, CFO, Secretary and Investment Officer. They get a **Set up polls** tab in Voting & motions and a **Polls & elections** menu item.
+- **Builder:** choose *Constitutional amendment* (pick the governing document, majority needed, proposed wording) or *Leadership election* (office and 2 to 12 candidates), optional closing time (East Africa Time). Preview as members see it, save as a draft, edit, delete, or **release to members**.
+- **Members:** a **Polls** tab in Voting & motions (with a count badge and a banner on the hub when a poll is waiting). Amendments: For / Against / Abstain. Leadership: one candidate or Abstain. Every vote needs a confirmation and is final: one vote per member per poll.
+- **Closing:** the creating officer (or the Administrator) closes the poll; the result (counts, turnout, quorum, outcome) is recorded and shown to all members. Officers can download the result as CSV. Live counts stay hidden until closing (officers see turnout only).
+- **Counting rules** (same pilot rules as motions): quorum means more than half of registered members voted. Amendments pass with more than half (or two-thirds, as chosen) of For + Against. Leadership: most votes wins; a tie declares no winner.
+- Auditor and Administrator observe (read-only), as for motions.
+- `firestore.rules`: new `polls/{id}` (makers create drafts or release; creator or Administrator edits drafts, closes, deletes drafts; members read only released polls) and `pollBallots/{poll_uid}` (active non-auditor members, one ballot, no change, only while the poll is open and before its closing time, choice must be one of the poll's options). New `polls.rules.test.js`.
+- **Deploy order:** rules first (`firebase deploy --only firestore:rules`), then hosting.
+
+## v6 (2026-12-04) — Voting & motions hub redesigned
+- New `js/voting.js` replaces the old `vting()` page (removed from `js/member.js`); `css/portal.css` SECTION 29; script tag added to `portal.html`.
+- Tabs: **Open now** (action banner, check-in stepper, large For / Against / Abstain buttons with a confirmation sheet, locked state until checked in), **Results** (final tallies with bars, turnout, quorum, filters, your vote; officers can download CSV), **My record** (attendance and participation rings, own votes with outcomes), **Insights** (officers: attendance vs quorum, turnout by motion, pass rate), **Manage** (Secretary/Administrator: open session, add motion with rule, close session) and **How it works**.
+- No change to `firestore.rules`: members still see only their own ballots and check-ins; live counts stay officer-only and results are the figures stored when voting is closed.
+- Auditor and Administrator roles now see read-only views (the rules already prevented them voting).
+
+## v5 (2026-12-04) — governing documents can be amended online
+- New `js/governance.js` and `governance-content.js` (the original approved text of all eight documents).
+- Members: Governance page now has **Read online** for every document (print / save as PDF from there) and an amendment record. Once a document is amended, its PDF is shown as "Original PDF (superseded)".
+- Administrator (verified `kehosea7@gmail.com` only): new menu item **Edit governing documents**. Rich-text editor that keeps headings (Title / H1-H4), the gold lead line, bold, italic, underline, strikethrough, font family and size, alignment, lists, links and tables; pasting from Word / Google Docs keeps formatting and strips anything unsafe.
+- **Version label moves on with each amendment:** 1.0 (original) -> 1.1 -> 1.2 ... The "VERSION" in the lead line at the top of the document is updated automatically, and the new version shows on the Governance page, in the reader, in print and in the history. The rules require `version` to equal `1.<revision>`.
+- Every amendment needs an authority (a passed resolution from the register, or a described vote) and a summary; it is saved as a numbered revision with an immutable history record. Older text can be loaded back into the editor and saved as a new revision.
+- `firestore.rules`: new `governingDocs/{key}` and `governingDocs/{key}/history/{rev}` (admin-only write, revision must increase by exactly 1, history cannot be edited or deleted, members read). Tests added to `firestore.rules.test.js`.
+- `js/core.js`: loads `governingDocs` in `refresh()`, adds the admin menu item and route. `js/member.js`: `docs()` buttons. `css/portal.css`: SECTION 28.
+- **Deploy order:** rules first (`firebase deploy --only firestore:rules`), then hosting.
+
+## v4 (2026-12-03) — restructure for safe editing (no feature changes)
+- Split the single `portal.html` into `css/portal.css` and `js/*.js` (core, shared, member, admin, cfo, secretary, auditor, cio, state, history). Code was moved, not rewritten.
+- Verified: all 312 screen images (6 roles) and 131 menu/bottom-bar/back-button clicks are identical before and after.
+- Added `tools/screen-check/` (before/after screen + click check), `tools/bump-version.sh`, `EDITING_GUIDE.md`, `SCREEN_TO_CODE_MAP.md`.
+- `firebase.json`: `tools/**` is no longer published.
+
 ## v3 (2026-12-02) — repository hardening
 - Added `storage.rules` (minutes PDFs: Secretary/admin upload, active-member read, no overwrite/delete).
 - Added tests: ROE submissions, members, certificates and signatures, next of kin, formal reviews, voting and ballots, minutes, default deny, Storage.

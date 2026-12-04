@@ -7,6 +7,8 @@ and verifiable membership and shareholding certificates.
 ## Structure
 - `index.html` – digital ROE signing form (8 pages, email + password sign-up)
 - `portal.html` – authenticated member and officer portal (single-page app)
+- `css/portal.css`, `js/*.js` – the portal's styles and code, split by role (see `EDITING_GUIDE.md`; `portal.html` is now only a small shell)
+- `tools/screen-check/` – one-command check that photographs every portal screen and click-tests the menus before/after an edit
 - `verify.html` – public certificate verification by 12-character code
 - `documents/` – the eight approved governing PDFs (Version 1.0) linked from the application
 - `firestore.rules` – Firestore security rules (never published as part of the website)
