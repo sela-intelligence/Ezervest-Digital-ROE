@@ -1,10 +1,11 @@
 /* CORE: login/boot view, data refresh, navigation, page routing (render), menu and bottom bar.
    DANGER ZONE: every role uses these functions. Edit only when you really mean to change ALL workspaces. */
 
-
-function authView(){show(`<div class="auth-shell"><aside class="auth-brand"><p class="auth-kicker">EZERVEST · DIGITAL TWIN</p><h1>Building generational wealth, together.</h1><p class="auth-lead">Your membership, contributions and governance records — secure, transparent and always at hand.</p><ul class="auth-motto"><li>Read</li><li>Attend</li><li>Save</li><li>Invest</li><li>Grow</li></ul></aside><div class="card auth-card"><h2>Member portal</h2><p class="sub">Sign in with the email you used for the ROE form. New? <a href="index.html">Complete the ROE first</a>.</p><form id="af"><label class="auth-label" for="ae">Email address</label><input id="ae" type="email" placeholder="you@example.com" autocomplete="email" required><label class="auth-label" for="ap">Password</label><input id="ap" type="password" placeholder="Your password" autocomplete="current-password" required><button class="p w" style="margin-top:14px">Sign in</button></form><button class="l" id="rs" type="button">Forgot password?</button><div id="am" class="msg"></div></div></div>`);
+function authView(){show(`<div class="auth-shell"><aside class="auth-brand"><p class="auth-kicker">EZERVEST · DIGITAL TWIN</p><h1>Building generational wealth, together.</h1><p class="auth-lead">Your membership, contributions and governance records — secure, transparent and always at hand.</p><ul class="auth-motto"><li>Read</li><li>Attend</li><li>Save</li><li>Invest</li><li>Grow</li></ul></aside><div class="card auth-card"><h2>Member portal</h2><p class="sub">Sign in with the email you used for the ROE form.
+New? <a href="index.html">Complete the ROE first</a>.</p><form id="af"><label class="auth-label" for="ae">Email address</label><input id="ae" type="email" placeholder="you@example.com" autocomplete="email" required><label class="auth-label" for="ap">Password</label><input id="ap" type="password" placeholder="Your password" autocomplete="current-password" required><button class="p w" style="margin-top:14px">Sign in</button></form><button class="l" id="rs" type="button">Forgot password?</button><div id="am" class="msg"></div></div></div>`);
 $('af').onsubmit=async e=>{e.preventDefault();try{await auth.signInWithEmailAndPassword($('ae').value.trim().toLowerCase(),$('ap').value)}catch(x){note('am','Email or password is incorrect.')}};
 $('rs').onclick=async()=>{try{await auth.sendPasswordResetEmail($('ae').value.trim());note('am','Reset email sent.',1)}catch(x){note('am','Enter your email first.')}}}
+
 async function refresh(){
  const g=c=>db.collection(c),m=x=>x.docs.map(d=>({id:d.id,...d.data()})),safe=q=>q.get().catch(e=>{console.warn('Portal read skipped:',e&&e.code||e);return {docs:[]}});
  const sv2=['secretary','admin','auditor'].includes(me.role),own=c=>sv2?g(c):g(c).where('uid','==',U.uid);
@@ -38,15 +39,17 @@ async function refresh(){
  myProf=v.myProf&&v.myProf.exists?v.myProf.data():null;intros=[...m(v.toIntros),...m(v.fromIntros)];kin=v.kin&&v.kin.exists?v.kin.data():null;
  if(OFF()){agendas=m(v.agendas);resolutions=m(v.resolutions);actionLog=m(v.actionLog);members={};v.members.forEach(d=>members[d.id]={id:d.id,...d.data()});queue=m(v.queue);allA=m(v.allA)}
 }
+
 function toggleWorkspaceDrawer(force){
-  workspaceDrawerOpen=typeof force==='boolean'?force:!workspaceDrawerOpen;
-  const side=$('workspaceSidebar'),back=$('workspaceBackdrop'),trigger=$('workspaceMenuTrigger');
-  if(side){side.classList.toggle('is-open',workspaceDrawerOpen);side.setAttribute('aria-hidden',String(!workspaceDrawerOpen));}
-  if(back){back.classList.toggle('is-open',workspaceDrawerOpen);back.setAttribute('aria-hidden',String(!workspaceDrawerOpen));}
-  if(trigger)trigger.setAttribute('aria-expanded',String(workspaceDrawerOpen));
-  document.body.classList.toggle('workspace-drawer-open',workspaceDrawerOpen);
-  if(workspaceDrawerOpen){const close=$('workspaceMenuClose');if(close)setTimeout(()=>close.focus(),30);}
+ workspaceDrawerOpen=typeof force==='boolean'?force:!workspaceDrawerOpen;
+ const side=$('workspaceSidebar'),back=$('workspaceBackdrop'),trigger=$('workspaceMenuTrigger');
+ if(side){side.classList.toggle('is-open',workspaceDrawerOpen);side.setAttribute('aria-hidden',String(!workspaceDrawerOpen));}
+ if(back){back.classList.toggle('is-open',workspaceDrawerOpen);back.setAttribute('aria-hidden',String(!workspaceDrawerOpen));}
+ if(trigger)trigger.setAttribute('aria-expanded',String(workspaceDrawerOpen));
+ document.body.classList.toggle('workspace-drawer-open',workspaceDrawerOpen);
+ if(workspaceDrawerOpen){const close=$('workspaceMenuClose');if(close)setTimeout(()=>close.focus(),30);}
 }
+
 function canAccessTab(next){
  if(next==='menu')return true;
  if(next==='nowpay')return !OFF()||['cfo','admin'].includes(me.role);
@@ -54,6 +57,7 @@ function canAccessTab(next){
  if(OVERVIEW_TABS.has(next))return true;
  return roleWorkspaceGroups().some(g=>g.items.some(item=>item[0]===next));
 }
+
 function goTab(next){
  if(!canAccessTab(next)){alert('This feature is not available to your account.');return;}
  const base=window.location.href.split('#')[0];
@@ -70,6 +74,7 @@ function goTab(next){
  history.pushState({ezervest:true,tab:next},'',base+'#'+next);
  tab=next;toggleWorkspaceDrawer(false);render();window.scrollTo(0,0);
 }
+
 function roleWorkspaceGroups(){
  const base=[
   {label:'MEMBER',items:[['home','Overview','⌂'],['nowpay','NowPay','₦'],['stm','My money','▤'],['inv','Investments','◈'],['shr','Shares','◇'],['rec','Transactions','⇄']]},
@@ -82,13 +87,15 @@ function roleWorkspaceGroups(){
   {label:'MEMBERS & MONEY',items:[['cfoStatements','Member statements','▤'],['cfoCash','Cash position','▣'],['cfoRecon','Reconciliation','⇄'],['shr','Share transfers','◇']]},
   {label:'PLANNING & REPORTS',items:[['cfoBudget','Budget & expenses','◫'],['cfoDividends','Dividend workspace','◇'],['cfoClose','Period closing','✓'],['finReport','Reports & exports','▥']]},
   {label:'OTHER',items:[['certificates','Certificates','▧'],['polls','Polls & elections','☑']]}
-]);
+ ]);
  if(me.role==='secretary')return base.concat([{label:'OFFICER TOOLS · SECRETARIAT',items:[['dash','Secretary dashboard','⌂'],['cal','Meetings & calendar','▦'],['schedule','Schedule & send','⏱'],['agenda','Meeting agendas','☰'],['secretaryAttendance','Attendance register','☑'],['absences','Absence & compliance','◷'],['resolutions','Resolutions & actions','§'],['reviews','Formal reviews','⚑'],['minutes','Meeting minutes','PDF'],['msg','Member communications','✉'],['off','Administrative approvals','✓'],['dcs','Governance documents','▣'],['polls','Polls & elections','☑']]}]);
  if(me.role==='auditor')return base.concat([{label:'OFFICER TOOLS · INDEPENDENT OVERSIGHT',items:[['dash','Audit dashboard','⌂'],['auditFinancial','Financial records','▤'],['auditMembers','Membership register','♙'],['auditInvestments','Investment register','◈'],['auditMeetings','Meetings & minutes','▦'],['auditGovernance','Governance & decisions','▣'],['aud','Audit questions','?'],['dcs','Governance documents','▤']]}]);
  if(me.role==='cio')return base.concat([{label:'OFFICER TOOLS · INVESTMENT OFFICE',items:[['dash','Investment dashboard','⌂'],['cioInv','Investment pipeline','◈'],['inv','Member proposals','◇'],['cioReport','Investment reporting','▥'],['polls','Polls & elections','☑']]}]);
  return base;
 }
+
 function pageMeta(groups){const all=groups.flatMap(g=>g.items);return all.find(x=>x[0]===tab)||all[0]||['home','Overview','⌂'];}
+
 function compactNavigationGroups(groups){
  const idSets={
   member:['home','nowpay','stm','inv','shr','rec','dcs','vote','inb','cal','prof','myCerts','proDev','aud'],
@@ -104,6 +111,7 @@ function compactNavigationGroups(groups){
 }
 
 function sidebarMarkup(groups){return `<aside class="portal-sidebar workspace-drawer" id="workspaceSidebar" aria-label="Main menu" aria-hidden="true"><div class="drawer-heading"><div class="sidebar-brand"><img src="logo.jpg" alt="Ezervest"><div><b>EZERVEST</b><small>DIGITAL TWIN</small></div></div><button type="button" class="drawer-close" id="workspaceMenuClose" aria-label="Close menu" onclick="toggleWorkspaceDrawer(false)">×</button></div><div class="sidebar-user"><div class="avatar">${esc((me.name||'E').trim().charAt(0).toUpperCase())}</div><div><b>${esc(me.name||U.email||'Leader')}</b><small>${esc(me.role||'Member')} workspace</small></div></div><nav class="workspace-nav" aria-label="Administrative workspace navigation">${groups.map(g=>`<div class="workspace-nav-group"><div class="workspace-nav-label">${g.label}</div>${g.items.map(x=>`<button type="button" class="workspace-nav-item ${tab===x[0]?'active':''}" aria-current="${tab===x[0]?'page':'false'}" onclick="goTab('${x[0]}')"><span class="workspace-nav-icon">${x[2]}</span><span>${x[1]}</span></button>`).join('')}</div>`).join('')}</nav><div class="workspace-sidebar-foot">Authorised access · ${esc((me.role||'').toUpperCase())}<br>Ezervest Digital Twin</div></aside>`;}
+
 function decorateIcons(){
  document.querySelectorAll('#app '+GI_SEL).forEach(el=>{
   if(el.querySelector('svg'))return;
@@ -115,6 +123,7 @@ function decorateIcons(){
   el.style.fontSize='0';
  });
 }
+
 function render(){
  const isLeader=OFF(),groups=isLeader?roleWorkspaceGroups():[
   {label:'MEMBER',items:[['home','Overview','⌂'],['nowpay','NowPay','₦'],['stm','My money','▤'],['inv','Investments','◈'],['shr','Shares','◇'],['rec','Transactions','⇄']]},
@@ -124,7 +133,10 @@ function render(){
  const navGroups=compactNavigationGroups(groups);
  const current=pageMeta(groups),rawTitle=current[1].replace(/ · \d+$/,''),title=rawTitle.replace(/\b(membership|overview)\b/ig,'').replace(/\s{2,}/g,' ').replace(/^\s+|\s+$/g,'').replace(/^[·|–—-]+|[·|–—-]+$/g,'').trim();
  const routes={proDev,myCerts:myCertificatesPage,nowpay:nowPayPage,home,ovMoney,ovProgress,ovServices,inb,rec,shr,stm,cal,com,dcs:docs,prof,dash,workspace:()=>me.role==='admin'?adminWorkspaceOverview():me.role==='cfo'?cfoWorkspaceOverview():me.role==='secretary'?secretaryWorkspaceOverview():me.role==='auditor'?auditorWorkspaceOverview():cioWorkspaceOverview(),led:ledger,voice,vote:vting,ppl,inv,lib,yr,off,mem,minutes:minutesPage,msg:messagesPage,aud:auditQuestionsPage,cioInv:cioInvestmentsPage,finReport:financialReportingPage,cioReport:investmentReportingPage,certificates:certificatesPage,reviews:formalReviewsPage,memberMonitor:memberMonitoringPage,secretaryAttendance:secretaryAttendancePage,membershipNumbers:membershipNumbersPage,docTracking:documentTrackingPage,govEdit:governingEditorPage,cfoStatements:cfoMemberStatementsPage,cfoCash:cfoCashPositionPage,cfoRecon:cfoReconPage,cfoBudget:cfoBudgetPage,cfoDividends:cfoDividendPage,cfoClose:cfoClosePage,auditFinancial:auditFinancialPage,auditMembers:auditMembersPage,auditInvestments:auditInvestmentsPage,auditMeetings:auditMeetingsPage,auditGovernance:auditGovernancePage,agenda:agendaPage,schedule:schedulePage,absences:absenceReportPage,resolutions:resolutionsPage,polls:pollsEntry};
- const permitted=isLeader?((tab==='nowpay'&&['cfo','admin'].includes(me.role))||OVERVIEW_TABS.has(tab)||groups.some(g=>g.items.some(x=>x[0]===tab))):MEMBER_ONLY_TABS.has(tab);
+
+ // FIX: Members can open NowPay; officer access remains limited to CFO and Admin.
+ const permitted=tab==='nowpay'?(!isLeader||['cfo','admin'].includes(me.role)):(isLeader?(OVERVIEW_TABS.has(tab)||groups.some(g=>g.items.some(x=>x[0]===tab))):MEMBER_ONLY_TABS.has(tab));
+
  const content=tab==='menu'?menuPage(navGroups):(permitted?((routes[tab]||home)()):`<div class="workspace-page">${workspacePageIntro('ACCESS CONTROL','Page unavailable','This page is not included in the permissions assigned to your role. Use the navigation to open an authorised member feature.')}<div class="workspace-empty">Access to this destination is not available for your account.</div></div>`);
  show(`<div class="portal-layout"><section class="portal-main"><div class="portal-topbar"><div class="portal-brand"><img src="logo.jpg" alt="Ezervest"><span class="portal-brand-copy"><b>Ezervest</b><small>Digital Twin</small></span></div><div class="top-user header-actions"><button class="signout" onclick="auth.signOut()">Sign Out</button><button type="button" class="menu-toggle" aria-label="Open menu" id="workspaceMenuTrigger" aria-expanded="false" aria-controls="workspaceSidebar" onclick="toggleWorkspaceDrawer(true)"><span class="hamb">☰</span></button></div></div><div class="portal-content">${content}</div></section><div class="workspace-drawer-backdrop" id="workspaceBackdrop" aria-hidden="true" onclick="toggleWorkspaceDrawer(false)"></div>${sidebarMarkup(navGroups)}${bottomNav()}</div>`);
  if($('ft'))ftc();if($('rmt'))rm();
@@ -135,6 +147,7 @@ function menuPage(groups){
  const sections=groups.map(g=>`<section class="menu-page-section"><div class="menu-page-section-head"><span>${g.label}</span></div><div class="menu-page-grid">${g.items.map(t=>`<button type="button" class="menu-page-item" onclick="goTab('${t[0]}')"><span class="menu-page-icon">${t[2]}</span><span class="menu-page-copy"><b>${t[1]}</b></span><span class="menu-page-arrow" aria-hidden="true">→</span></button>`).join('')}</div></section>`).join('');
  return `<section class="menu-page">${sections}</section>`;
 }
+
 function bottomNav(){if(!me)return '';const items=OFF()?BOTTOM_NAV.concat([['dash','Office','<rect x="3.5" y="7" width="17" height="12.5" rx="2.2"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7"/><path d="M3.5 12.5h17"/>']]):BOTTOM_NAV;return `<nav class="bottom-nav" style="grid-template-columns:repeat(${items.length},minmax(0,1fr))" aria-label="${OFF()?'Member pages and office':'Member pages'}">${items.map(x=>`<button type="button" class="bottom-nav-item${tab===x[0]?' is-active':''}"${tab===x[0]?' aria-current="page"':''} onclick="goTab('${x[0]}')"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${x[2]}</svg><span>${x[1]}</span></button>`).join('')}</nav>`}
 
 /* Accessible right-side workspace menu controls */
@@ -143,4 +156,4 @@ if(!window.__ezWorkspaceDrawerKeys){
  document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&workspaceDrawerOpen)toggleWorkspaceDrawer(false);
  });
-}
+   }
