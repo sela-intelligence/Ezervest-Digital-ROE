@@ -128,19 +128,19 @@ function roleWorkspaceGroups(){
  const base=[
   {label:'MEMBER',items:[['home','Overview','⌂'],['nowpay','NowPay','₦'],['stm','My money','▤'],['inv','Investments','◈'],['shr','Shares','◇'],['rec','Transactions','⇄']]},
   {label:'INSTITUTION',items:[['dcs','Governance','▣'],['vote','Voting & motions','✓'],['com','Community','◎'],['lib','Knowledge library','▤'],['voice','Voice','◖'],['ppl','Member directory','♙']]},
-  {label:'SERVICES',items:[['inb','Notifications','✉'],['cal','Calendar & events','▦'],['yr','My journey','▧'],['myCerts','My certificates','▧'],['proDev','Professional development','↗'],['prof','My account','⚙']]}
+  {label:'SERVICES',items:[['inb','Notifications','✉'],['cal','Calendar & events','▦'],['minutes','Meeting minutes','PDF'],['yr','My journey','▧'],['myCerts','My certificates','▧'],['proDev','Professional development','↗'],['prof','My account','⚙']]}
  ];
- if(me.role==='admin')return base.concat([{label:'OFFICER TOOLS · INSTITUTIONAL OPERATIONS',items:[['dash','Admin dashboard','⌂'],['nowpay','NowPay','₦'],['mem','Member management','♙'],['membershipNumbers','Membership numbers','№'],['memberMonitor','Member monitoring','◷'],['reviews','Formal reviews','⚑'],['docTracking','Document acknowledgements','▣'],['cioInv','Investment register','◈'],['cioReport','Investment reporting','▥'],['minutes','Meeting minutes','PDF'],['msg','Communications','✉'],['mail','Send email to all','✉'],['aud','Audit oversight','?'],['dcs','Governance documents','▤'],['govEdit','Edit governing documents','✎'],['certificates','Certificates','▧'],['off','Approvals & notices','✓'],['polls','Polls & elections','☑']]}]);
+ if(me.role==='admin')return base.concat([{label:'OFFICER TOOLS · INSTITUTIONAL OPERATIONS',items:[['dash','Admin dashboard','⌂'],['nowpay','NowPay','₦'],['mem','Member management','♙'],['membershipNumbers','Membership numbers','№'],['memberMonitor','Member monitoring','◷'],['reviews','Formal reviews','⚑'],['docTracking','Document acknowledgements','▣'],['cioInv','Investment register','◈'],['cioReport','Investment reporting','▥'],['msg','Communications','✉'],['mail','Send email to all','✉'],['aud','Audit oversight','?'],['dcs','Governance documents','▤'],['govEdit','Edit governing documents','✎'],['certificates','Certificates','▧'],['off','Approvals & notices','✓'],['polls','Polls & elections','☑']]}]);
  if(me.role==='cfo')return base.concat([
   {label:'TODAY',items:[['dash','Finance home','⌂'],['nowpay','NowPay','₦'],['led','Record transactions','＋'],['off','Review approvals','✓'],['aud','Financial questions','?']]},
   {label:'DASHBOARDS',items:[['cfoActions','Action centre','!'],['cfoOps','Transactions & payments','＋'],['cfoTreasury','Members & treasury','▣'],['cfoPlanning','Planning & reporting','◫'],['cfoPerf','Financial performance','↗'],['cfoActivity','Recent activity','▤']]},
   {label:'MEMBERS & MONEY',items:[['cfoStatements','Member statements','▤'],['cfoCash','Cash position','▣'],['cfoRecon','Reconciliation','⇄'],['shr','Share transfers','◇']]},
   {label:'PLANNING & REPORTS',items:[['cfoBudget','Budget & expenses','◫'],['cfoDividends','Dividend workspace','◇'],['cfoClose','Period closing','✓'],['finReport','Reports & exports','▥']]},
-  {label:'OTHER',items:[['certificates','Certificates','▧'],['polls','Polls & elections','☑']]}
+  {label:'OTHER',items:[['minutes','Meeting minutes','PDF'],['certificates','Certificates','▧'],['polls','Polls & elections','☑']]}
  ]);
- if(me.role==='secretary')return base.concat([{label:'OFFICER TOOLS · SECRETARIAT',items:[['dash','Secretary dashboard','⌂'],['cal','Meetings & calendar','▦'],['schedule','Schedule & send','⏱'],['agenda','Meeting agendas','☰'],['secretaryAttendance','Attendance register','☑'],['absences','Absence & compliance','◷'],['resolutions','Resolutions & actions','§'],['reviews','Formal reviews','⚑'],['minutes','Meeting minutes','PDF'],['msg','Member communications','✉'],['mail','Send email to all','✉'],['off','Administrative approvals','✓'],['dcs','Governance documents','▣'],['polls','Polls & elections','☑']]}]);
+ if(me.role==='secretary')return base.concat([{label:'OFFICER TOOLS · SECRETARIAT',items:[['dash','Secretary dashboard','⌂'],['cal','Meetings & calendar','▦'],['schedule','Schedule & send','⏱'],['agenda','Meeting agendas','☰'],['secretaryAttendance','Attendance register','☑'],['absences','Absence & compliance','◷'],['resolutions','Resolutions & actions','§'],['reviews','Formal reviews','⚑'],['msg','Member communications','✉'],['mail','Send email to all','✉'],['off','Administrative approvals','✓'],['dcs','Governance documents','▣'],['polls','Polls & elections','☑']]}]);
  if(me.role==='auditor')return base.concat([{label:'OFFICER TOOLS · INDEPENDENT OVERSIGHT',items:[['dash','Audit dashboard','⌂'],['auditFinancial','Financial records','▤'],['auditMembers','Membership register','♙'],['auditInvestments','Investment register','◈'],['auditMeetings','Meetings & minutes','▦'],['auditGovernance','Governance & decisions','▣'],['aud','Audit questions','?'],['dcs','Governance documents','▤']]}]);
- if(me.role==='cio')return base.concat([{label:'OFFICER TOOLS · INVESTMENT OFFICE',items:[['dash','Investment dashboard','⌂'],['cioInv','Investment pipeline','◈'],['inv','Member proposals','◇'],['cioReport','Investment reporting','▥'],['polls','Polls & elections','☑']]}]);
+ if(me.role==='cio')return base.concat([{label:'OFFICER TOOLS · INVESTMENT OFFICE',items:[['dash','Investment dashboard','⌂'],['cioInv','Investment pipeline','◈'],['inv','Member proposals','◇'],['cioReport','Investment reporting','▥'],['minutes','Meeting minutes','PDF'],['polls','Polls & elections','☑']]}]);
  return base;
 }
 
@@ -148,12 +148,12 @@ function pageMeta(groups){const all=groups.flatMap(g=>g.items);return all.find(x
 
 function compactNavigationGroups(groups){
  const idSets={
-  member:['home','nowpay','stm','inv','shr','rec','dcs','vote','inb','cal','prof','myCerts','proDev','aud'],
+  member:['home','nowpay','stm','inv','shr','rec','dcs','vote','inb','cal','minutes','prof','myCerts','proDev','aud'],
   admin:['dash','nowpay','prof','myCerts','proDev','mem','membershipNumbers','memberMonitor','reviews','docTracking','cioInv','cioReport','minutes','msg','mail','aud','dcs','govEdit','certificates','off','polls'],
-  cfo:['dash','cfoActions','cfoOps','cfoTreasury','cfoPlanning','cfoPerf','cfoActivity','nowpay','prof','myCerts','proDev','led','off','aud','cfoRecon','cfoStatements','cfoCash','cfoBudget','cfoDividends','cfoClose','shr','finReport','certificates','polls'],
+  cfo:['dash','minutes','cfoActions','cfoOps','cfoTreasury','cfoPlanning','cfoPerf','cfoActivity','nowpay','prof','myCerts','proDev','led','off','aud','cfoRecon','cfoStatements','cfoCash','cfoBudget','cfoDividends','cfoClose','shr','finReport','certificates','polls'],
   secretary:['dash','prof','myCerts','proDev','cal','schedule','agenda','secretaryAttendance','absences','resolutions','reviews','minutes','msg','mail','off','dcs','polls'],
-  auditor:['dash','prof','myCerts','proDev','auditFinancial','auditMembers','auditInvestments','auditMeetings','auditGovernance','aud','dcs'],
-  cio:['dash','prof','myCerts','proDev','cioInv','inv','cioReport','polls']
+  auditor:['dash','prof','myCerts','proDev','minutes','auditFinancial','auditMembers','auditInvestments','auditMeetings','auditGovernance','aud','dcs'],
+  cio:['dash','prof','myCerts','proDev','minutes','cioInv','inv','cioReport','polls']
  };
  const allowed=new Set(idSets[me.role]||idSets.member);
  const labels={admin:{MEMBERSHIP:'MEMBERSHIP & OVERSIGHT', 'INSTITUTIONAL OPERATIONS':'INSTITUTIONAL OPERATIONS'},cfo:{'FINANCE & TREASURY':'FINANCE & TREASURY'},secretary:{SECRETARIAT:'SECRETARIAT'},auditor:{'INDEPENDENT OVERSIGHT':'INDEPENDENT OVERSIGHT'},cio:{'INVESTMENT OFFICE':'INVESTMENT OFFICE'}};
@@ -178,7 +178,7 @@ function render(){
  const isLeader=OFF(),groups=isLeader?roleWorkspaceGroups():[
   {label:'MEMBER',items:[['home','Overview','⌂'],['nowpay','NowPay','₦'],['stm','My money','▤'],['inv','Investments','◈'],['shr','Shares','◇'],['rec','Transactions','⇄']]},
   {label:'INSTITUTION',items:[['dcs','Governance','▣'],['vote','Voting & motions','✓'],['com','Community','◎'],['lib','Knowledge library','▤'],['voice','Voice','◖'],['ppl','Member directory','♙']]},
-  {label:'SERVICES',items:[['inb','Inbox','✉'],['cal','Calendar & events','▦'],['yr','My journey','▧'],['myCerts','My certificates','▧'],['proDev','Professional development','↗'],['prof','My account','⚙']]}
+  {label:'SERVICES',items:[['inb','Inbox','✉'],['cal','Calendar & events','▦'],['minutes','Meeting minutes','PDF'],['yr','My journey','▧'],['myCerts','My certificates','▧'],['proDev','Professional development','↗'],['prof','My account','⚙']]}
  ];
  const navGroups=compactNavigationGroups(groups);
  const current=pageMeta(groups),rawTitle=current[1].replace(/ · \d+$/,''),title=rawTitle.replace(/\b(membership|overview)\b/ig,'').replace(/\s{2,}/g,' ').replace(/^\s+|\s+$/g,'').replace(/^[·|–—-]+|[·|–—-]+$/g,'').trim();
