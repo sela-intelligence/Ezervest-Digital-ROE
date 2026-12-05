@@ -1,5 +1,10 @@
 # Changelog
 
+## v16 (2026-12-06) - Wider hamburger menu, larger text on phones
+- Menu drawer width: **75% of the screen on phones** (up to 640px wide), **50% on desktop** (the old 560px cap is removed). Was 50% on phones.
+- Phone text enlarged: menu items 10px to 15px, section labels 8px to 11px, name 11px to 15px, role 9px to 12px, brand 11px to 14px, icons 22px to 30px, close button 32px to 38px, footer 8px to 11px; more padding so items stay easy to tap.
+- Both copies of the stylesheet changed (`brand.css` is the one `portal.html` loads; `css/brand.css` kept identical). Asset version brand.css 24. Checked: measured drawer at 390px (75%) and 1280px (50%) wide, screenshot of the phone menu. **Not run:** real phone, dark mode.
+
 ## v15d (2026-12-05) - Fix error when the CFO approves a member's savings ("Expected type 'Ju', but it was: a custom Yu object")
 - **Cause:** `approveSavingAndConvert` (js/shared.js) ran a *query* (`tx.get(db.collection('entries').where(...))`) inside a Firestore transaction. Transactions only accept single documents, so approving a member's savings the first time (no share-conversion balance yet) failed. Older than v14; NowPay savings made it visible.
 - **Fix:** the member's approved-entries query is read before the transaction starts and the transaction uses that result. Logic and numbers are unchanged. Searched the code: no other query inside a transaction. Asset version shared 12. Checked: syntax only. **Not run:** a real approval; please approve the pending UGX 5,000 NowPay saving once to confirm.
