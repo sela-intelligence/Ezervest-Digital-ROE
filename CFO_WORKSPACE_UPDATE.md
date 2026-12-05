@@ -57,3 +57,13 @@ Validation
 - `portal.html` parsed successfully.
 - Firebase Emulator / Firestore rules tests and authenticated browser end-to-end tests were not run in this environment.
 - No live Firebase deployment was performed.
+
+
+## CFO dashboards restructure — 5 December 2026
+- Finance home is now a light hub: greeting, four key figures and six dashboard tiles. Nothing else on the page.
+- Each tile opens its own page (with a "← Finance home" button): Action centre (`cfoActions`), Transactions & payments (`cfoOps`),
+  Members & treasury (`cfoTreasury`), Planning & reporting (`cfoPlanning`), Financial performance (`cfoPerf`), Recent activity (`cfoActivity`).
+- Code: `cfoDash()`, `cfoData()` and the six page functions in `js/cfo.js`; routes, navigation group "DASHBOARDS" and permissions in `js/core.js`; styles appended to `brand.css`.
+- Data, permissions, approval rules and existing pages (ledger, statements, cash, reconciliation, budget, dividends, closing, reports) are unchanged.
+- Validated: `node --check` on edited JS, and the project's screen-check harness rendered all CFO screens with no JavaScript errors; tapping a tile opens its page and Back returns home. No live Firebase test.
+- Follow-up: home greeting banner slimmed to the greeting only; modern professional finish applied to all CFO dashboards (colour-coded tiles, refined cards, metrics, tables, trend bars) via `brand.css`.
