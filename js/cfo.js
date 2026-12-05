@@ -164,7 +164,7 @@ async function saveGr(){
   const pendingNotices=[];
   for(let k=0;k<out.length;k+=150){
    const b=db.batch(),grp={};
-   out.slice(k,k+150).forEach(({x,v})=>{if(!isCfo())throw new Error('Only the CFO can record financial entries.');const own=x.u===U.uid,d={uid:x.u,type:x.t,date:x.d,status:own?'pending':'approved',createdBy:U.uid,createdAt:TS()};if(x.t==='share')d.shares=v;else d.amount=v;if(x.r.trim())d.detail=x.r.trim().slice(0,300);const eref=db.collection('entries').doc();b.set(eref,d);auditSet(b,'create','create','entries',eref.id,(LB[x.t]||x.t)+' '+(x.t==='share'?v+' share(s)':NF(v))+' for '+((members[x.u]||{}).name||x.u)+' dated '+x.d);if(!own)(grp[x.u]=grp[x.u]||[]).push(LB[x.t]+' '+(x.t==='share'?v+' share(s)':NF(v)))});
+   out.slice(k,k+150).forEach(({x,v})=>{if(!isCfo())throw new Error('Only the CFO can record financial entries.');const own=x.u===U.uid,d={uid:x.u,type:x.t,date:x.d,status:(own||x.t==='saving')?'pending':'approved',createdBy:U.uid,createdAt:TS()};if(x.t==='share')d.shares=v;else d.amount=v;if(x.r.trim())d.detail=x.r.trim().slice(0,300);const eref=db.collection('entries').doc();b.set(eref,d);auditSet(b,'create','create','entries',eref.id,(LB[x.t]||x.t)+' '+(x.t==='share'?v+' share(s)':NF(v))+' for '+((members[x.u]||{}).name||x.u)+' dated '+x.d);if(!own)(grp[x.u]=grp[x.u]||[]).push(LB[x.t]+' '+(x.t==='share'?v+' share(s)':NF(v)))});
    Object.entries(grp).forEach(([u,l])=>pendingNotices.push({uid:u,title:'New record'+(l.length>1?'s':'')+' on your account',body:('Recorded by the CFO: '+l.join('; ')).slice(0,390),read:false,createdAt:TS()}));
    await b.commit();
   }
