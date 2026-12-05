@@ -954,18 +954,20 @@ service cloud.firestore {
     function pdText(m, k, max) { return !(k in m) || (m[k] is string && m[k].size() <= max); }
     function pdResumeOk(r) {
       return r is map
-        && r.keys().hasOnly(['headline', 'summary', 'phone', 'location', 'links', 'certifications', 'experience', 'education'])
+        && r.keys().hasOnly(['headline', 'summary', 'phone', 'location', 'links', 'certifications', 'experience', 'education', 'referees'])
         && pdText(r, 'headline', 120) && pdText(r, 'summary', 1500) && pdText(r, 'phone', 40)
         && pdText(r, 'location', 120) && pdText(r, 'links', 400) && pdText(r, 'certifications', 800)
         && (!('experience' in r) || (r.experience is list && r.experience.size() <= 15))
-        && (!('education' in r) || (r.education is list && r.education.size() <= 10));
+        && (!('education' in r) || (r.education is list && r.education.size() <= 10))
+        && (!('referees' in r) || (r.referees is list && r.referees.size() <= 5));
     }
     function pdPathwayOk(p) {
       return p is map
-        && p.keys().hasOnly(['currentRole', 'targetRole', 'targetDate', 'why', 'goals'])
+        && p.keys().hasOnly(['currentRole', 'targetRole', 'targetDate', 'why', 'goals', 'stages'])
         && pdText(p, 'currentRole', 120) && pdText(p, 'targetRole', 120) && pdText(p, 'targetDate', 20)
         && pdText(p, 'why', 1200)
-        && (!('goals' in p) || (p.goals is list && p.goals.size() <= 30));
+        && (!('goals' in p) || (p.goals is list && p.goals.size() <= 30))
+        && (!('stages' in p) || (p.stages is list && p.stages.size() <= 20));
     }
     function pdPurposeOk(u) {
       return u is map
