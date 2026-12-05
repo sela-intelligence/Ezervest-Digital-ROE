@@ -21,7 +21,7 @@ function off(){const q=me.role==='cfo'?queue.filter(e=>MONEY.includes(e.type)):q
 async function rv(id,status){const n=status==='rejected'?prompt('Reason for rejecting:')||'':'';try{const q=queue.find(x=>x.id===id),b=db.batch();if(q&&MONEY.includes(q.type)&&!isCfo())throw new Error('Only the CFO can approve financial records.');b.update(db.collection('entries').doc(id),{status,reviewedBy:U.uid,reviewedAt:TS(),reviewNote:n.slice(0,300)});if(q&&MONEY.includes(q.type))auditSet(b,status==='approved'?'approve':'reject',status==='approved'?'approve':'reject','entries',id,(LB[q.type]||q.type)+' dated '+q.date+(n?': '+n:''));if(q)b.set(db.collection('notices').doc(),{uid:q.uid,title:'Record '+status,body:LB[q.type]+' '+(q.amount?NF(q.amount):q.shares?q.shares+' share(s)':'')+' dated '+q.date+' was '+status+(n?': '+n:''),read:false,createdAt:TS()});await b.commit();await refresh();render()}catch(e){alert('Not allowed: '+e.message)}}
 async function sv(id){
  if(me.role!=='admin'||(U.email||'').toLowerCase()!==ADMIN||!U.emailVerified){alert('Only the verified administrative email can approve or edit member records.');return;}
- const u={status:$('s'+id).value,role:$('r'+id).value},j=$('j'+id).value;if(j)u.joinedAt=firebase.firestore.Timestamp.fromDate(new Date(j));
+ const u={status:$('s'+id).value,role:$('r'+id).value},j=$('j'+id).value;if($('g'+id))u.greetName=$('g'+id).value.trim().replace(/\s+/g,' ').slice(0,60);if(j)u.joinedAt=firebase.firestore.Timestamp.fromDate(new Date(j));
  try{
   const target=members[id],activating=u.status==='active'&&target&&target.status!=='active';
   if(u.status!=='active'){

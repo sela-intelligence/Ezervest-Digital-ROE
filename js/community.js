@@ -4,7 +4,12 @@
    no change to firestore.rules or saved data. Uses the Voice (.vc) styles plus SECTION 36. */
 let cmTab='today',cmFilter='all',cmFlash='',cmBusy=false,cmUid='',cmNoSave=false,cmD={bt:'',ba:'',rt:'',rb:''};
 const cmCanVote=()=>!['auditor','admin'].includes(me.role),cmCanPost=()=>me.role!=='auditor';
-const cmGo=(t,l,k)=>`<div class="cm-tile ${k}" role="button" tabindex="0" onclick="${t}" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}">${l}<i aria-hidden="true">›</i></div>`;
+const CM_IC={
+ survey:'<svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 11h6M9 15h4"/></svg>',
+ vote:'<svg viewBox="0 0 24 24"><path d="M4 14h16v6H4zM7 14l2-10 6 2-2 8M9 20v-3"/></svg>',
+ book:'<svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19a2 2 0 0 1 2-2h13"/></svg>',
+ people:'<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M16 5.5a3 3 0 0 1 0 5.5M18 14.3c1.8.8 3 2.7 3 5.7"/></svg>'};
+const cmRow=(ic,k,title,sub,count,go)=>`<button type="button" class="cx-item cx-k${k}${count?'':' rest'}" onclick="${go}"><span class="cx-chip" aria-hidden="true">${CM_IC[ic]}</span><span><b>${title}</b><small>${sub}</small></span>${count?`<span class="cx-badge" aria-label="${count} waiting">${count}</span>`:'<span class="cx-go" aria-hidden="true">›</span>'}</button>`;
 function cmSave(){
  if(!document.querySelector('.cm'))return;const g=id=>document.getElementById(id);
  if(g('sgt'))cmD.bt=g('sgt').value;if(g('sgb'))cmD.ba=g('sgb').value;if(g('rfa'))cmD.rt=g('rfa').value;if(g('rfb'))cmD.rb=g('rfb').value;
@@ -27,19 +32,29 @@ function com(){
  if(cmUid!==U.uid){cmUid=U.uid;cmTab='today';cmFilter='all';cmFlash='';cmD={bt:'',ba:'',rt:'',rb:''}}else if(!cmNoSave)cmSave();
  cmNoSave=false;const D=cmData(),fl=cmFlash;cmFlash='';
  const need=D.sv+D.vt+(D.canV&&!D.my&&D.rank.length?1:0);
- const tabs=[['today','Today',need],['book','Book club',0],['refl','Reflections',0],['me','My activity',0]];
- return `<div class="vc cm"><div class="institution-hero community-hero"><span class="eyebrow">MEMBER ENGAGEMENT</span><h2>Community & shared learning</h2><p>${need?`${vcPlural(need,'thing')} waiting for you today.`:'You are up to date. Read, reflect and share with fellow members.'}</p></div>
-<nav class="vc-tabs" role="tablist" aria-label="Community sections">${tabs.map(t=>`<button type="button" role="tab" aria-selected="${cmTab===t[0]}" class="${cmTab===t[0]?'is-on':''}" onclick="cmSet('${t[0]}')">${t[1]}${t[2]?`<em>${t[2]}</em>`:''}</button>`).join('')}</nav>
+ const tabs=[['today','Today',need],['book','Book club',0],['refl','Reflections',0],['me','Activity',0]];
+ return `<div class="vc cm cx"><div class="cx-hero"><h2>Community and shared learning</h2><p><span class="cx-dot${need?' n':''}" aria-hidden="true">${need||'✓'}</span>${need?`${vcPlural(need,'thing')} waiting for you today.`:'You are up to date.'}</p></div>
+<nav class="cx-tabs" role="tablist" aria-label="Community sections">${tabs.map(t=>`<button type="button" role="tab" aria-selected="${cmTab===t[0]}" class="${cmTab===t[0]?'is-on':''}" onclick="cmSet('${t[0]}')">${t[1]}${t[2]?`<em>${t[2]}</em>`:''}</button>`).join('')}</nav>
 <div role="tabpanel">${fl?`<div class="vc-flash" role="status">${esc(fl)}</div>`:''}${cmTab==='book'?cmBook(D):cmTab==='refl'?cmRefl(D):cmTab==='me'?cmMe(D):cmToday(D)}</div></div>`;
 }
 function cmToday(D){
- const t=[];
- if(D.canV)t.push(cmGo("goTab('voice')",`<span class="cm-n">${D.sv}</span><b>${D.sv?'Survey'+(D.sv===1?'':'s')+' waiting':'Surveys'}</b><small>${D.sv?'Takes about a minute':'Nothing waiting'}</small>`,'a1'));
- if(D.canV)t.push(cmGo("goTab('vote')",`<span class="cm-n">${D.vt}</span><b>${D.vt?'Vote'+(D.vt===1?'':'s')+' open':'Votes & polls'}</b><small>${D.vt?'Motions and polls need your vote':'Nothing open'}</small>`,'a2'));
- t.push(cmGo("cmSet('book')",`<span class="cm-n">${D.rank.length}</span><b>Next month's book</b><small>${D.my?'You have voted':D.canV&&D.rank.length?'Cast your vote':D.rank.length?'Votes so far':'Be first to suggest'}</small>`,'a3'));
- t.push(cmGo("goTab('cal')",D.ev?`<span class="cm-n sm">${D.ev.start.toDate().toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</span><b>${esc(D.ev.title||'Next event')}</b><small>Events & meetings</small>`:`<span class="cm-n">0</span><b>Events & meetings</b><small>Nothing scheduled</small>`,'a4'));
- const l=D.refl[0];
- return `<div class="cm-tiles">${t.join('')}</div><h3 class="vc-sec">Latest reflection</h3>${l?cmPost(l):'<p class="vc-empty">No reflections yet. Share the first one.</p>'}<div class="vc-row"><button type="button" class="vc-btn ghost sm" onclick="cmSet('refl')">All reflections</button>${cmCanPost()?`<button type="button" class="vc-btn sm" onclick="cmSet('refl')">Share a reflection</button>`:''}<span class="vc-gap"></span><button type="button" class="vc-btn ghost sm" onclick="goTab('ppl')">Member directory</button></div>`;
+ const rows=[],lead=D.rank[0],l=D.refl[0];
+ if(D.canV){
+  rows.push(cmRow('survey',1,'Surveys',D.sv?'Takes about a minute each':'Nothing waiting',D.sv,"goTab('voice')"));
+  rows.push(cmRow('vote',2,'Votes and polls',D.vt?'Motions and polls need your vote':'Nothing open',D.vt,"goTab('vote')"));
+ }
+ rows.push(cmRow('book',3,'Next month’s book',D.my?'You have voted':D.canV&&D.rank.length?'Cast your vote':D.rank.length?'Votes so far':'Be first to suggest',0,"cmSet('book')"));
+ const when=D.ev?D.ev.start.toDate():null,
+ ev=`<div class="cx-card cx-when"><div class="cx-date" aria-hidden="true"><i>${when?when.toLocaleDateString('en-GB',{month:'short'}).toUpperCase():'NEXT'}</i><b>${when?when.getDate():'–'}</b></div><div><h3>${D.ev?esc(D.ev.title||'Next event'):'Nothing scheduled'}</h3><p>Events and meetings</p></div><button type="button" class="vc-btn ghost sm cx-cal" onclick="goTab('cal')">Calendar</button></div>`,
+ book=lead?`<div class="cx-lead"><b>${esc(lead.p.title)}</b><span>${vcPlural(lead.n,'vote')}</span></div><p>${lead.n?'Leading suggestion for next month.':'Suggested for next month.'}</p><div class="vc-row">${D.canV?`<button type="button" class="vc-btn${D.my&&D.my.target===lead.p.id?'':' p'}" onclick="vb('${lead.p.id}','${D.mo}')">${D.my&&D.my.target===lead.p.id?'Your vote ✓':'Vote'}</button>`:''}<button type="button" class="vc-btn ghost" onclick="cmSet('book')">${cmCanPost()?'Suggest another':'See all suggestions'}</button></div><div id="cmvm" class="msg" role="status"></div>`
+  :`<h3>No suggestions yet</h3><p>${cmCanPost()?'Pick what we read together next month.':'Members will suggest the next book here.'}</p>${cmCanPost()?`<div class="vc-row"><button type="button" class="vc-btn p" onclick="cmSet('book')">Suggest a book</button></div>`:''}`,
+ refl=l?`${cmPost(l)}<div class="vc-row">${cmCanPost()?`<button type="button" class="vc-btn p" onclick="cmSet('refl')">Share a reflection</button>`:''}<button type="button" class="vc-btn ghost" onclick="cmSet('refl')">All reflections</button></div>`
+  :`<h3>No reflections yet</h3><p>${cmCanPost()?'Share what you are learning and help others learn too.':'Members will share what they are learning here.'}</p><div class="vc-row">${cmCanPost()?`<button type="button" class="vc-btn p" onclick="cmSet('refl')">Share a reflection</button>`:''}<button type="button" class="vc-btn ghost" onclick="cmSet('refl')">All reflections</button></div>`;
+ return `<h3 class="cx-sec first">Needs your attention</h3><div class="cx-card cx-list">${rows.join('')}</div>
+<h3 class="cx-sec">Coming up</h3>${ev}
+<h3 class="cx-sec">Book club</h3><div class="cx-card cx-pad">${book}</div>
+<h3 class="cx-sec">Latest reflection</h3><div class="cx-card cx-pad">${refl}</div>
+<h3 class="cx-sec">Members</h3><div class="cx-card cx-list">${cmRow('people',4,'Member directory','Find and meet fellow members',0,"goTab('ppl')")}</div>`;
 }
 function cmBook(D){
  const top=D.rank[0]?D.rank[0].n:0,mx=Math.max(1,top),lab=new Date(Number(D.mo.slice(0,4)),Number(D.mo.slice(5,7))-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'});

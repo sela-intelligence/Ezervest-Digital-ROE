@@ -115,46 +115,83 @@ function pdCareer(){const p=pd.pathway||{},goals=p.goals||[],stg=p.stages||[],td
 function pdSkillSave(list){pdSave({skills:list.slice(0,60)},'pdmsg')}
 function pdSkillAdd(){const n=pdF('ps-n');if(n.length<2){const m=document.getElementById('pdmsg');if(m){m.className='msg';m.textContent='Enter the skill name.'}return}
  const lv=Math.min(5,Math.max(1,parseInt(document.getElementById('ps-l').value,10)||1)),cat=PD_CATS.includes(document.getElementById('ps-c').value)?document.getElementById('ps-c').value:'Professional';
- pdSkillSave(((pd.skills)||[]).concat([{name:n.slice(0,60),level:lv,category:cat}]))}
+ pdSkPick=false;pdSkillSave(((pd.skills)||[]).concat([{name:n.slice(0,60),level:lv,category:cat}]))}
 function pdSkillDel(i){const s=(pd.skills||[]).slice();s.splice(i,1);pdSkillSave(s)}
-let pdSkCat='all';
+/* My Skills (redesign): summary panel, search, group by category or level, tap-a-dot level editing */
+let pdSkView='cat',pdSkQ='',pdSkOpen=null,pdSkPick=false;
 const PD_CCOL={Technical:'#0D3990',Professional:'#1B7F6B',Leadership:'#B8801A',Communication:'#B0365A',Financial:'#2E6B9E',Personal:'#7A4FD1',Other:'#64748b'};
-function pdSkFilter(c){pdSkCat=c;render()}
-function pdSkills(){const sk=(pd.skills||[]).map((x,i)=>Object.assign({i},x)),avg=sk.length?(sk.reduce((a,x)=>a+(x.level||0),0)/sk.length).toFixed(1):'–',top=sk.slice().sort((a,b)=>b.level-a.level)[0],
- cat=x=>PD_CATS.includes(x.category)?x.category:'Other',cats=PD_CATS.concat(['Other']).map(c=>[c,sk.filter(x=>cat(x)===c).length]).filter(c=>c[1]),
- sel=pdSkCat==='all'||!cats.some(c=>c[0]===pdSkCat)?'all':pdSkCat,
- shown=sk.filter(x=>sel==='all'||cat(x)===sel).sort((a,b)=>(b.level-a.level)||String(a.name).localeCompare(String(b.name))),
- spread=[1,2,3,4,5].map(n=>sk.filter(x=>x.level===n).length),mx=Math.max(1,...spread),
- seg=n=>'<span class="pd-sk-bar" aria-label="'+n+' of 5">'+[1,2,3,4,5].map(k=>`<i class="${k<=n?'on':''}"></i>`).join('')+'</span>',
- card=x=>`<li class="pd-sk" style="--c:${PD_CCOL[cat(x)]}"><div class="pd-sk-top"><span class="pd-sk-cat">${esc(cat(x))}</span><span role="button" tabindex="0" class="pd-rm" aria-label="Remove ${esc(x.name)}" title="Remove" onclick="pdSkillDel(${x.i})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();pdSkillDel(${x.i})}">×</span></div><b class="pd-sk-n">${esc(x.name)}</b><div class="pd-sk-lv">${seg(x.level)}<em>${esc(PD_LEVELS[x.level]||'')}</em></div></li>`,
- chips=`<div class="pd-fchips" role="group" aria-label="Filter by category"><button type="button" class="pd-fc${sel==='all'?' is-on':''}" onclick="pdSkFilter('all')">All <em>${sk.length}</em></button>${cats.map(c=>`<button type="button" class="pd-fc${sel===c[0]?' is-on':''}" style="--c:${PD_CCOL[c[0]]}" onclick="pdSkFilter('${c[0]}')">${esc(c[0])} <em>${c[1]}</em></button>`).join('')}</div>`,
- profile=`<section class="ac-card"><div class="pd-gh"><h3 class="pd-h3">Strength profile</h3><span class="pd-gcount">${sk.length} skill${sk.length===1?'':'s'}</span></div><div class="pd-hist" role="img" aria-label="Number of skills at each level">${spread.map((n,k)=>`<div class="pd-hc"><span class="pd-hn">${n}</span><i style="height:${n?Math.max(8,Math.round(n/mx*72)):3}px"${n?'':' class="z"'}></i><small>${PD_LEVELS[k+1]}</small></div>`).join('')}</div></section>`,
- addForm=`<section class="pd-skadd ac-form"><h3 class="pd-h3">Add a skill</h3><label>Skill<input id="ps-n" maxlength="60" placeholder="e.g. Financial modelling"></label><div class="pd-two"><label>Category<select id="ps-c">${PD_CATS.map(c=>`<option>${c}</option>`).join('')}</select></label><label>Level<select id="ps-l">${[1,2,3,4,5].map(n=>`<option value="${n}"${n===3?' selected':''}>${n} · ${PD_LEVELS[n]}</option>`).join('')}</select></label></div><button class="p" onclick="pdSkillAdd()">Add skill</button><div id="pdmsg" class="msg"></div></section>`;
- return pdBackBar('My Skills','What you are good at, and how strongly.')+`<section class="pd-stats"><div><span>Skills</span><b>${sk.length}</b></div><div><span>Average level</span><b>${avg}${sk.length?'<small>/5</small>':''}</b></div><div><span>Strongest</span><b class="pd-top">${top?esc(top.name):'–'}</b></div></section>
- ${sk.length?profile+`<section class="ac-card"><div class="pd-gh"><h3 class="pd-h3">Your skills</h3></div>${chips}<ul class="pd-skg">${shown.map(card).join('')}</ul></section>`:'<section class="ac-card"><div class="pd-gempty"><b>No skills added yet</b><p>Start with the three you are most confident in.</p></div></section>'}
- ${addForm}`}
+const pdSkCat=x=>PD_CATS.includes(x.category)?x.category:'Other';
+function pdSkSet(i,k){const s=(pd.skills||[]).map(x=>Object.assign({},x));if(!s[i]||s[i].level===k)return;s[i].level=k;pdSkillSave(s)}
+function pdSkMode(v){pdSkView=v;pdSkOpen=null;render()}
+function pdSkSearch(v){pdSkQ=v;const l=document.getElementById('sk-list');if(l)l.innerHTML=pdSkList()}
+function pdSkFocus(id){setTimeout(()=>{const e=document.getElementById(id);if(e)e.focus()},0)}
+function pdSkTogglePick(){pdSkPick=!pdSkPick;render();if(pdSkPick)pdSkFocus('ps-n')}
+function pdSkOpenAdd(k){pdSkOpen=pdSkOpen===k?null:k;render();if(pdSkOpen)pdSkFocus('sk-inl')}
+function pdSkInlineAdd(c){const n=pdF('sk-inl');if(n.length<2||!PD_CATS.includes(c)){const m=document.getElementById('pdmsg');if(m){m.className='msg';m.textContent='Enter the skill name.'}pdSkFocus('sk-inl');return}
+ pdSkOpen=null;pdSkillSave((pd.skills||[]).concat([{name:n.slice(0,60),level:3,category:c}]))}
+function pdSkList(){
+ const sk=(pd.skills||[]).map((x,i)=>Object.assign({i},x)),q=pdSkQ.trim().toLowerCase(),f=sk.filter(x=>!q||String(x.name).toLowerCase().includes(q)),
+ empty=(t,s)=>`<div class="sk-empty"><b>${t}</b>${s}</div>`;
+ if(!sk.length)return empty('No skills yet','Start with the three you are most confident in.');
+ if(q&&!f.length)return empty('No match for “'+esc(pdSkQ.trim())+'”','Try a different word, or add it as a new skill.');
+ const row=x=>`<li class="sk-row"><span class="sk-n">${esc(x.name)}</span><button type="button" class="sk-x" aria-label="Remove ${esc(x.name)}" onclick="pdSkillDel(${x.i})">×</button><span class="sk-lv">${esc(PD_LEVELS[x.level]||'')}</span><span class="sk-dots" role="radiogroup" aria-label="Level for ${esc(x.name)}">${[1,2,3,4,5].map(k=>`<button type="button" role="radio" aria-checked="${k===x.level}" aria-label="${PD_LEVELS[k]}" title="${PD_LEVELS[k]}" class="${k<=x.level?'on':''}" onclick="pdSkSet(${x.i},${k})"></button>`).join('')}</span></li>`,
+ grp=(title,color,items,key,canAdd)=>{const avg=items.length?(items.reduce((a,x)=>a+(x.level||0),0)/items.length).toFixed(1):'';
+  return `<section class="sk-grp" style="--c:${color}"><div class="sk-gh"><h3>${title}</h3><span class="sk-meta">${items.length} skill${items.length===1?'':'s'}${avg?' · avg '+avg:''}</span>${canAdd?`<button type="button" class="sk-add" onclick="pdSkOpenAdd('${key}')">+ Add</button>`:''}</div>
+  <ul class="sk-rows">${items.map(row).join('')||`<li class="sk-empty"><b>No ${title.toLowerCase()} skills yet</b>Add the first one.</li>`}${pdSkOpen===key&&canAdd?`<li class="sk-new"><input id="sk-inl" maxlength="60" placeholder="New ${title.toLowerCase()} skill" aria-label="New skill name" onkeydown="if(event.key==='Enter'){event.preventDefault();pdSkInlineAdd('${key}')}"><button type="button" class="p" onclick="pdSkInlineAdd('${key}')">Add</button></li>`:''}</ul></section>`};
+ let h='';
+ if(pdSkView==='lvl')[5,4,3,2,1].forEach(l=>{const it=f.filter(x=>x.level===l).sort((a,b)=>String(a.name).localeCompare(String(b.name)));if(it.length)h+=grp(PD_LEVELS[l],'#0D3990',it,l,false)});
+ else PD_CATS.concat(sk.some(x=>pdSkCat(x)==='Other')?['Other']:[]).forEach(c=>{const it=f.filter(x=>pdSkCat(x)===c).sort((a,b)=>(b.level-a.level)||String(a.name).localeCompare(String(b.name)));if(it.length||!q)h+=grp(c,PD_CCOL[c],it,c,c!=='Other')});
+ return h}
+function pdSkills(){
+ const sk=(pd.skills||[]).map((x,i)=>Object.assign({i},x)),n=sk.length,avg=n?sk.reduce((a,x)=>a+(x.level||0),0)/n:0,strong=sk.filter(x=>x.level>=4).length,
+ rank=PD_CATS.concat(['Other']).map(c=>{const a=sk.filter(x=>pdSkCat(x)===c);return{c,n:a.length,avg:a.length?a.reduce((t,x)=>t+(x.level||0),0)/a.length:0}}).filter(r=>r.n).sort((a,b)=>b.avg-a.avg),
+ low=sk.filter(x=>(x.level||0)<=2).sort((a,b)=>a.level-b.level).slice(0,5),
+ pick=pdSkPick?`<section class="sk-pick" aria-label="Add a skill"><input id="ps-n" maxlength="60" placeholder="Skill name, e.g. Financial modelling" aria-label="Skill name" onkeydown="if(event.key==='Enter'){event.preventDefault();pdSkillAdd()}"><select id="ps-c" aria-label="Category">${PD_CATS.map(c=>`<option>${c}</option>`).join('')}</select><select id="ps-l" aria-label="Level">${[1,2,3,4,5].map(k=>`<option value="${k}"${k===3?' selected':''}>${k} · ${PD_LEVELS[k]}</option>`).join('')}</select><button type="button" class="p" onclick="pdSkillAdd()">Add</button></section>`:'';
+ return pdBackBar('My Skills','What you are good at, and how strongly.',`<button type="button" class="mv-btn" aria-expanded="${pdSkPick}" onclick="pdSkTogglePick()">Add skill</button>`)+`<div class="sk">
+ <section class="sk-sum" aria-label="Skills summary"><div class="sk-kpis"><div><b>${n}</b><span>Skills</span></div><div><b>${n?avg.toFixed(1)+'<small>/5</small>':'–'}</b><span>Average level</span></div><div><b>${strong}</b><span>Advanced or expert</span></div></div>
+ ${rank.length?`<h3 class="sk-sumt">Average level by category</h3><ul class="sk-rank">${rank.map(r=>`<li style="--c:${PD_CCOL[r.c]}"><span class="sk-lbl">${r.c}</span><span class="sk-track"><i style="width:${r.avg/5*100}%"></i></span><span class="sk-num">${r.avg.toFixed(1)}</span></li>`).join('')}</ul>`:''}
+ ${low.length?`<div class="sk-dev"><b>Room to grow</b><br>${low.map(x=>`<em>${esc(x.name)}</em>`).join('')}</div>`:''}</section>
+ ${pick}<div id="pdmsg" class="msg" role="status"></div>
+ <div class="sk-bar"><input class="sk-search" id="sk-q" type="search" placeholder="Search skills" aria-label="Search skills" value="${esc(pdSkQ)}" oninput="pdSkSearch(this.value)"><div class="sk-seg" role="group" aria-label="Group skills"><button type="button" aria-pressed="${pdSkView==='cat'}" onclick="pdSkMode('cat')">By category</button><button type="button" aria-pressed="${pdSkView==='lvl'}" onclick="pdSkMode('lvl')">By level</button></div></div>
+ <div id="sk-list">${pdSkList()}</div></div>`}
 function pdStartedChange(){const r=document.querySelector('input[name="pu-st"]:checked'),d=document.getElementById('pu-delay');if(d)d.hidden=!(r&&r.value==='not_started')}
 function pdSavePurpose(){const g=id=>pdF(id),started=(document.querySelector('input[name="pu-st"]:checked')||{}).value||'',m=document.getElementById('pdmsg'),
  u={change:g('pu-change'),plan:g('pu-plan'),careerLink:g('pu-careerLink'),started:started,delay:started==='not_started'?g('pu-delaytxt'):'',support:g('pu-support')},
  bad=m2=>{if(m){m.className='msg';m.textContent=m2}};
- if(u.change.length<3)return bad('Please answer question 1.');if(u.plan.length<3)return bad('Please answer question 2.');if(u.careerLink.length<3)return bad('Please answer question 3.');
- if(!started)return bad('Please tell us for question 4 whether you have started.');if(started==='not_started'&&u.delay.length<3)return bad('Please tell us what is delaying you from starting.');
- if(u.support.length<3)return bad('Please answer question 5.');
+ if(u.change.length<3)return bad('Please answer the first question.');if(u.plan.length<3)return bad('Please say how you plan to make the change.');if(u.careerLink.length<3)return bad('Please explain how your career connects.');
+ if(!started)return bad('Please tell us whether you have started.');if(started==='not_started'&&u.delay.length<3)return bad('Please tell us what is delaying you.');
+ if(u.support.length<3)return bad('Please tell us how Ezervest can support you.');
  pdSave({purpose:u},'pdmsg')}
-function pdPurposeForm(u,hasAns){const ta=(id,v,ph)=>`<textarea id="pu-${id}" maxlength="1200" rows="4" placeholder="${esc(ph)}">${esc(v)}</textarea>`;
- return `<div class="ac-form pd-qs">${PD_Q.map(q=>`<div class="pd-q"><label for="pu-${q[0]}">${q[1]}</label><small>${q[2]}</small>${ta(q[0],u[q[0]],'Type your answer here')}</div>`).join('')}
- <div class="pd-q"><label id="pu-st-l">4. What is delaying you from starting?</label><div class="pd-radios" role="radiogroup" aria-labelledby="pu-st-l"><label class="pd-radio"><input type="radio" name="pu-st" value="started" onchange="pdStartedChange()"${u.started==='started'?' checked':''}><span>I have started</span></label><label class="pd-radio"><input type="radio" name="pu-st" value="not_started" onchange="pdStartedChange()"${u.started==='not_started'?' checked':''}><span>I have not yet started</span></label></div>
-  <div id="pu-delay"${u.started==='not_started'?'':' hidden'}><small>What is delaying you from starting?</small><textarea id="pu-delaytxt" maxlength="1200" rows="4" placeholder="Tell us what is holding you back">${esc(u.delay)}</textarea></div></div>
- <div class="pd-q"><label for="pu-support">5. How can Ezervest support you?</label><small>Tell us what help, guidance, connections or resources would make the difference.</small>${ta('support',u.support,'Type your answer here')}</div>
- <div class="ac-actions"><button class="p" onclick="pdSavePurpose()">Save my answers</button>${hasAns?'<button type="button" class="mv-btn" onclick="pdEditOn(false)">Cancel</button>':''}</div><div id="pdmsg" class="msg"></div></div>`}
+function pdCnt(t){const c=document.getElementById(t.id+'-c');if(c)c.textContent=t.value.length+' / 1200'}
+function pdPurposeForm(u,hasAns){
+ const f=(id,label,hint,v)=>`<div class="dp-card"><label for="pu-${id}">${label}</label><p class="dp-ask">${hint}</p><textarea id="pu-${id}" maxlength="1200" rows="4" placeholder="Type your answer here" oninput="pdCnt(this)">${esc(v)}</textarea><span class="dp-cnt" id="pu-${id}-c">${(v||'').length} / 1200</span></div>`,
+ q=i=>f(PD_Q[i][0],esc(String(PD_Q[i][1]).replace(/^\d+\.\s*/,'')),PD_Q[i][2],u[PD_Q[i][0]]||''),
+ dl=u.delay||'';
+ return `<div class="dp dp-form">${q(0)}${q(1)}${q(2)}
+ <div class="dp-card"><label id="pu-st-l">Have you started?</label><p class="dp-ask">Be honest. This helps us support you.</p>
+  <div class="dp-radios" role="radiogroup" aria-labelledby="pu-st-l"><label><input type="radio" name="pu-st" value="started" onchange="pdStartedChange()"${u.started==='started'?' checked':''}>I have started</label><label><input type="radio" name="pu-st" value="not_started" onchange="pdStartedChange()"${u.started==='not_started'?' checked':''}>Not yet</label></div>
+  <div id="pu-delay" class="dp-delaybox"${u.started==='not_started'?'':' hidden'}><label for="pu-delaytxt">What is delaying you?</label><textarea id="pu-delaytxt" maxlength="1200" rows="4" placeholder="Tell us what is holding you back" oninput="pdCnt(this)">${esc(dl)}</textarea><span class="dp-cnt" id="pu-delaytxt-c">${dl.length} / 1200</span></div></div>
+ ${f('support','How can Ezervest support you?','Help, guidance, connections or resources that would make the difference.',u.support||'')}
+ <div class="dp-actions"><button type="button" class="p" onclick="pdSavePurpose()">Save my answers</button>${hasAns?'<button type="button" class="mv-btn" onclick="pdEditOn(false)">Cancel</button>':''}</div><div id="pdmsg" class="msg" role="alert"></div></div>`}
 function pdPurpose(){const u=pd.purpose||{},hasAns=!!(u.change||u.plan||u.careerLink||u.started||u.support);
- if(pdEdit||!hasAns)return pdBackBar('Divine Purpose','Answer these questions in your own words.')+`<section class="ac-card">${pdPurposeForm(u,hasAns)}</section>`;
- const ans=(n,q,t)=>`<li><span class="pd-pn">${n}</span><div><h3 class="pd-h3">${String(q).replace(/^\d+\.\s*/,'')}</h3><p class="pd-p">${t?esc(t):'<em class="ac-muted">Not answered</em>'}</p></div></li>`,
-  hero=u.change?`<section class="pd-quote"><span>The change I am here to make</span><p>${esc(u.change)}</p></section>`:'',
-  startRow=`<li><span class="pd-pn">4</span><div><h3 class="pd-h3">Have you started?</h3><p class="pd-state ${u.started==='started'?'is-on':'is-off'}">${u.started==='started'?'✓ I have started':u.started==='not_started'?'I have not yet started':'Not answered'}</p>${u.started==='not_started'?`<p class="pd-p">${u.delay?esc(u.delay):'<em class="ac-muted">No reason given</em>'}</p>`:''}</div></li>`;
- return pdBackBar('Divine Purpose','Your answers.','<button type="button" class="mv-btn" onclick="pdEditOn(true)">Edit answers</button>')+hero
- +`<section class="ac-card"><ol class="pd-pq">${u.change?'':ans(1,PD_Q[0][1],u.change)}${ans(2,PD_Q[1][1],u.plan)}${ans(3,PD_Q[2][1],u.careerLink)}${startRow}${ans(5,'5. How can Ezervest support you?',u.support)}</ol></section>`}
+ if(pdEdit||!hasAns)return pdBackBar('Divine Purpose','Answer in your own words. You can change them any time.')+pdPurposeForm(u,hasAns);
+ const s=u.started==='started',ns=u.started==='not_started',val=t=>t?esc(t):'<span class="dp-muted">Not answered</span>';
+ return pdBackBar('Divine Purpose','Your calling, your plan, and where you are on the way.','<button type="button" class="mv-btn" onclick="pdEditOn(true)">Edit answers</button>')+`<div class="dp">
+ <section class="dp-hero" aria-labelledby="dp-hl"><p class="dp-lab" id="dp-hl">The change I’m here to make</p><blockquote><p class="dp-q">${val(u.change)}</p></blockquote>
+  <div class="dp-foot"><span class="dp-pill${s?'':' off'}"><i></i>${s?'I have started':ns?'Not started yet':'Not answered'}</span><span>${s?'Keep going. Small steps count.':ns?'Naming what is in the way is the first step.':''}</span></div></section>
+ <div class="dp-grid">
+  <section class="dp-card plan"><h3>How I plan to do it</h3><p class="dp-ask">The steps, work or service.</p><p class="dp-a">${val(u.plan)}</p></section>
+  <section class="dp-card career"><h3>How my career connects</h3><p class="dp-ask">Work, skills and professional path.</p><p class="dp-a">${val(u.careerLink)}</p></section>
+  ${ns?`<section class="dp-card delay"><span class="dp-mark" aria-hidden="true">!</span><div><h3>What is holding me back</h3><p class="dp-a">${val(u.delay)}</p></div></section>`:''}
+  <section class="dp-card support"><h3>How Ezervest can support me</h3><p class="dp-ask">Help, guidance, connections or resources.</p><p class="dp-a">${val(u.support)}</p></section>
+ </div></div>`}
 
+const EN_NAMES=new Set(["aaron", "abigail", "abraham", "adam", "adrian", "agnes", "alex", "alexander", "alice", "alvin", "amanda", "amos", "andrew", "angela", "ann", "anna", "anne", "annet", "annette", "anthony", "arnold", "arthur", "augustine", "barbara", "benard", "benjamin", "bernard", "beatrice", "betty", "blessing", "brenda", "brian", "bruce", "caleb", "carol", "caroline", "catherine", "cecilia", "charity", "charles", "charlotte", "christine", "christopher", "clare", "claire", "clement", "collins", "constance", "daniel", "david", "deborah", "denis", "dennis", "derrick", "diana", "dinah", "dorcas", "doreen", "dorothy", "douglas", "edith", "edward", "edwin", "elias", "elijah", "elizabeth", "ellen", "emily", "emmanuel", "enid", "ernest", "esther", "eunice", "eva", "evelyn", "faith", "felix", "florence", "francis", "frank", "fred", "frederick", "gabriel", "geoffrey", "george", "gerald", "gideon", "gilbert", "gladys", "gloria", "godfrey", "grace", "gregory", "hannah", "harriet", "helen", "henry", "herbert", "hillary", "hope", "hosea", "ian", "immaculate", "irene", "isaac", "isaiah", "isabella", "ivan", "jacob", "james", "jane", "janet", "jasper", "jean", "jennifer", "jeremiah", "jeremy", "jessica", "joan", "joanne", "job", "joel", "john", "jonathan", "joseph", "joshua", "joy", "joyce", "judith", "julia", "juliet", "julius", "justine", "kate", "katherine", "kenneth", "kevin", "laura", "lawrence", "leah", "leonard", "linda", "lillian", "lilian", "lisa", "livingstone", "lloyd", "lois", "lucy", "luke", "lydia", "margaret", "maria", "marion", "mark", "martha", "martin", "mary", "matilda", "matthew", "maureen", "maurice", "melissa", "mercy", "michael", "miriam", "moses", "naomi", "nathan", "nathaniel", "nancy", "nelson", "nicholas", "nicole", "noah", "norah", "olivia", "oliver", "oscar", "patience", "patricia", "patrick", "paul", "paula", "peace", "peter", "philip", "phillip", "phoebe", "pius", "praise", "priscilla", "rachel", "rebecca", "rebeccah", "regina", "richard", "robert", "robinah", "rodney", "ronald", "rose", "rosemary", "ruth", "samson", "samuel", "sandra", "sarah", "silas", "simon", "sophia", "stella", "stephen", "steven", "stephanie", "susan", "susanna", "sylvia", "tabitha", "teddy", "thomas", "timothy", "titus", "tonny", "tony", "vanessa", "veronica", "victor", "victoria", "vincent", "violet", "vivian", "walter", "william", "winnie", "winfred", "yvonne", "zachariah", "zainab", "zebedee", "zipporah"]);
+/* Name used in the greeting: 1) the greeting name the administrator set, 2) the English names found in the full name, 3) the last name (two names) or last two names (three or more). */
+function greetNameOf(m){const set=((m&&m.greetName)||'').trim().replace(/\s+/g,' ');if(set)return set.slice(0,60);
+ const w=((m&&m.name)||'').trim().split(/\s+/).filter(Boolean);if(!w.length)return 'Member';
+ const en=w.filter(x=>EN_NAMES.has(x.toLowerCase().replace(/[^a-z]/g,'')));if(en.length&&en.length<w.length)return en.slice(-2).join(' ');
+ return w.slice(w.length>=3?-2:-1).join(' ')}
 function memberOverview(view){
  const now=new Date(),A=mine.filter(e=>e.status==='approved'),sum=t=>A.filter(e=>e.type===t).reduce((v,e)=>v+(Number(e.amount)||0),0),shares=A.filter(e=>e.type==='share').reduce((v,e)=>v+(Number(e.shares)||0),0)+trAdj(),pending=mine.filter(e=>e.status==='pending').length,unread=notes.filter(n=>!n.read),openReviews=reviews.filter(r=>r.uid===U.uid&&r.status==='open'),upcoming=events.filter(e=>e.start&&e.start.toDate&&e.start.toDate()>now).sort((a,b)=>a.start.toDate()-b.start.toDate())[0],monthPaid=A.filter(e=>e.type==='saving'&&e.date&&e.date.startsWith(ym(now))).reduce((v,e)=>v+(Number(e.amount)||0),0);
  let monthlyDue=null;if(me.joinedAt&&me.joinedAt.toDate){const months=Math.max(0,Math.floor((now-me.joinedAt.toDate())/2629800000));monthlyDue=10000*(Math.floor(months/6)+1)} const due=monthlyDue===null?null:Math.max(0,monthlyDue-monthPaid);
@@ -179,7 +216,7 @@ function memberOverview(view){
  I=(n,s)=>`<svg viewBox="0 0 24 24" width="${s||20}" height="${s||20}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic(n)}</svg>`,
  NFS=n=>{n=Number(n||0);const a=Math.abs(n);return a>=1e6?'UGX '+String(+(n/1e6).toFixed(2))+'M':NF(n)},
  amt=n=>`<span class="mv-amt" onclick="this.classList.toggle('full')" title="${NF(n)}"><span class="f">${NF(n)}</span><span class="s">${NFS(n)}</span></span>`,
- first=esc((me.name||'Member').split(' ')[0]),
+ first=esc(greetNameOf(me)),
  dateLabel=now.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}),
  greet=now.getHours()<12?'Good morning':now.getHours()<17?'Good afternoon':'Good evening',
  hasCert=certs.some(c=>c.uid===U.uid),certCount=certs.filter(c=>c.uid===U.uid&&c.status==='valid').length,
