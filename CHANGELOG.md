@@ -1,5 +1,11 @@
 # Changelog
 
+## v15 (2026-12-05) - Members can read meeting minutes; members notified on upload
+- **Meeting minutes** is now in the menu for every role (member, CFO, CIO, Auditor; it was already there for Administrator and Secretary), in the Services group, and the page is allowed in `js/state.js` (`MEMBER_ONLY_TABS`) and `js/core.js`. Members and other non-uploaders see the list of minutes and an Open PDF button, without the upload form. The page heading says which one applies.
+- **Notification on upload:** after a successful upload, every active member gets an inbox notice and an announcement on their Overview ("Meeting minutes available: ..."). If sending fails, the upload still stands and the Secretary is told members could not be notified automatically.
+- No change to `firestore.rules` or `storage.rules` (active members could already read minutes). Asset versions: core 14, shared 11, state 12.
+- Checked: syntax; each role (page opens, upload form only for Secretary and Administrator, 0 JS errors); upload run with stubbed storage (notification called, success message). **Not run:** live Firebase upload and PDF opening, real phone.
+
 ## v14c (2026-12-05) - Membership search now filters the list
 - **Bug:** typing in "Search members" (and changing the status filter) called `memList()`, which only builds the list and was never put back on the page, so nothing changed. New `memRefresh()` redraws the list on every keystroke.
 - Search is also better: every word typed must match somewhere in name, greeting name, email or membership number, in any order and any letter case ("mugisha david" finds David Mugisha).
