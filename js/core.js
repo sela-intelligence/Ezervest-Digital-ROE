@@ -39,7 +39,54 @@ async function refresh(){
  anns=m(v.anns);polls=m(v.polls);pollBallots=m(v.pbal);govDocs=Object.fromEntries(m(v.govDocs).map(x=>[x.id,x]));mine=m(v.mine);posts=m(v.posts);votes=m(v.votes);events=m(v.events);notes=m(v.notes);transfers=m(v.transfers);acks=m(v.acks);reviews=m(v.reviews);certs=m(v.certs);sugs=m(v.sugs);svs=m(v.svs);resp=m(v.resp);sessions=m(v.sessions);motions=m(v.motions);checks=m(v.checks);ballots=m(v.ballots);profs=m(v.profs);apos=m(v.apos);minutes=m(v.minutes);investments=m(v.investments);auditQs=m(v.auditQs);cashPositions=m(v.cashPositions);budgets=m(v.budgets);dividendRuns=m(v.dividendRuns);financialPeriods=m(v.financialPeriods);reconciliations=m(v.reconciliations);
  myProf=v.myProf&&v.myProf.exists?v.myProf.data():null;intros=[...m(v.toIntros),...m(v.fromIntros)];kin=v.kin&&v.kin.exists?v.kin.data():null;
  if(OFF()){agendas=m(v.agendas);resolutions=m(v.resolutions);actionLog=m(v.actionLog);members={};v.members.forEach(d=>members[d.id]={id:d.id,...d.data()});queue=m(v.queue);allA=m(v.allA)}
- if(typeof nowPayBootSync==='function'&&isCfo())setTimeout(nowPayBootSync,0);
+ // Keep financial records live across member and officer sessions. A CFO approval
+ // must update every open member financial page without requiring a sign-out.
+ watchEntryUpdates();
+}
+
+let entryLiveUnsub=null,entryLiveKey='',transferLiveUnsub=null,transferLiveKey='',nowPayJourneyLiveUnsub=null,nowPayJourneyLiveKey='';
+function watchEntryUpdates(){
+ if(!U||!me)return;
+ const uid=U.uid,key=uid+':'+me.role,officer=OFF();
+ if(entryLiveKey===key&&entryLiveUnsub)return;
+ if(entryLiveUnsub){try{entryLiveUnsub()}catch(e){}entryLiveUnsub=null;}
+ entryLiveKey=key;
+ const query=officer?db.collection('entries'):db.collection('entries').where('uid','==',U.uid);
+ entryLiveUnsub=query.onSnapshot(snapshot=>{
+  if(!U||U.uid!==uid||!me)return;
+  const rows=snapshot.docs.map(d=>({id:d.id,...d.data()}));
+  if(officer){
+   mine=rows.filter(e=>e.uid===U.uid);
+   queue=rows.filter(e=>e.status==='pending');
+   allA=rows.filter(e=>e.status==='approved');
+  }else{
+   mine=rows;
+  }
+  if(typeof nowPayIndex==='function')nowPayIndex();
+  if(typeof render==='function')render();
+ },err=>console.warn('Live financial record updates unavailable:',err&&err.code||err));
+ if(transferLiveKey!==key||!transferLiveUnsub){
+  if(transferLiveUnsub){try{transferLiveUnsub()}catch(e){}transferLiveUnsub=null;}
+  transferLiveKey=key;
+  transferLiveUnsub=db.collection('transfers').onSnapshot(snapshot=>{
+   if(!U||U.uid!==uid||!me)return;
+   transfers=snapshot.docs.map(d=>({id:d.id,...d.data()}));
+   if(typeof render==='function')render();
+  },err=>console.warn('Live share-transfer updates unavailable:',err&&err.code||err));
+ }
+ if(isCfo()){
+  if(nowPayJourneyLiveKey!==key||!nowPayJourneyLiveUnsub){
+   if(nowPayJourneyLiveUnsub){try{nowPayJourneyLiveUnsub()}catch(e){}nowPayJourneyLiveUnsub=null;}
+   nowPayJourneyLiveKey=key;
+   nowPayJourneyLiveUnsub=db.collection('nowPayJourneys').onSnapshot(snapshot=>{
+    if(!U||U.uid!==uid||!isCfo())return;
+    if(typeof nowPayReconcile==='function')nowPayReconcile(snapshot.docs.map(d=>({id:d.id,...d.data()})));
+   },err=>console.warn('Live NowPay submissions unavailable:',err&&err.code||err));
+  }
+ }else if(nowPayJourneyLiveUnsub){
+  try{nowPayJourneyLiveUnsub()}catch(e){}
+  nowPayJourneyLiveUnsub=null;nowPayJourneyLiveKey='';
+ }
 }
 
 function toggleWorkspaceDrawer(force){

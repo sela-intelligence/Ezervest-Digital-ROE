@@ -227,6 +227,7 @@ function nowPayStatusCell(r){
  return `<span class="np-status${cls}">${esc(label)}</span>`;
 }
 function nowPayApprovalCard(){
+ if(typeof nowPayIndex==='function')nowPayIndex();
  if(!isCfo())return '';
  const p=nowPayPendingEntries();if(!p.length)return '';
  const total=p.reduce((a,e)=>a+(Number(e.amount)||0),0);
