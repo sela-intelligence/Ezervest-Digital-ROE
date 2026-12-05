@@ -2108,84 +2108,53 @@ body:has(#app .portal-layout){background:var(--mv-bg)!important;font-family:-app
 #app .ml code{font-size:12px}
 
 
-/* ===== CFO WORKSPACE COMPLETION · priority-led office layout ===== */
-#app .official-dashboard .cfo-priority-panel{
-  border:1px solid #d7e2f5!important;border-top:4px solid #c89021!important;
-  border-radius:16px!important;padding:21px!important;margin:0 0 20px!important;
-  background:linear-gradient(180deg,#fff 0%,#fbfcff 100%)!important;
-}
-#app .official-dashboard .cfo-priority-panel .cfo-panel-head{
-  display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:6px;
-}
-#app .official-dashboard .cfo-priority-panel .cfo-panel-head h3{margin:4px 0 3px!important}
-#app .official-dashboard .cfo-priority-count{
-  flex:none;padding:7px 11px;border-radius:30px;background:#eef3fc;color:#0d3990;
-  border:1px solid #d9e4f7;font-size:12px;font-weight:800;white-space:nowrap;
-}
-#app .official-dashboard .cfo-priority-count.is-alert{
-  background:#fff5e2;border-color:#f0d69a;color:#80540c;
-}
-#app .official-dashboard .cfo-priority-panel .cfo-task{
-  padding:14px 2px;border-bottom:1px solid #edf1f8;gap:13px;
-}
-#app .official-dashboard .cfo-priority-panel .cfo-task:last-child{border-bottom:0}
-#app .official-dashboard .cfo-priority-panel .cfo-task-body b{font-size:14px}
-#app .official-dashboard .cfo-priority-panel .cfo-task-body p{font-size:12px;line-height:1.5}
-#app .official-dashboard .cfo-priority-panel .cfo-task-icon{width:36px;height:36px;font-size:16px}
-#app .official-dashboard .cfo-workstream-section{margin:0 0 21px}
-#app .official-dashboard .cfo-workstream-section .cfo-section-title{margin:0 0 11px}
-#app .official-dashboard .cfo-workstream-section .cfo-section-title h3{
-  margin:4px 0 3px;color:#062b72;font-size:20px;letter-spacing:-.02em
-}
-#app .official-dashboard .cfo-workstream-section .cfo-section-title p{margin:0;color:#64748b;font-size:13px}
-#app .official-dashboard .cfo-workstream-section .cfo-tool-grid{
-  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px
-}
-#app .official-dashboard .cfo-workstream-section .cfo-tool-grid button{
-  position:relative;min-width:0;min-height:78px;padding:15px!important;
-  border:1px solid #e2eaf7!important;border-radius:13px!important;
-  background:#fff!important;box-shadow:0 3px 12px rgba(12,44,91,.045);
-  display:flex;align-items:center;gap:12px;text-align:left
-}
-#app .official-dashboard .cfo-workstream-section .cfo-tool-grid button:hover{
-  border-color:#d6ad52!important;background:#fbfcff!important
-}
-#app .official-dashboard .cfo-workstream-section .cfo-tool-grid button>span{
-  flex:0 0 39px;width:39px;height:39px;border-radius:11px;
-  display:grid;place-items:center;background:#eef3fc;color:#0d3990;font-size:19px
-}
-#app .official-dashboard .cfo-workstream-section .cfo-tool-grid button>div{min-width:0;flex:1}
-#app .official-dashboard .cfo-workstream-section .cfo-tool-grid button b{
-  display:block;color:#062b72;font-size:14px;line-height:1.35
-}
-#app .official-dashboard .cfo-workstream-section .cfo-tool-grid button small{
-  display:block;margin-top:4px;color:#6b7890;font-size:11.5px;line-height:1.4
-}
-#app .official-dashboard .cfo-workstream-section .cfo-tool-grid button>i{
-  margin-left:auto;color:#c89021;font-style:normal;font-size:18px
-}
-#app .official-dashboard .cfo-workstream-section .cfo-tool-grid button>em{
-  flex:none;font-style:normal;font-size:10px;font-weight:800;color:#80540c;
-  background:#fff4dc;border:1px solid #f0dcae;padding:5px 7px;border-radius:20px
-}
-#app .official-dashboard .cfo-followup-number{
-  margin:8px 0 0;color:#062b72;font-size:42px;font-weight:800;line-height:1.1
-}
-#app .shareholding-summary{
-  border-top:3px solid #c89021!important;background:linear-gradient(120deg,#fff,#f7f9fe)!important
-}
-#app .shareholding-summary .shareholding-total{
-  margin:8px 0;color:#062b72;font-size:34px;font-weight:800;letter-spacing:-.03em
-}
-#app .shareholding-summary .shareholding-total small{
-  font-size:14px;font-weight:650;color:#64748b;letter-spacing:0
-}
-@media(max-width:650px){
- #app .official-dashboard .cfo-priority-panel{padding:16px!important}
- #app .official-dashboard .cfo-priority-panel .cfo-task{align-items:flex-start;flex-wrap:wrap}
- #app .official-dashboard .cfo-priority-panel .cfo-task-body{flex:1 1 calc(100% - 55px)}
- #app .official-dashboard .cfo-priority-panel .cfo-task button{margin-left:49px}
- #app .official-dashboard .cfo-workstream-section .cfo-tool-grid{grid-template-columns:1fr}
- #app .official-dashboard .cfo-workstream-section .cfo-tool-grid button{min-height:72px}
- #app .official-dashboard .cfo-priority-count{font-size:11px;padding:6px 8px}
-}
+/* CFO workspace — grouped navigation tiles with full, distinct perimeter borders */
+#app .portal-content .cfo-home{max-width:1420px;margin:0 auto}
+#app .portal-content .cfo-attention-area{margin:0 0 16px}
+#app .portal-content .cfo-home-label{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px}
+#app .portal-content .cfo-home-label span{font-size:10px;font-weight:800;letter-spacing:.13em;color:var(--mv-navy2)}
+#app .portal-content .cfo-home-label small{font-size:11px;color:var(--mv-mute)}
+#app .portal-content .cfo-attention-banner{display:flex;align-items:center;gap:13px;padding:15px 17px;border:1.5px solid #D6A33C;border-radius:15px;background:#FFF9EB;box-shadow:0 4px 14px rgba(112,78,20,.06)}
+#app .portal-content .cfo-attention-banner.is-clear{border-color:#69A987;background:#F1F8F3}
+#app .portal-content .cfo-attention-symbol{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;border-radius:11px;background:#F2DDAE;color:#76500D;font-weight:900;font-size:18px}
+#app .portal-content .cfo-attention-banner.is-clear .cfo-attention-symbol{background:#D8EBDD;color:#21633C}
+#app .portal-content .cfo-attention-banner>div{flex:1;min-width:0}
+#app .portal-content .cfo-attention-banner b{display:block;color:#18345F;font-size:14px}
+#app .portal-content .cfo-attention-banner p{margin:3px 0 0;color:#68778B;font-size:12px;line-height:1.45}
+#app .portal-content .cfo-attention-banner button{flex:0 0 auto;border:1px solid #C9952D!important;background:#fff!important;color:#77520E!important;border-radius:10px!important;padding:9px 12px!important;font-size:12px!important;font-weight:700!important}
+#app .portal-content .cfo-home-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin:0 0 22px}
+#app .portal-content .cfo-home-metric{position:relative;min-width:0;padding:15px 16px;border:1px solid #D9E3F3;border-radius:14px;background:#fff;box-shadow:0 3px 12px rgba(15,45,86,.045)}
+#app .portal-content .cfo-home-metric:before{content:"";position:absolute;inset:0 auto 0 0;width:4px;border-radius:14px 0 0 14px;background:#174A91}
+#app .portal-content .cfo-home-metric:nth-child(2):before{background:#B98928}
+#app .portal-content .cfo-home-metric:nth-child(3):before{background:#27816E}
+#app .portal-content .cfo-home-metric:nth-child(4):before{background:#7659A6}
+#app .portal-content .cfo-home-metric span{display:block;font-size:10px;font-weight:800;letter-spacing:.07em;color:#6C7B91}
+#app .portal-content .cfo-home-metric b{display:block;margin:7px 0 2px;font-size:clamp(18px,2vw,24px);line-height:1.2;color:#12366C;overflow-wrap:anywhere}
+#app .portal-content .cfo-home-metric small{font-size:11px;color:#7A8799}
+#app .portal-content .cfo-home-section{margin:0 0 21px}
+#app .portal-content .cfo-home-section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:0 0 10px}
+#app .portal-content .cfo-home-section-head h3{margin:0;color:#12366C;font-size:17px;letter-spacing:-.02em}
+#app .portal-content .cfo-home-section-head p{margin:3px 0 0;color:#718096;font-size:12px;line-height:1.4}
+#app .portal-content .cfo-home-section-head>span{font-size:9px;letter-spacing:.09em;font-weight:800;color:#8A96A8;white-space:nowrap}
+#app .portal-content .cfo-home-tile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#app .portal-content .cfo-home-tile{appearance:none;display:flex;align-items:center;gap:13px;width:100%;min-width:0;min-height:91px;padding:14px 15px!important;text-align:left;background:#fff!important;border:1.5px solid #B9CBE7!important;border-radius:15px!important;box-shadow:0 4px 13px rgba(15,45,86,.045)!important;color:#16365F!important;cursor:pointer;transition:transform .16s ease,box-shadow .16s ease,background .16s ease}
+#app .portal-content .cfo-home-tile:hover{transform:translateY(-2px);box-shadow:0 8px 19px rgba(15,45,86,.09)!important;background:#FAFCFF!important}
+#app .portal-content .cfo-home-tile:focus-visible{outline:3px solid #D8A53D;outline-offset:2px}
+#app .portal-content .cfo-home-tile-icon{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border-radius:12px;background:#EAF0FA;color:#164889;font-size:20px;font-weight:700}
+#app .portal-content .cfo-home-tile-copy{display:flex;flex:1;flex-direction:column;gap:3px;min-width:0}
+#app .portal-content .cfo-home-tile-copy b{font-size:13px;line-height:1.3;color:#153766}
+#app .portal-content .cfo-home-tile-copy small{font-size:11px;line-height:1.4;color:#718096;font-weight:400}
+#app .portal-content .cfo-home-tile-copy em{align-self:flex-start;margin-top:3px;padding:3px 6px;border-radius:5px;background:#F1F4F9;color:#66758B;font-size:8px;font-style:normal;font-weight:800;letter-spacing:.07em}
+#app .portal-content .cfo-home-tile-arrow{margin-left:auto;color:#8798B0;font-size:20px;line-height:1}
+#app .portal-content .cfo-home-tile.cfo-tone-gold{border-color:#D8B45F!important}
+#app .portal-content .cfo-home-tile.cfo-tone-gold .cfo-home-tile-icon{background:#FBF3DF;color:#8B6519}
+#app .portal-content .cfo-home-tile.cfo-tone-blue{border-color:#8EACD8!important}
+#app .portal-content .cfo-home-tile.cfo-tone-blue .cfo-home-tile-icon{background:#EAF1FC;color:#174A91}
+#app .portal-content .cfo-home-tile.cfo-tone-navy{border-color:#8298BB!important}
+#app .portal-content .cfo-home-tile.cfo-tone-navy .cfo-home-tile-icon{background:#E9EEF6;color:#263F69}
+#app .portal-content .cfo-home-tile.cfo-tone-violet{border-color:#B3A1D2!important}
+#app .portal-content .cfo-home-tile.cfo-tone-violet .cfo-home-tile-icon{background:#F1ECF8;color:#72539A}
+#app .portal-content .cfo-home-tile.cfo-tone-teal{border-color:#83B9AE!important}
+#app .portal-content .cfo-home-tile.cfo-tone-teal .cfo-home-tile-icon{background:#E8F4F1;color:#287565}
+@media(max-width:760px){#app .portal-content .cfo-home-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#app .portal-content .cfo-home-metric{padding:12px 12px 12px 14px}#app .portal-content .cfo-home-tile-grid{grid-template-columns:1fr;gap:9px}#app .portal-content .cfo-home-tile{min-height:78px;padding:12px!important}#app .portal-content .cfo-home-section{margin-bottom:17px}}
+@media(max-width:420px){#app .portal-content .cfo-attention-banner{align-items:flex-start;flex-wrap:wrap;padding:12px}#app .portal-content .cfo-attention-banner>div{width:calc(100% - 52px)}#app .portal-content .cfo-attention-banner button{margin-left:49px}}
