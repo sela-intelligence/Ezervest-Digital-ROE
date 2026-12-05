@@ -167,7 +167,7 @@ function decorateIcons(){
   if(el.querySelector('svg'))return;
   const t=el.textContent.trim(),p=el.classList.contains('hamb')?GI_P['☰ ']:GI_P[t];
   if(!p)return;
-  const big=el.matches('.menu-page-icon,.workspace-shortcut-icon,.cfo-action-icon,.cfo-dash-icon,.cfo-workarea-icon,.cfo-task-icon,.cfo-tool-grid>button>span:first-child'),n=big?20:18;
+  const big=el.matches('.menu-page-icon,.workspace-shortcut-icon,.cfo-action-icon,.cfo-dash-icon,.ez-tile-icon,.ez-kpi-icon,.cfo-workarea-icon,.cfo-task-icon,.cfo-tool-grid>button>span:first-child'),n=big?20:18;
   el.setAttribute('aria-hidden','true');
   el.innerHTML=`<svg viewBox="0 0 24 24" width="${n}" height="${n}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
   el.style.fontSize='0';

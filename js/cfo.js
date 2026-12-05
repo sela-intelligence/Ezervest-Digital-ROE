@@ -107,6 +107,178 @@ async function cfoExport(){
 /* ===== CFO dashboards: a clean home hub + six focused dashboard pages =====
    cfoDash() = home hub (greeting, 4 key figures, 6 dashboard tiles).
    Each tile opens its own page: cfoActions, cfoOps, cfoTreasury, cfoPlanning, cfoPerf, cfoActivity. */
+
+/* CFO dashboard styles are injected here so they always load together with these pages. */
+const CFO_DASH_CSS=`/* ===== CFO dashboards hub: spacious tiles, one idea per page ===== */
+.cfo-dash-label{margin:22px 2px 10px}
+.cfo-dash-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:22px}
+.cfo-dash-tile{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:20px;min-height:178px;background:#fff!important;color:#10213f;border:1px solid #E6EDFB!important;border-radius:16px!important;box-shadow:0 2px 10px rgba(13,57,144,.06);cursor:pointer;transition:transform .18s,box-shadow .18s,border-color .18s;font:inherit}
+.cfo-dash-tile:hover,.cfo-dash-tile:focus-visible{transform:translateY(-2px);box-shadow:0 10px 26px rgba(13,57,144,.14);border-color:#0D3990!important;outline:none}
+.cfo-dash-top{display:flex;align-items:center;justify-content:space-between;width:100%;margin-bottom:4px}
+.cfo-dash-icon{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:12px;background:#EEF3FD;color:#0D3990}
+.cfo-dash-flag{font-style:normal;font-size:11px;font-weight:800;padding:4px 9px;border-radius:99px;background:#FFF1D6;color:#8A5A00}
+.cfo-dash-title{font-size:15px;font-weight:700;color:#10213f}
+.cfo-dash-stat{font-size:24px;line-height:1.2;color:#0D3990;font-weight:800;word-break:break-word}
+.cfo-dash-cap{font-size:12.5px;line-height:1.45;color:#5b6a85}
+.cfo-dash-open{margin-top:auto;padding-top:8px;font-size:12.5px;font-weight:700;color:#0D3990;display:inline-flex;align-items:center;gap:6px}
+.cfo-dash-open i{font-style:normal;display:inline-flex}
+.cfo-subhead{margin:0 0 12px}
+.cfo-back{display:inline-flex;align-items:center;gap:8px;padding:9px 14px!important;border-radius:99px!important;background:#fff!important;border:1px solid #D5E0F5!important;color:#0D3990!important;font-weight:700!important;font-size:13px!important;cursor:pointer}
+.cfo-back:hover{background:#EEF3FD!important}
+.cfo-hero-sub{min-height:0!important}
+.cfo-link-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:0 0 20px}
+.cfo-link-list .cfo-nav-card{width:100%;min-height:84px}
+.cfo-nav-end em.is-alert{background:#FFF1D6;color:#8A5A00}
+.official-dashboard .cfo-metrics-3{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+@media(max-width:980px){.cfo-dash-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.cfo-dash-grid{grid-template-columns:1fr;gap:12px}.cfo-dash-tile{min-height:0;padding:16px}.cfo-link-list{grid-template-columns:1fr}.official-dashboard .cfo-metrics-3{grid-template-columns:1fr!important}}
+
+/* ===== CFO dashboard link rows (same card look as before, now on each dashboard page) ===== */
+#app .cfo-link-list{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important;width:100%!important;margin:0!important;align-items:stretch!important}
+#app .cfo-link-list button.cfo-nav-card{appearance:none!important;-webkit-appearance:none!important;box-sizing:border-box!important;display:grid!important;grid-template-columns:42px minmax(0,1fr) auto!important;align-items:center!important;gap:12px!important;width:100%!important;min-width:0!important;min-height:94px!important;padding:15px!important;margin:0!important;text-align:left!important;white-space:normal!important;overflow:hidden!important;background:#fff!important;border:1px solid #D9E3F1!important;border-radius:14px!important;box-shadow:0 4px 14px rgba(15,42,82,.055)!important;color:#102A55!important;cursor:pointer!important;transition:border-color .18s ease,box-shadow .18s ease,transform .18s ease!important}
+#app .cfo-link-list button.cfo-nav-card:nth-child(4n+1){border:1px solid #C5D7F5!important}
+#app .cfo-link-list button.cfo-nav-card:nth-child(4n+2){border:1px solid #E8D7A8!important}
+#app .cfo-link-list button.cfo-nav-card:nth-child(4n+3){border:1px solid #C5E2D6!important}
+#app .cfo-link-list button.cfo-nav-card:nth-child(4n){border:1px solid #D9CFF0!important}
+#app .cfo-link-list button.cfo-nav-card:hover{transform:translateY(-1px)!important;box-shadow:0 8px 20px rgba(15,42,82,.09)!important;border-color:#B58A2A!important;background:#fff!important}
+#app .cfo-link-list .cfo-nav-icon{display:grid!important;place-items:center!important;width:42px!important;height:42px!important;min-width:42px!important;border-radius:12px!important;background:#EEF3FC!important;color:#123B7A!important;font-size:20px!important;font-weight:700!important;line-height:1!important}
+#app .cfo-link-list .cfo-nav-copy{display:block!important;min-width:0!important;overflow-wrap:anywhere!important}
+#app .cfo-link-list .cfo-nav-copy b{display:block!important;color:#102A55!important;font-size:14px!important;font-weight:750!important;line-height:1.3!important;margin:0 0 5px!important;white-space:normal!important}
+#app .cfo-link-list .cfo-nav-copy small{display:block!important;color:#68778D!important;font-size:11px!important;font-weight:400!important;line-height:1.45!important;margin:0!important;white-space:normal!important}
+#app .cfo-link-list .cfo-nav-end{display:flex!important;align-items:center!important;justify-content:flex-end!important;min-width:0!important;max-width:100%!important}
+#app .cfo-link-list .cfo-nav-end i{display:grid!important;place-items:center!important;width:28px!important;height:28px!important;border-radius:50%!important;background:#F5F7FB!important;color:#9A741E!important;font-size:17px!important;font-style:normal!important;font-weight:700!important}
+#app .cfo-link-list .cfo-nav-end em{display:inline-block!important;padding:5px 8px!important;border-radius:20px!important;background:#F5F7FB!important;color:#4D607C!important;font-size:9px!important;font-style:normal!important;font-weight:750!important;line-height:1.2!important;white-space:nowrap!important}
+@media(max-width:760px){
+ #app .cfo-link-list{grid-template-columns:1fr!important;gap:9px!important}
+ #app .cfo-link-list button.cfo-nav-card{grid-template-columns:40px minmax(0,1fr) 28px!important;min-height:82px!important;padding:12px!important;gap:10px!important;border-radius:12px!important}
+ #app .cfo-link-list .cfo-nav-icon{width:40px!important;height:40px!important;min-width:40px!important}
+ #app .cfo-link-list .cfo-nav-copy b{font-size:13px!important}
+ #app .cfo-link-list .cfo-nav-copy small{font-size:10.5px!important;line-height:1.4!important}
+}
+@media(max-width:380px){#app .cfo-link-list button.cfo-nav-card{grid-template-columns:36px minmax(0,1fr) 24px!important;padding:10px!important;gap:8px!important}#app .cfo-link-list .cfo-nav-icon{width:36px!important;height:36px!important;min-width:36px!important}}
+#app .cfo-metrics-new.cfo-metrics-3{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+@media(max-width:760px){#app .cfo-metrics-new.cfo-metrics-3{grid-template-columns:1fr!important}#app .cfo-link-list{grid-template-columns:1fr!important}}
+#app .cfo-subhead{margin:0 0 12px!important}
+#app .cfo-hero-sub{display:block!important}
+@media(max-width:760px){#app .cfo-link-list button.cfo-nav-card{grid-template-columns:40px minmax(0,1fr) auto!important}}
+
+/* ===== CFO dashboards: modern professional finish ===== */
+#app .official-cfo{--cf-navy:#0B2A66;--cf-blue:#1456C8;--cf-ink:#0F1F3D;--cf-mute:#64748B;--cf-line:#E3E9F4;--cf-bg:#F6F8FC}
+/* slim greeting banner */
+#app .official-cfo .cfo-hero-slim{min-height:0!important;padding:20px 24px!important;margin:0 0 18px!important;border-radius:16px!important;background:linear-gradient(120deg,#0A2259 0%,#0F3C94 62%,#1456C8 100%)!important;box-shadow:0 10px 28px rgba(11,42,102,.20)!important}
+#app .official-cfo .cfo-hero-slim:before,#app .official-cfo .cfo-hero-slim:after{opacity:.5}
+#app .official-cfo .cfo-hero-slim h2{margin:0!important;font:700 clamp(22px,2.6vw,28px)/1.2 -apple-system,"Segoe UI",Inter,Arial,sans-serif!important;letter-spacing:-.01em;color:#fff!important}
+/* sub-page banners */
+#app .official-cfo .cfo-hero-sub{padding:20px 24px!important;margin:0 0 18px!important;border-radius:16px!important;background:linear-gradient(120deg,#0A2259 0%,#0F3C94 62%,#1456C8 100%)!important;box-shadow:0 10px 28px rgba(11,42,102,.18)!important}
+#app .official-cfo .cfo-hero-sub h2{font:700 clamp(21px,2.4vw,26px)/1.25 -apple-system,"Segoe UI",Inter,Arial,sans-serif!important;letter-spacing:-.01em}
+#app .official-cfo .cfo-hero-sub p{color:#CFDBF5!important;font-size:14px!important}
+/* key figures */
+#app .official-cfo .cfo-metric{position:relative;overflow:hidden;background:#fff!important;border:1px solid var(--cf-line)!important;border-radius:14px!important;box-shadow:0 1px 2px rgba(15,31,61,.04),0 6px 18px rgba(15,31,61,.05)!important}
+#app .official-cfo .cfo-metric:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(180deg,#1456C8,#0B2A66)}
+#app .official-cfo .cfo-metric-top span{color:var(--cf-mute)!important;letter-spacing:.09em;font-weight:700}
+#app .official-cfo .cfo-metric strong{color:var(--cf-ink)!important;letter-spacing:-.02em;font-feature-settings:"tnum"}
+#app .official-cfo .cfo-metric small{color:var(--cf-mute)!important}
+/* dashboard tiles */
+#app .official-cfo .cfo-dash-label .eyebrow{color:var(--cf-mute)!important;letter-spacing:.14em;font-size:11px!important;font-weight:700}
+#app .official-cfo .cfo-dash-grid{gap:18px}
+#app .official-cfo .cfo-dash-tile{--tone:#1456C8;--tone-bg:#EAF1FF;position:relative;overflow:hidden;border:1px solid var(--cf-line)!important;border-radius:18px!important;padding:22px!important;min-height:190px;background:linear-gradient(180deg,#fff 0%,#FBFCFF 100%)!important;box-shadow:0 1px 2px rgba(15,31,61,.04),0 8px 22px rgba(15,31,61,.06)!important}
+#app .official-cfo .cfo-dash-tile:before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--tone)}
+#app .official-cfo .cfo-dash-tile:hover,#app .official-cfo .cfo-dash-tile:focus-visible{transform:translateY(-3px);border-color:var(--tone)!important;box-shadow:0 14px 34px rgba(15,31,61,.13)!important}
+#app .official-cfo .cfo-dash-tile.tone-1{--tone:#D9822B;--tone-bg:#FFF2E2}
+#app .official-cfo .cfo-dash-tile.tone-2{--tone:#1456C8;--tone-bg:#EAF1FF}
+#app .official-cfo .cfo-dash-tile.tone-3{--tone:#0E8F7E;--tone-bg:#E3F6F2}
+#app .official-cfo .cfo-dash-tile.tone-4{--tone:#6B4FD3;--tone-bg:#EFEAFD}
+#app .official-cfo .cfo-dash-tile.tone-5{--tone:#2A9D4B;--tone-bg:#E5F6EA}
+#app .official-cfo .cfo-dash-tile.tone-6{--tone:#475A7A;--tone-bg:#EBEFF6}
+#app .official-cfo .cfo-dash-icon{width:46px;height:46px;border-radius:14px;background:var(--tone-bg)!important;color:var(--tone)!important}
+#app .official-cfo .cfo-dash-title{font-size:13px;font-weight:700;letter-spacing:.02em;color:var(--cf-mute)!important;text-transform:uppercase;margin-top:6px}
+#app .official-cfo .cfo-dash-stat{font-size:28px;letter-spacing:-.02em;color:var(--cf-ink)!important;font-feature-settings:"tnum"}
+#app .official-cfo .cfo-dash-cap{color:var(--cf-mute)!important}
+#app .official-cfo .cfo-dash-open{color:var(--tone)!important;border-top:1px solid var(--cf-line);width:100%;padding-top:12px;margin-top:auto}
+#app .official-cfo .cfo-dash-flag{background:var(--tone-bg)!important;color:var(--tone)!important;border:1px solid transparent}
+/* link rows on dashboard pages */
+#app .official-cfo .cfo-link-list{gap:14px}
+#app .official-cfo .cfo-link-list button.cfo-nav-card{border:1px solid var(--cf-line)!important;border-radius:16px!important;background:#fff!important;box-shadow:0 1px 2px rgba(15,31,61,.04),0 6px 16px rgba(15,31,61,.05)!important;min-height:92px!important}
+#app .official-cfo .cfo-link-list button.cfo-nav-card:hover{border-color:#1456C8!important;box-shadow:0 12px 28px rgba(15,31,61,.12)!important}
+#app .official-cfo .cfo-link-list .cfo-nav-icon{background:#EAF1FF!important;color:#1456C8!important;border-radius:13px!important}
+#app .official-cfo .cfo-link-list .cfo-nav-copy b{color:var(--cf-ink)!important;font-size:15px!important;font-weight:700!important}
+#app .official-cfo .cfo-link-list .cfo-nav-copy small{color:var(--cf-mute)!important;font-size:12.5px!important}
+#app .official-cfo .cfo-link-list .cfo-nav-end i{background:#EAF1FF!important;color:#1456C8!important}
+#app .official-cfo .cfo-link-list .cfo-nav-end em{font-size:11px!important;background:#EEF2F8!important;color:#475A7A!important}
+#app .official-cfo .cfo-link-list .cfo-nav-end em.is-alert{background:#FFF2E2!important;color:#B4600D!important}
+/* panels, trend, tasks, table */
+#app .official-cfo .card,#app .official-cfo .cfo-panel,#app .official-cfo .cfo-priority-panel{border:1px solid var(--cf-line)!important;border-radius:18px!important;box-shadow:0 1px 2px rgba(15,31,61,.04),0 8px 22px rgba(15,31,61,.06)!important;background:#fff!important}
+#app .official-cfo .cfo-panel-head h3{color:var(--cf-ink)!important;letter-spacing:-.01em}
+#app .official-cfo .cfo-trend-track{height:10px;border-radius:99px;background:#EAF0FA}
+#app .official-cfo .cfo-trend-track i{border-radius:99px;background:linear-gradient(90deg,#1456C8,#4C8DF6)}
+#app .official-cfo .cfo-trend-row b{font-feature-settings:"tnum";color:var(--cf-ink)}
+#app .official-cfo .cfo-task{border:1px solid var(--cf-line)!important;border-radius:14px!important;background:#fff!important}
+#app .official-cfo .cfo-task-warn{border-left:4px solid #D9822B!important}
+#app .official-cfo .cfo-task-good{border-left:4px solid #2A9D4B!important}
+#app .official-cfo .cfo-task-icon{border-radius:12px!important}
+#app .official-cfo .cfo-priority-count{border-radius:99px;font-weight:700}
+#app .official-cfo .cfo-table{border-collapse:separate;border-spacing:0}
+#app .official-cfo .cfo-table th{background:#F3F6FC!important;color:var(--cf-mute)!important;letter-spacing:.06em;font-weight:700;border-bottom:1px solid var(--cf-line)!important}
+#app .official-cfo .cfo-table td{border-bottom:1px solid #EEF2F8!important}
+#app .official-cfo .cfo-table tbody tr:hover td{background:#F8FAFE}
+#app .official-cfo .cfo-followup-number{font-size:44px;letter-spacing:-.03em;color:var(--cf-ink)}
+#app .official-cfo .cfo-back{background:#fff!important;border:1px solid var(--cf-line)!important;box-shadow:0 1px 2px rgba(15,31,61,.05)}
+@media(max-width:760px){
+ #app .official-cfo .cfo-hero-slim,#app .official-cfo .cfo-hero-sub{padding:17px 18px!important;border-radius:14px!important}
+ #app .official-cfo .cfo-dash-grid{gap:12px}
+ #app .official-cfo .cfo-dash-tile{min-height:0;padding:18px!important}
+ #app .official-cfo .cfo-dash-stat{font-size:25px}
+}
+#app .portal-content .official-cfo button.cfo-dash-tile{padding:22px!important;min-height:190px!important;height:auto!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:flex-start!important;gap:6px!important;border-radius:18px!important;background:linear-gradient(180deg,#fff 0%,#FBFCFF 100%)!important;color:#0F1F3D!important}
+#app .portal-content .official-cfo button.cfo-dash-tile .cfo-dash-open{margin-top:auto!important;padding-top:12px!important}
+#app .portal-content .official-cfo button.cfo-back{padding:9px 16px!important;min-height:0!important;border-radius:99px!important;display:inline-flex!important}
+@media(max-width:760px){#app .portal-content .official-cfo button.cfo-dash-tile{padding:18px!important;min-height:0!important}}
+#app .portal-content .official-cfo button.cfo-dash-tile.tone-1.tone-1,#app .portal-content .official-cfo button.cfo-dash-tile.cfo-dash-tile.cfo-dash-tile.cfo-dash-tile.cfo-dash-tile.cfo-dash-tile.cfo-dash-tile.cfo-dash-tile.cfo-dash-tile.cfo-dash-tile{padding:22px 22px 18px!important}
+@media(max-width:760px){#app .portal-content .official-cfo button.cfo-dash-tile.cfo-dash-tile.cfo-dash-tile.cfo-dash-tile.cfo-dash-tile.cfo-dash-tile.cfo-dash-tile.cfo-dash-tile.cfo-dash-tile.cfo-dash-tile{padding:18px 18px 14px!important}}
+
+/* ===== Two-per-row dashboard tiles (div based, immune to global button rules) ===== */
+#app .ez-dgrid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important;margin:0 0 22px!important;width:100%}
+@media(min-width:1000px){#app .ez-dgrid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:18px!important}}
+#app .ez-tile{--tone:#1456C8;--tone-bg:#EAF1FF;position:relative;box-sizing:border-box;display:flex;flex-direction:column;gap:10px;min-width:0;min-height:176px;padding:16px;background:#fff;border:1px solid #E3E9F4;border-radius:18px;box-shadow:0 1px 2px rgba(15,31,61,.04),0 8px 22px rgba(15,31,61,.06);cursor:pointer;overflow:hidden;text-align:left;color:#0F1F3D;font-family:-apple-system,"Segoe UI",Inter,Arial,sans-serif;transition:transform .18s,box-shadow .18s,border-color .18s;-webkit-tap-highlight-color:transparent}
+#app .ez-tile:before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:var(--tone)}
+#app .ez-tile:hover,#app .ez-tile:focus-visible{transform:translateY(-2px);border-color:var(--tone);box-shadow:0 14px 32px rgba(15,31,61,.13);outline:none}
+#app .ez-tile:active{transform:scale(.99)}
+#app .ez-tile.tone-1{--tone:#D9822B;--tone-bg:#FFF2E2}
+#app .ez-tile.tone-2{--tone:#1456C8;--tone-bg:#EAF1FF}
+#app .ez-tile.tone-3{--tone:#0E8F7E;--tone-bg:#E3F6F2}
+#app .ez-tile.tone-4{--tone:#6B4FD3;--tone-bg:#EFEAFD}
+#app .ez-tile.tone-5{--tone:#2A9D4B;--tone-bg:#E5F6EA}
+#app .ez-tile.tone-6{--tone:#475A7A;--tone-bg:#EBEFF6}
+#app .ez-tile-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px}
+#app .ez-tile-icon{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:var(--tone-bg);color:var(--tone)}
+#app .ez-tile-flag{font-style:normal;font-size:10.5px;font-weight:800;line-height:1;padding:5px 8px;border-radius:99px;background:var(--tone-bg);color:var(--tone);white-space:nowrap}
+#app .ez-tile-body{display:flex;flex-direction:column;gap:5px;min-width:0}
+#app .ez-tile-title{font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#64748B;line-height:1.3}
+#app .ez-tile-stat{font-size:21px;font-weight:800;letter-spacing:-.02em;line-height:1.2;color:#0F1F3D;overflow-wrap:anywhere;font-feature-settings:"tnum"}
+#app .ez-tile-cap{font-size:12px;line-height:1.4;color:#64748B;font-weight:400}
+#app .ez-tile-foot{margin-top:auto;display:flex;justify-content:flex-end}
+#app .ez-tile-go{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--tone-bg);color:var(--tone)}
+@media(min-width:700px){#app .ez-tile{padding:20px;min-height:190px}#app .ez-tile-stat{font-size:26px}#app .ez-tile-cap{font-size:13px}}
+
+/* ===== Key-figure cards (top of Finance home) ===== */
+#app .ez-kpis{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important;margin:0 0 22px!important}
+@media(min-width:900px){#app .ez-kpis{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:16px!important}}
+#app .ez-kpi{--k:#1456C8;--kbg:#EAF1FF;box-sizing:border-box;display:flex;flex-direction:column;gap:10px;min-width:0;min-height:128px;padding:16px;background:#fff;border:1px solid #E3E9F4;border-radius:16px;box-shadow:0 1px 2px rgba(15,31,61,.04),0 6px 18px rgba(15,31,61,.05);font-family:-apple-system,"Segoe UI",Inter,Arial,sans-serif}
+#app .ez-kpi.kpi-1{--k:#1456C8;--kbg:#EAF1FF}#app .ez-kpi.kpi-2{--k:#0E8F7E;--kbg:#E3F6F2}#app .ez-kpi.kpi-3{--k:#6B4FD3;--kbg:#EFEAFD}#app .ez-kpi.kpi-4{--k:#D9822B;--kbg:#FFF2E2}
+#app .ez-kpi-head{display:flex;align-items:center;gap:10px;min-width:0}
+#app .ez-kpi-icon{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:var(--kbg);color:var(--k)}
+#app .ez-kpi-label{font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#64748B;line-height:1.3}
+#app .ez-kpi-value{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;min-width:0;font-size:24px;font-weight:800;letter-spacing:-.02em;line-height:1.15;color:#0F1F3D;font-feature-settings:"tnum"}
+#app .ez-kpi-value span{overflow-wrap:anywhere}
+#app .ez-kpi-cur{font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--k)}
+#app .ez-kpi-note{margin-top:auto;font-size:12px;line-height:1.4;color:#64748B;padding-top:8px;border-top:1px dashed #E3E9F4}
+@media(min-width:700px){#app .ez-kpi{padding:20px;min-height:140px}#app .ez-kpi-value{font-size:28px}#app .ez-kpi-note{font-size:13px}}
+/* read-only note: slim and quiet */
+#app .official-cfo .dashboard-control-note{display:block!important;padding:9px 14px!important;margin:0 0 14px!important;border:1px solid #E3E9F4!important;border-left:3px solid #1456C8!important;border-radius:12px!important;background:#F8FAFE!important;box-shadow:none!important;font-size:12px!important;line-height:1.45!important;color:#64748B!important}
+#app .official-cfo .dashboard-control-note b{display:inline!important;margin-right:6px;color:#0B2A66!important;font-size:12px!important}
+#app .official-cfo .dashboard-control-note span{font-size:12px!important;color:#64748B!important}
+`;
+function cfoEnsureStyles(){if(typeof document==="undefined"||document.getElementById("cfo-dash-css"))return;const st=document.createElement("style");st.id="cfo-dash-css";st.textContent=CFO_DASH_CSS;document.head.appendChild(st);}
 function cfoData(){
  const now=new Date(),monthKey=ym(now),active=Object.values(members).filter(m=>m.status==='active');
  const approved=allA.filter(e=>MONEY.includes(e.type)&&e.status==='approved');
@@ -128,21 +300,22 @@ function cfoData(){
  const openCount=pending.length+questions.length+transferQueue.length+unresolvedRecon.length;
  return {now,monthKey,active,approved,pending,total,shareUnits,monthSavings,pendingAmount,nowPayCount,questions,noSavings,transferQueue,unresolvedRecon,recent,trend,cashTotal,cashAccounts:Object.keys(latestCash).length,openCount,monthLabel:now.toLocaleDateString('en-GB',{month:'long',year:'numeric'})};
 }
-function cfoBack(title,sub){return `<div class="cfo-subhead"><button type="button" class="cfo-back" onclick="goTab('dash')" aria-label="Back to Finance home"><span aria-hidden="true">←</span> Finance home</button></div><section class="cfo-hero cfo-hero-new cfo-hero-sub"><div><span class="eyebrow">EZERVEST · OFFICE OF THE CFO</span><h2>${title}</h2><p>${sub}</p></div></section>`;}
+function cfoBack(title,sub){cfoEnsureStyles();return `<div class="cfo-subhead"><button type="button" class="cfo-back" onclick="goTab('dash')" aria-label="Back to Finance home"><span aria-hidden="true">←</span> Finance home</button></div><section class="cfo-hero cfo-hero-new cfo-hero-sub"><div><span class="eyebrow">EZERVEST · OFFICE OF THE CFO</span><h2>${title}</h2><p>${sub}</p></div></section>`;}
 function cfoLink(id,icon,title,desc,badge,alert){return `<button class="cfo-nav-card" type="button" aria-label="Open ${title}" onclick="goTab('${id}')"><span class="cfo-nav-icon" aria-hidden="true">${icon}</span><span class="cfo-nav-copy"><b>${title}</b><small>${desc}</small></span><span class="cfo-nav-end">${badge?`<em class="${alert?'is-alert':''}">${badge}</em>`:'<i aria-hidden="true">→</i>'}</span></button>`;}
 function cfoDash(){
- const d=cfoData(),h=d.now.getHours(),greet=h<12?'morning':h<17?'afternoon':'evening';
- let ti=0;const tile=(id,icon,title,stat,caption,alert)=>`<button type="button" class="cfo-dash-tile tone-${++ti} ${alert?'has-alert':''}" aria-label="Open ${title} dashboard" onclick="goTab('${id}')"><span class="cfo-dash-top"><span class="cfo-dash-icon" aria-hidden="true">${icon}</span>${alert?`<em class="cfo-dash-flag">${alert}</em>`:''}</span><span class="cfo-dash-title">${title}</span><strong class="cfo-dash-stat">${stat}</strong><small class="cfo-dash-cap">${caption}</small><span class="cfo-dash-open">Open dashboard <i aria-hidden="true">→</i></span></button>`;
+ cfoEnsureStyles();const d=cfoData(),h=d.now.getHours(),greet=h<12?'morning':h<17?'afternoon':'evening';
+ const money=v=>NF(v).replace(/^UGX\s*/,''),kpi=(icon,label,value,note,n,plain)=>`<article class="ez-kpi kpi-${n}"><div class="ez-kpi-head"><span class="ez-kpi-icon" aria-hidden="true">${icon}</span><span class="ez-kpi-label">${label}</span></div><div class="ez-kpi-value">${plain?'':'<small class="ez-kpi-cur">UGX</small>'}<span>${value}</span></div><div class="ez-kpi-note">${note}</div></article>`;
+ let ti=0;const tile=(id,icon,title,stat,caption,flag)=>`<div class="ez-tile tone-${++ti}" role="button" tabindex="0" aria-label="Open ${title} dashboard" onclick="goTab('${id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();goTab('${id}')}"><div class="ez-tile-top"><span class="ez-tile-icon" aria-hidden="true">${icon}</span>${flag?`<em class="ez-tile-flag">${flag}</em>`:''}</div><div class="ez-tile-body"><span class="ez-tile-title">${title}</span><strong class="ez-tile-stat">${stat}</strong><small class="ez-tile-cap">${caption}</small></div><div class="ez-tile-foot"><span class="ez-tile-go" aria-hidden="true">→</span></div></div>`;
  return `<section class="cfo-hero cfo-hero-new cfo-hero-slim"><div><h2>Good ${greet}, ${esc((me.name||'CFO').split(' ')[0])}</h2></div></section>
- <section class="cfo-metrics cfo-metrics-new"><article class="cfo-metric"><div class="cfo-metric-top"><span>APPROVED SAVINGS</span><i>UGX</i></div><strong>${NF(d.total('saving'))}</strong><small>${NF(d.monthSavings)} this month</small></article><article class="cfo-metric"><div class="cfo-metric-top"><span>SUBSCRIPTIONS</span><i>UGX</i></div><strong>${NF(d.total('subscription'))}</strong><small>Approved records</small></article><article class="cfo-metric"><div class="cfo-metric-top"><span>SHARE UNITS</span><i>◇</i></div><strong>${d.shareUnits.toLocaleString('en-US')}</strong><small>Approved transactions</small></article><article class="cfo-metric"><div class="cfo-metric-top"><span>ACTIVE MEMBERS</span><i>♙</i></div><strong>${d.active.length.toLocaleString('en-US')}</strong><small>Current membership</small></article></section>
+ <section class="ez-kpis" aria-label="Key figures">${kpi('▥','Approved savings',money(d.total('saving')),NF(d.monthSavings)+' this month',1)}${kpi('◫','Subscriptions',money(d.total('subscription')),'Approved records',2)}${kpi('◇','Share units',d.shareUnits.toLocaleString('en-US'),'Approved transactions',3,1)}${kpi('♙','Active members',d.active.length.toLocaleString('en-US'),'Current membership',4,1)}</section>
  <div class="cfo-dash-label"><span class="eyebrow">YOUR DASHBOARDS</span></div>
- <section class="cfo-dash-grid">
-  ${tile('cfoActions','!','Action centre',d.openCount+' open','Approvals, questions, transfers and follow-ups',d.openCount?d.openCount+' to do':'')}
-  ${tile('cfoOps','＋','Transactions & payments',d.pending.length+' pending','Record, approve and track member payments',d.pending.length?'Review':'')}
-  ${tile('cfoTreasury','▣','Members & treasury',d.cashAccounts?NF(d.cashTotal):'No balances','Statements, cash position, reconciliation, transfers',d.unresolvedRecon.length?d.unresolvedRecon.length+' differences':'')}
-  ${tile('cfoPlanning','◫','Planning & reporting','4 tools','Budgets, dividends, period closing and exports','')}
-  ${tile('cfoPerf','↗','Financial performance',NF(d.monthSavings),'Six-month savings trend and contribution monitoring',d.noSavings.length?d.noSavings.length+' members':'')}
-  ${tile('cfoActivity','▤','Recent activity',d.recent.length+' records','Latest approved and pending transactions','')}
+ <section class="ez-dgrid">
+  ${tile('cfoActions','!','Action centre',d.openCount+' open','Approvals and follow-ups',d.openCount?d.openCount+' to do':'')}
+  ${tile('cfoOps','＋','Transactions',d.pending.length+' pending','Record and approve payments',d.pending.length?'Review':'')}
+  ${tile('cfoTreasury','▣','Members & treasury',d.cashAccounts?NF(d.cashTotal):'No balances','Statements, cash, transfers',d.unresolvedRecon.length?d.unresolvedRecon.length+' issues':'')}
+  ${tile('cfoPlanning','◫','Planning & reports','4 tools','Budgets, dividends, exports','')}
+  ${tile('cfoPerf','↗','Performance',NF(d.monthSavings),'Savings trend and contributions',d.noSavings.length?d.noSavings.length+' due':'')}
+  ${tile('cfoActivity','▤','Recent activity',d.recent.length+' records','Latest transactions','')}
  </section>
  <p class="cfo-governance-note"><b>Financial governance</b> — A portal approval confirms the member ledger entry. Bank settlement must be independently verified; the cash position and reconciliation tools record that separate control.</p>`;
 }
