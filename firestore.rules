@@ -1038,6 +1038,28 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // Per-member carry-forward balance for automatic savings-to-share conversion.
+    // The balance is updated atomically with the CFO's savings approval and share entry.
+    match /shareConversionBalances/{uid} {
+      allow read: if signedIn() && (uid == request.auth.uid || isAdmin() || isCfo() || role() == 'auditor');
+      allow create: if isCfo()
+        && request.resource.data.keys().hasOnly(['uid', 'balance', 'totalShares', 'updatedBy', 'updatedAt'])
+        && request.resource.data.keys().hasAll(['uid', 'balance', 'totalShares', 'updatedBy', 'updatedAt'])
+        && request.resource.data.uid == uid
+        && request.resource.data.balance is number
+        && request.resource.data.totalShares is int && request.resource.data.totalShares >= 0
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.updatedAt == request.time;
+      allow update: if isCfo()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['balance', 'totalShares', 'updatedBy', 'updatedAt'])
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.balance is number
+        && request.resource.data.totalShares is int && request.resource.data.totalShares >= 0
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if false;
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }
