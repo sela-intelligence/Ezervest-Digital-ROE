@@ -395,7 +395,6 @@ label{font-weight:600;font-size:13px}
 }
 .workspace-drawer .sidebar-brand{padding:0;border:0;gap:12px}
 .workspace-drawer .sidebar-brand img{width:43px;height:43px;border-radius:11px}
-.workspace-drawer .sidebar-brand img{mix-blend-mode:normal;background:#fff;object-fit:contain;padding:3px}
 .workspace-drawer .sidebar-brand b{color:#fff;font-size:15px;letter-spacing:.14em}
 .workspace-drawer .sidebar-brand small{color:#F2C65E;font-size:10px}
 .drawer-close{
@@ -494,3 +493,136 @@ body.workspace-drawer-open{overflow:hidden}
 .np-copy-account{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0;padding:14px;border:1px solid #e1e8f4;border-radius:12px;background:#fbfcff}.np-copy-account>div{display:grid;gap:6px;min-width:0}.np-copy-account input{width:100%;min-width:0;padding:0;border:0;outline:0;background:transparent;color:#062B72;font-size:19px;font-weight:800;letter-spacing:.04em}.np-copy-button{min-height:42px;flex:0 0 auto;padding:0 14px;border:0;border-radius:10px;background:#062B72;color:#fff;font-size:12px;font-weight:800;cursor:pointer}.np-confirm-copy{width:100%;min-height:43px;margin:4px 0 10px;border:1px solid #cbdaf3;border-radius:10px;background:#f5f8ff;color:#0D3990;font-size:12px;font-weight:800;cursor:pointer}.np-confirm-copy:disabled{opacity:.45;cursor:not-allowed}.np-continue-button{margin-top:5px}.np-usdd-note{margin:12px 0 0!important;font-size:11px!important;color:#7a879b!important}
 @media(max-width:700px){.np-network-grid{grid-template-columns:1fr;gap:11px}.np-network-card{min-height:90px;padding:16px}.np-instruction-card{padding:17px;border-radius:15px}.np-copy-account{align-items:stretch;flex-direction:column}.np-copy-button{width:100%}}
 @media(prefers-reduced-motion:reduce){.np-network-card{transition:none}}
+
+/* ===== Solid portal header: the top bar stays plain white while the page scrolls under it (no see-through, no blur of colours passing beneath). Overrides the translucent rule above. ===== */
+#app .portal-topbar{background:#fff!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+
+/* ===== Menu drawer logo: the standard full-colour brand logo, same artwork as the page header (no multiply blend, not squeezed). On the navy drawer it sits on a white tile so it stays readable. ===== */
+.workspace-drawer .sidebar-brand img{flex:none;width:46px!important;height:46px!important;min-width:46px;object-fit:contain;padding:4px!important;border-radius:11px!important;background:#fff!important;mix-blend-mode:normal!important;filter:none!important}
+
+/* ===== CFO dashboards hub: spacious tiles, one idea per page ===== */
+.cfo-dash-label{margin:22px 2px 10px}
+.cfo-dash-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:22px}
+.cfo-dash-tile{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:20px;min-height:178px;background:#fff!important;color:#10213f;border:1px solid #E6EDFB!important;border-radius:16px!important;box-shadow:0 2px 10px rgba(13,57,144,.06);cursor:pointer;transition:transform .18s,box-shadow .18s,border-color .18s;font:inherit}
+.cfo-dash-tile:hover,.cfo-dash-tile:focus-visible{transform:translateY(-2px);box-shadow:0 10px 26px rgba(13,57,144,.14);border-color:#0D3990!important;outline:none}
+.cfo-dash-top{display:flex;align-items:center;justify-content:space-between;width:100%;margin-bottom:4px}
+.cfo-dash-icon{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:12px;background:#EEF3FD;color:#0D3990}
+.cfo-dash-flag{font-style:normal;font-size:11px;font-weight:800;padding:4px 9px;border-radius:99px;background:#FFF1D6;color:#8A5A00}
+.cfo-dash-title{font-size:15px;font-weight:700;color:#10213f}
+.cfo-dash-stat{font-size:24px;line-height:1.2;color:#0D3990;font-weight:800;word-break:break-word}
+.cfo-dash-cap{font-size:12.5px;line-height:1.45;color:#5b6a85}
+.cfo-dash-open{margin-top:auto;padding-top:8px;font-size:12.5px;font-weight:700;color:#0D3990;display:inline-flex;align-items:center;gap:6px}
+.cfo-dash-open i{font-style:normal;display:inline-flex}
+.cfo-subhead{margin:0 0 12px}
+.cfo-back{display:inline-flex;align-items:center;gap:8px;padding:9px 14px!important;border-radius:99px!important;background:#fff!important;border:1px solid #D5E0F5!important;color:#0D3990!important;font-weight:700!important;font-size:13px!important;cursor:pointer}
+.cfo-back:hover{background:#EEF3FD!important}
+.cfo-hero-sub{min-height:0!important}
+.cfo-link-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:0 0 20px}
+.cfo-link-list .cfo-nav-card{width:100%;min-height:84px}
+.cfo-nav-end em.is-alert{background:#FFF1D6;color:#8A5A00}
+.official-dashboard .cfo-metrics-3{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+@media(max-width:980px){.cfo-dash-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.cfo-dash-grid{grid-template-columns:1fr;gap:12px}.cfo-dash-tile{min-height:0;padding:16px}.cfo-link-list{grid-template-columns:1fr}.official-dashboard .cfo-metrics-3{grid-template-columns:1fr!important}}
+
+/* ===== CFO dashboard link rows (same card look as before, now on each dashboard page) ===== */
+#app .cfo-link-list{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important;width:100%!important;margin:0!important;align-items:stretch!important}
+#app .cfo-link-list button.cfo-nav-card{appearance:none!important;-webkit-appearance:none!important;box-sizing:border-box!important;display:grid!important;grid-template-columns:42px minmax(0,1fr) auto!important;align-items:center!important;gap:12px!important;width:100%!important;min-width:0!important;min-height:94px!important;padding:15px!important;margin:0!important;text-align:left!important;white-space:normal!important;overflow:hidden!important;background:#fff!important;border:1px solid #D9E3F1!important;border-radius:14px!important;box-shadow:0 4px 14px rgba(15,42,82,.055)!important;color:#102A55!important;cursor:pointer!important;transition:border-color .18s ease,box-shadow .18s ease,transform .18s ease!important}
+#app .cfo-link-list button.cfo-nav-card:nth-child(4n+1){border:1px solid #C5D7F5!important}
+#app .cfo-link-list button.cfo-nav-card:nth-child(4n+2){border:1px solid #E8D7A8!important}
+#app .cfo-link-list button.cfo-nav-card:nth-child(4n+3){border:1px solid #C5E2D6!important}
+#app .cfo-link-list button.cfo-nav-card:nth-child(4n){border:1px solid #D9CFF0!important}
+#app .cfo-link-list button.cfo-nav-card:hover{transform:translateY(-1px)!important;box-shadow:0 8px 20px rgba(15,42,82,.09)!important;border-color:#B58A2A!important;background:#fff!important}
+#app .cfo-link-list .cfo-nav-icon{display:grid!important;place-items:center!important;width:42px!important;height:42px!important;min-width:42px!important;border-radius:12px!important;background:#EEF3FC!important;color:#123B7A!important;font-size:20px!important;font-weight:700!important;line-height:1!important}
+#app .cfo-link-list .cfo-nav-copy{display:block!important;min-width:0!important;overflow-wrap:anywhere!important}
+#app .cfo-link-list .cfo-nav-copy b{display:block!important;color:#102A55!important;font-size:14px!important;font-weight:750!important;line-height:1.3!important;margin:0 0 5px!important;white-space:normal!important}
+#app .cfo-link-list .cfo-nav-copy small{display:block!important;color:#68778D!important;font-size:11px!important;font-weight:400!important;line-height:1.45!important;margin:0!important;white-space:normal!important}
+#app .cfo-link-list .cfo-nav-end{display:flex!important;align-items:center!important;justify-content:flex-end!important;min-width:0!important;max-width:100%!important}
+#app .cfo-link-list .cfo-nav-end i{display:grid!important;place-items:center!important;width:28px!important;height:28px!important;border-radius:50%!important;background:#F5F7FB!important;color:#9A741E!important;font-size:17px!important;font-style:normal!important;font-weight:700!important}
+#app .cfo-link-list .cfo-nav-end em{display:inline-block!important;padding:5px 8px!important;border-radius:20px!important;background:#F5F7FB!important;color:#4D607C!important;font-size:9px!important;font-style:normal!important;font-weight:750!important;line-height:1.2!important;white-space:nowrap!important}
+@media(max-width:760px){
+ #app .cfo-link-list{grid-template-columns:1fr!important;gap:9px!important}
+ #app .cfo-link-list button.cfo-nav-card{grid-template-columns:40px minmax(0,1fr) 28px!important;min-height:82px!important;padding:12px!important;gap:10px!important;border-radius:12px!important}
+ #app .cfo-link-list .cfo-nav-icon{width:40px!important;height:40px!important;min-width:40px!important}
+ #app .cfo-link-list .cfo-nav-copy b{font-size:13px!important}
+ #app .cfo-link-list .cfo-nav-copy small{font-size:10.5px!important;line-height:1.4!important}
+}
+@media(max-width:380px){#app .cfo-link-list button.cfo-nav-card{grid-template-columns:36px minmax(0,1fr) 24px!important;padding:10px!important;gap:8px!important}#app .cfo-link-list .cfo-nav-icon{width:36px!important;height:36px!important;min-width:36px!important}}
+#app .cfo-metrics-new.cfo-metrics-3{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+@media(max-width:760px){#app .cfo-metrics-new.cfo-metrics-3{grid-template-columns:1fr!important}#app .cfo-link-list{grid-template-columns:1fr!important}}
+#app .cfo-subhead{margin:0 0 12px!important}
+#app .cfo-hero-sub{display:block!important}
+@media(max-width:760px){#app .cfo-link-list button.cfo-nav-card{grid-template-columns:40px minmax(0,1fr) auto!important}}
+
+/* ===== CFO dashboards: modern professional finish ===== */
+#app .official-cfo{--cf-navy:#0B2A66;--cf-blue:#1456C8;--cf-ink:#0F1F3D;--cf-mute:#64748B;--cf-line:#E3E9F4;--cf-bg:#F6F8FC}
+/* slim greeting banner */
+#app .official-cfo .cfo-hero-slim{min-height:0!important;padding:20px 24px!important;margin:0 0 18px!important;border-radius:16px!important;background:linear-gradient(120deg,#0A2259 0%,#0F3C94 62%,#1456C8 100%)!important;box-shadow:0 10px 28px rgba(11,42,102,.20)!important}
+#app .official-cfo .cfo-hero-slim:before,#app .official-cfo .cfo-hero-slim:after{opacity:.5}
+#app .official-cfo .cfo-hero-slim h2{margin:0!important;font:700 clamp(22px,2.6vw,28px)/1.2 -apple-system,"Segoe UI",Inter,Arial,sans-serif!important;letter-spacing:-.01em;color:#fff!important}
+/* sub-page banners */
+#app .official-cfo .cfo-hero-sub{padding:20px 24px!important;margin:0 0 18px!important;border-radius:16px!important;background:linear-gradient(120deg,#0A2259 0%,#0F3C94 62%,#1456C8 100%)!important;box-shadow:0 10px 28px rgba(11,42,102,.18)!important}
+#app .official-cfo .cfo-hero-sub h2{font:700 clamp(21px,2.4vw,26px)/1.25 -apple-system,"Segoe UI",Inter,Arial,sans-serif!important;letter-spacing:-.01em}
+#app .official-cfo .cfo-hero-sub p{color:#CFDBF5!important;font-size:14px!important}
+/* key figures */
+#app .official-cfo .cfo-metric{position:relative;overflow:hidden;background:#fff!important;border:1px solid var(--cf-line)!important;border-radius:14px!important;box-shadow:0 1px 2px rgba(15,31,61,.04),0 6px 18px rgba(15,31,61,.05)!important}
+#app .official-cfo .cfo-metric:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(180deg,#1456C8,#0B2A66)}
+#app .official-cfo .cfo-metric-top span{color:var(--cf-mute)!important;letter-spacing:.09em;font-weight:700}
+#app .official-cfo .cfo-metric strong{color:var(--cf-ink)!important;letter-spacing:-.02em;font-feature-settings:"tnum"}
+#app .official-cfo .cfo-metric small{color:var(--cf-mute)!important}
+/* dashboard tiles */
+#app .official-cfo .cfo-dash-label .eyebrow{color:var(--cf-mute)!important;letter-spacing:.14em;font-size:11px!important;font-weight:700}
+#app .official-cfo .cfo-dash-grid{gap:18px}
+#app .official-cfo .cfo-dash-tile{--tone:#1456C8;--tone-bg:#EAF1FF;position:relative;overflow:hidden;border:1px solid var(--cf-line)!important;border-radius:18px!important;padding:22px!important;min-height:190px;background:linear-gradient(180deg,#fff 0%,#FBFCFF 100%)!important;box-shadow:0 1px 2px rgba(15,31,61,.04),0 8px 22px rgba(15,31,61,.06)!important}
+#app .official-cfo .cfo-dash-tile:before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--tone)}
+#app .official-cfo .cfo-dash-tile:hover,#app .official-cfo .cfo-dash-tile:focus-visible{transform:translateY(-3px);border-color:var(--tone)!important;box-shadow:0 14px 34px rgba(15,31,61,.13)!important}
+#app .official-cfo .cfo-dash-tile.tone-1{--tone:#D9822B;--tone-bg:#FFF2E2}
+#app .official-cfo .cfo-dash-tile.tone-2{--tone:#1456C8;--tone-bg:#EAF1FF}
+#app .official-cfo .cfo-dash-tile.tone-3{--tone:#0E8F7E;--tone-bg:#E3F6F2}
+#app .official-cfo .cfo-dash-tile.tone-4{--tone:#6B4FD3;--tone-bg:#EFEAFD}
+#app .official-cfo .cfo-dash-tile.tone-5{--tone:#2A9D4B;--tone-bg:#E5F6EA}
+#app .official-cfo .cfo-dash-tile.tone-6{--tone:#475A7A;--tone-bg:#EBEFF6}
+#app .official-cfo .cfo-dash-icon{width:46px;height:46px;border-radius:14px;background:var(--tone-bg)!important;color:var(--tone)!important}
+#app .official-cfo .cfo-dash-title{font-size:13px;font-weight:700;letter-spacing:.02em;color:var(--cf-mute)!important;text-transform:uppercase;margin-top:6px}
+#app .official-cfo .cfo-dash-stat{font-size:28px;letter-spacing:-.02em;color:var(--cf-ink)!important;font-feature-settings:"tnum"}
+#app .official-cfo .cfo-dash-cap{color:var(--cf-mute)!important}
+#app .official-cfo .cfo-dash-open{color:var(--tone)!important;border-top:1px solid var(--cf-line);width:100%;padding-top:12px;margin-top:auto}
+#app .official-cfo .cfo-dash-flag{background:var(--tone-bg)!important;color:var(--tone)!important;border:1px solid transparent}
+/* link rows on dashboard pages */
+#app .official-cfo .cfo-link-list{gap:14px}
+#app .official-cfo .cfo-link-list button.cfo-nav-card{border:1px solid var(--cf-line)!important;border-radius:16px!important;background:#fff!important;box-shadow:0 1px 2px rgba(15,31,61,.04),0 6px 16px rgba(15,31,61,.05)!important;min-height:92px!important}
+#app .official-cfo .cfo-link-list button.cfo-nav-card:hover{border-color:#1456C8!important;box-shadow:0 12px 28px rgba(15,31,61,.12)!important}
+#app .official-cfo .cfo-link-list .cfo-nav-icon{background:#EAF1FF!important;color:#1456C8!important;border-radius:13px!important}
+#app .official-cfo .cfo-link-list .cfo-nav-copy b{color:var(--cf-ink)!important;font-size:15px!important;font-weight:700!important}
+#app .official-cfo .cfo-link-list .cfo-nav-copy small{color:var(--cf-mute)!important;font-size:12.5px!important}
+#app .official-cfo .cfo-link-list .cfo-nav-end i{background:#EAF1FF!important;color:#1456C8!important}
+#app .official-cfo .cfo-link-list .cfo-nav-end em{font-size:11px!important;background:#EEF2F8!important;color:#475A7A!important}
+#app .official-cfo .cfo-link-list .cfo-nav-end em.is-alert{background:#FFF2E2!important;color:#B4600D!important}
+/* panels, trend, tasks, table */
+#app .official-cfo .card,#app .official-cfo .cfo-panel,#app .official-cfo .cfo-priority-panel{border:1px solid var(--cf-line)!important;border-radius:18px!important;box-shadow:0 1px 2px rgba(15,31,61,.04),0 8px 22px rgba(15,31,61,.06)!important;background:#fff!important}
+#app .official-cfo .cfo-panel-head h3{color:var(--cf-ink)!important;letter-spacing:-.01em}
+#app .official-cfo .cfo-trend-track{height:10px;border-radius:99px;background:#EAF0FA}
+#app .official-cfo .cfo-trend-track i{border-radius:99px;background:linear-gradient(90deg,#1456C8,#4C8DF6)}
+#app .official-cfo .cfo-trend-row b{font-feature-settings:"tnum";color:var(--cf-ink)}
+#app .official-cfo .cfo-task{border:1px solid var(--cf-line)!important;border-radius:14px!important;background:#fff!important}
+#app .official-cfo .cfo-task-warn{border-left:4px solid #D9822B!important}
+#app .official-cfo .cfo-task-good{border-left:4px solid #2A9D4B!important}
+#app .official-cfo .cfo-task-icon{border-radius:12px!important}
+#app .official-cfo .cfo-priority-count{border-radius:99px;font-weight:700}
+#app .official-cfo .cfo-table{border-collapse:separate;border-spacing:0}
+#app .official-cfo .cfo-table th{background:#F3F6FC!important;color:var(--cf-mute)!important;letter-spacing:.06em;font-weight:700;border-bottom:1px solid var(--cf-line)!important}
+#app .official-cfo .cfo-table td{border-bottom:1px solid #EEF2F8!important}
+#app .official-cfo .cfo-table tbody tr:hover td{background:#F8FAFE}
+#app .official-cfo .cfo-followup-number{font-size:44px;letter-spacing:-.03em;color:var(--cf-ink)}
+#app .official-cfo .cfo-back{background:#fff!important;border:1px solid var(--cf-line)!important;box-shadow:0 1px 2px rgba(15,31,61,.05)}
+@media(max-width:760px){
+ #app .official-cfo .cfo-hero-slim,#app .official-cfo .cfo-hero-sub{padding:17px 18px!important;border-radius:14px!important}
+ #app .official-cfo .cfo-dash-grid{gap:12px}
+ #app .official-cfo .cfo-dash-tile{min-height:0;padding:18px!important}
+ #app .official-cfo .cfo-dash-stat{font-size:25px}
+}
+#app .portal-content .official-cfo button.cfo-dash-tile{padding:22px!important;min-height:190px!important;height:auto!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:flex-start!important;gap:6px!important;border-radius:18px!important;background:linear-gradient(180deg,#fff 0%,#FBFCFF 100%)!important;color:#0F1F3D!important}
+#app .portal-content .official-cfo button.cfo-dash-tile .cfo-dash-open{margin-top:auto!important;padding-top:12px!important}
+#app .portal-content .official-cfo button.cfo-back{padding:9px 16px!important;min-height:0!important;border-radius:99px!important;display:inline-flex!important}
+@media(max-width:760px){#app .portal-content .official-cfo button.cfo-dash-tile{padding:18px!important;min-height:0!important}}
+#app .portal-content .official-cfo button.cfo-dash-tile.tone-1.tone-1,#app .portal-content .official-cfo button.cfo-dash-tile.cfo-dash-tile.cfo-dash-tile.cfo-dash-tile.cfo-dash-tile.cfo-dash-tile.cfo-dash-tile.cfo-dash-tile.cfo-dash-tile.cfo-dash-tile{padding:22px 22px 18px!important}
+@media(max-width:760px){#app .portal-content .official-cfo button.cfo-dash-tile.cfo-dash-tile.cfo-dash-tile.cfo-dash-tile.cfo-dash-tile.cfo-dash-tile.cfo-dash-tile.cfo-dash-tile.cfo-dash-tile.cfo-dash-tile{padding:18px 18px 14px!important}}
