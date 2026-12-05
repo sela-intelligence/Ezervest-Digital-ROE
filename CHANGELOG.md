@@ -1,5 +1,15 @@
 # Changelog
 
+## v14b (2026-12-05) - NowPay: members see only their own payment journeys
+- The "Your payment journey" list on the NowPay page now shows only the signed-in person's own records, including for the CFO and Administrator (before, they saw every member's journeys there, with names and emails). The CFO still reviews everyone's payments in Review & approvals; the background sync that creates those pending entries is unchanged. No `firestore.rules` change (ordinary members could already only read their own). Asset version 22. Checked: syntax, sample-data run as CFO. **Not run:** `npm test`, live Firebase.
+
+## v14 (2026-12-05) - NowPay: amount first, Pay records, no "I have paid" page
+- **Removed** the "I have paid · Continue" button and the Step 3 "Confirm your payment" page (`nowPayContinue`, `nowPayStart`, `nowPaySubmit`, amount screen). The flow is now 2 steps: choose network, then one screen.
+- **New section 1 on the instructions screen, above the red "Copy the bank account number first" warning:** choose Subscribe / Save / Pay Fine and enter the amount in UGX. Copy account is now 2, Pay is 3. A category chosen on the hub stays selected.
+- **Tapping Pay** checks category and amount, saves the journey (status `awaiting_bank_payment`, same fields as before, so no `firestore.rules` change), then opens the phone dialer. Tapping Pay again with the same category and amount only re-dials (no duplicate record). Errors show inline.
+- **Never shown as confirmed by tapping Pay:** the member sees "Recorded · awaiting CFO bank confirmation" until the CFO approves it in Review & approvals; only then "Confirmed in bank" and it enters the statement. Rejected shows "Not confirmed".
+- Asset version 21. Checked: syntax; phone-width screenshot; Pay with no amount blocked with message; Pay with amount saved one record. **Not run:** `npm test`, live Firebase, real phone dialer, dark mode.
+
 ## v13c (2026-12-05) - Menu logo
 - The logo in the hamburger menu panel was darkened and squeezed small (a multiply blend meant for white backgrounds, on the navy panel). It now shows the standard full-colour brand logo, full size, on a white tile. One rule added at the end of `brand.css` (asset version 13); nothing else changed. Checked: before and after screenshots of the panel. **Not run:** real phone, dark mode.
 
