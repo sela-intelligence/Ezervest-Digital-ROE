@@ -108,7 +108,7 @@ service cloud.firestore {
 
     match /nowPayJourneys/{journeyId} {
       allow read: if signedIn() && (isAdmin() || isCfo() || resource.data.uid == request.auth.uid);
-      allow create: if activeNonAuditor()
+      allow create: if active()
         && request.resource.data.keys().hasAll(['uid', 'memberName', 'memberEmail', 'category', 'amount', 'currency', 'status', 'createdAt', 'bankDetailsSnapshot'])
         && request.resource.data.keys().hasOnly(['uid', 'memberName', 'memberEmail', 'category', 'amount', 'currency', 'status', 'createdAt', 'bankDetailsSnapshot'])
         && request.resource.data.uid == request.auth.uid

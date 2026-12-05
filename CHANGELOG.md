@@ -1,5 +1,10 @@
 # Changelog
 
+## v15c (2026-12-05) - NowPay open to everyone, including the Auditor
+- Owner decision: every member and every officer (Secretary, CIO, CFO, Administrator, **Auditor**) can use NowPay for their own payments. Reverses the Auditor exclusion in v15b.
+- **`firestore.rules` changed (deploy it):** `nowPayJourneys` create is now `active()` instead of `activeNonAuditor()`. It still requires uid == the signed-in user and the same exact fields, and the journey stays pending until the CFO confirms it in the bank. The Auditor still reads only their own journeys.
+- `js/core.js` and `js/member.js`: NowPay card and page no longer hidden/blocked for the Auditor. Asset versions: core 16, member 25.
+
 ## v15b (2026-12-05) - Fix "This feature is not available to your account" for officers using NowPay
 - **Cause (older than v14):** members who also hold an office (Secretary, CIO, Auditor) see the member Home with the NowPay card, but `canAccessTab` and the page check only allowed NowPay for ordinary members, CFO and Administrator, so tapping Save / Subscribe / Pay Fine (and Audit questions) showed that alert.
 - **Fix (`js/core.js`):** NowPay now opens for every role except the Auditor, who cannot record payments by design (`firestore.rules` `activeNonAuditor`). "Audit questions" (`aud`) opens for everyone, as any active person may ask. `js/member.js` hides the NowPay card from the Auditor so there is no dead button.
