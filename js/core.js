@@ -10,6 +10,7 @@ async function refresh(){
  const g=c=>db.collection(c),m=x=>x.docs.map(d=>({id:d.id,...d.data()})),safe=q=>q.get().catch(e=>{console.warn('Portal read skipped:',e&&e.code||e);return {docs:[]}});
  const sv2=['secretary','admin','auditor'].includes(me.role),own=c=>sv2?g(c):g(c).where('uid','==',U.uid);
  const pm=['admin','cfo','secretary','cio'].includes(me.role),pr=pm||me.role==='auditor';
+ membersLoadError='';
  const jobs={
   polls:pm?safe(g('polls')):Promise.all([safe(g('polls').where('status','==','open')),safe(g('polls').where('status','==','closed'))]).then(a=>({docs:[...a[0].docs,...a[1].docs]})),
   pbal:pr?safe(g('pollBallots')):safe(g('pollBallots').where('uid','==',U.uid)),
@@ -33,7 +34,7 @@ async function refresh(){
   reconciliations:me.role==='cfo'||me.role==='admin'?safe(g('reconciliations').orderBy('createdAt','desc').limit(100)):Promise.resolve({docs:[]}),
   auditQs:me.role==='admin'||me.role==='cfo'?safe(g('auditQuestions').orderBy('createdAt','desc').limit(200)):safe(g('auditQuestions').where('askedBy','==',U.uid).orderBy('createdAt','desc').limit(200))
  };
- if(OFF()){jobs.agendas=safe(g('agendas').orderBy('createdAt','desc').limit(100));jobs.resolutions=safe(g('resolutions').orderBy('date','desc').limit(200));jobs.actionLog=safe(g('actionLog').orderBy('createdAt','desc').limit(300));jobs.members=safe(g('members'));jobs.queue=safe(g('entries').where('status','==','pending'));jobs.allA=safe(g('entries').where('status','==','approved'))}
+ if(OFF()){jobs.agendas=safe(g('agendas').orderBy('createdAt','desc').limit(100));jobs.resolutions=safe(g('resolutions').orderBy('date','desc').limit(200));jobs.actionLog=safe(g('actionLog').orderBy('createdAt','desc').limit(300));jobs.members=g('members').get().catch(e=>{membersLoadError=(e&&e.code)||'error';console.warn('Member list read denied:',e&&e.code||e);return {docs:[]}});jobs.queue=safe(g('entries').where('status','==','pending'));jobs.allA=safe(g('entries').where('status','==','approved'))}
  const r=await Promise.all(Object.values(jobs)),v=Object.fromEntries(Object.keys(jobs).map((k,i)=>[k,r[i]]));
  anns=m(v.anns);polls=m(v.polls);pollBallots=m(v.pbal);govDocs=Object.fromEntries(m(v.govDocs).map(x=>[x.id,x]));mine=m(v.mine);posts=m(v.posts);votes=m(v.votes);events=m(v.events);notes=m(v.notes);transfers=m(v.transfers);acks=m(v.acks);reviews=m(v.reviews);certs=m(v.certs);sugs=m(v.sugs);svs=m(v.svs);resp=m(v.resp);sessions=m(v.sessions);motions=m(v.motions);checks=m(v.checks);ballots=m(v.ballots);profs=m(v.profs);apos=m(v.apos);minutes=m(v.minutes);investments=m(v.investments);auditQs=m(v.auditQs);cashPositions=m(v.cashPositions);budgets=m(v.budgets);dividendRuns=m(v.dividendRuns);financialPeriods=m(v.financialPeriods);reconciliations=m(v.reconciliations);
  myProf=v.myProf&&v.myProf.exists?v.myProf.data():null;intros=[...m(v.toIntros),...m(v.fromIntros)];kin=v.kin&&v.kin.exists?v.kin.data():null;
