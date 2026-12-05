@@ -1,5 +1,10 @@
 # Changelog
 
+## v15b (2026-12-05) - Fix "This feature is not available to your account" for officers using NowPay
+- **Cause (older than v14):** members who also hold an office (Secretary, CIO, Auditor) see the member Home with the NowPay card, but `canAccessTab` and the page check only allowed NowPay for ordinary members, CFO and Administrator, so tapping Save / Subscribe / Pay Fine (and Audit questions) showed that alert.
+- **Fix (`js/core.js`):** NowPay now opens for every role except the Auditor, who cannot record payments by design (`firestore.rules` `activeNonAuditor`). "Audit questions" (`aud`) opens for everyone, as any active person may ask. `js/member.js` hides the NowPay card from the Auditor so there is no dead button.
+- No rules change. Asset versions: core 15, member 24. Checked: every link on Home / Money / Progress / Services for all six roles opens with no alert; NowPay opens for Secretary and CIO. **Not run:** real phone, live Firebase.
+
 ## v15 (2026-12-05) - Members can read meeting minutes; members notified on upload
 - **Meeting minutes** is now in the menu for every role (member, CFO, CIO, Auditor; it was already there for Administrator and Secretary), in the Services group, and the page is allowed in `js/state.js` (`MEMBER_ONLY_TABS`) and `js/core.js`. Members and other non-uploaders see the list of minutes and an Open PDF button, without the upload form. The page heading says which one applies.
 - **Notification on upload:** after a successful upload, every active member gets an inbox notice and an announcement on their Overview ("Meeting minutes available: ..."). If sending fails, the upload still stands and the Secretary is told members could not be notified automatically.
