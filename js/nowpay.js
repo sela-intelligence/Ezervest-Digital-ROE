@@ -165,6 +165,7 @@ const nowPayLoad=async()=>{
   nowPayBank=bs.exists?bs.data():null;
   nowPayRows=rs.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>{const x=a.createdAt&&a.createdAt.toMillis?a.createdAt.toMillis():0,y=b.createdAt&&b.createdAt.toMillis?b.createdAt.toMillis():0;return y-x});
   nowPayLoaded=true;
+  await nowPayReconcile(nowPayRows);
  }catch(e){console.warn('NowPay records could not be loaded:',e);nowPayLoaded=true;nowPayError='Some NowPay information could not be loaded. Check your connection and try again.';}
  finally{nowPayBusy=false;if(tab==='nowpay')render();}
 };
@@ -179,7 +180,7 @@ function nowPayPage(){
  const officer=nowPayOfficer(),items=Object.entries(NOWPAY_TYPES),
  bank=nowPayBank,
  bankHtml=bank?`<section class="np-bank-card"><div class="np-section-head"><div><span class="np-eyebrow">PAYMENT DESTINATION</span><h3>Bank Account</h3></div><span class="np-secure">Bank details</span></div><div class="np-bank-grid"><div><small>Bank</small><b>${esc(bank.bankName||'—')}</b></div><div><small>Account name</small><b>${esc(bank.accountName||'—')}</b></div><div><small>Account number</small><b>${esc(bank.accountNumber||'—')}</b></div><div><small>Branch</small><b>${esc(bank.branch||'—')}</b></div></div>${bank.instructions?`<p class="np-instructions">${esc(bank.instructions)}</p>`:''}<p class="np-reminder">Use your member name and payment category as the transfer reference. Keep your bank confirmation for your records. Your payment remains pending until it is checked and recorded by Ezervest.</p></section>`:`<section class="np-empty"><b>Bank details are not available yet.</b><p>The CFO or Administrator must add the approved bank account before members can proceed.</p></section>`,
- history=nowPayRows.length?`<section class="np-history"><div class="np-section-head"><div><span class="np-eyebrow">ACTIVITY</span><h3>${officer?'Member payment journeys':'Your payment journey'}</h3></div><span class="np-count">${nowPayRows.length} record${nowPayRows.length===1?'':'s'}</span></div><div class="np-table-wrap"><table><thead><tr>${officer?'<th>Member</th>':''}<th>Payment</th><th>Amount</th><th>Submitted</th><th>Status</th></tr></thead><tbody>${nowPayRows.map(r=>`<tr>${officer?`<td><b>${esc(r.memberName||'Member')}</b><small>${esc(r.memberEmail||'')}</small></td>`:''}<td>${esc(NOWPAY_TYPES[r.category]?.label||r.category||'Payment')}</td><td><b>${NF(r.amount)}</b></td><td>${nowPayDate(r.createdAt)}</td><td><span class="np-status">${esc((r.status||'pending').replace(/_/g,' '))}</span></td></tr>`).join('')}</tbody></table></div></section>`:`<section class="np-history"><div class="np-section-head"><div><span class="np-eyebrow">ACTIVITY</span><h3>${officer?'Member payment journeys':'Your payment journey'}</h3></div></div><p class="np-empty-copy">No payment journeys have been submitted yet.</p></section>`;
+ history=nowPayRows.length?`<section class="np-history"><div class="np-section-head"><div><span class="np-eyebrow">ACTIVITY</span><h3>${officer?'Member payment journeys':'Your payment journey'}</h3></div><span class="np-count">${nowPayRows.length} record${nowPayRows.length===1?'':'s'}</span></div><div class="np-table-wrap"><table><thead><tr>${officer?'<th>Member</th>':''}<th>Payment</th><th>Amount</th><th>Submitted</th><th>Status</th></tr></thead><tbody>${nowPayRows.map(r=>`<tr>${officer?`<td><b>${esc(r.memberName||'Member')}</b><small>${esc(r.memberEmail||'')}</small></td>`:''}<td>${esc(NOWPAY_TYPES[r.category]?.label||r.category||'Payment')}</td><td><b>${NF(r.amount)}</b></td><td>${nowPayDate(r.createdAt)}</td><td>${nowPayStatusCell(r)}</td></tr>`).join('')}</tbody></table></div></section>`:`<section class="np-history"><div class="np-section-head"><div><span class="np-eyebrow">ACTIVITY</span><h3>${officer?'Member payment journeys':'Your payment journey'}</h3></div></div><p class="np-empty-copy">No payment journeys have been submitted yet.</p></section>`;
  const npLogo={mtn:`<svg viewBox="0 0 72 72" width="44" height="44" role="img" aria-label="MTN logo"><ellipse cx="36" cy="36" rx="33" ry="21" fill="#FFCC00"/><text x="36" y="43.5" text-anchor="middle" font-family="Arial Black,Arial,Helvetica,sans-serif" font-weight="900" font-size="21" fill="#0b0b0b" letter-spacing="-.5">MTN</text></svg>`,airtel:`<svg viewBox="0 0 72 72" width="44" height="44" role="img" aria-label="Airtel logo"><rect x="3" y="14" width="66" height="44" rx="12" fill="#E40000"/><text x="36" y="43" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="21" fill="#fff" letter-spacing="-.6">airtel</text></svg>`},
  networkScreen=`<section class="np-intro np-intro-net"><span class="np-eyebrow">EZERVEST · NOWPAY</span><span class="np-step">Step 1 of 3</span><div class="np-progress" aria-hidden="true"><i class="on"></i><i></i><i></i></div><h1>Choose your network</h1><p>Select the mobile money network you will use to make your bank transfer.</p></section><div class="np-network-grid np-net-grid np-net-row"><button type="button" class="np-network-card np-network-mtn np-net" onclick="nowPaySelectNetwork('mtn')" aria-label="Pay using MTN Mobile Money"><span class="np-net-logo">${npLogo.mtn}</span></button><button type="button" class="np-network-card np-network-airtel np-net" onclick="nowPaySelectNetwork('airtel')" aria-label="Pay using Airtel Money"><span class="np-net-logo">${npLogo.airtel}</span></button></div>`;
  const instructionScreen=nowPayStage==='instructions'?`<section class="np-instruction-card np-ins"><button type="button" class="np-back" onclick="nowPayBack()">← Choose network</button><span class="np-ins-logo">${npLogo[nowPayNetwork]||''}</span><div class="np-ins-head"><div><span class="np-eyebrow">${nowPayNetwork==='mtn'?'MTN MOBILE MONEY':'AIRTEL MONEY'}</span><span class="np-step">Step 2 of 3</span><div class="np-progress" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i></div><h2>${nowPayNetwork==='mtn'?'MTN bank transfer menu':'Airtel bank transfer menu'}</h2></div></div><p class="np-ins-lead">Use this menu sequence on your phone to reach the Stanbic bank transfer option.</p><div class="np-ins-block"><span class="np-ins-num">1</span><div class="np-ins-body"><div class="np-copy-warning"><span class="np-warning-icon" aria-hidden="true">!</span><div><b>COPY THE BANK ACCOUNT NUMBER FIRST</b><p>Copy and keep the account number before leaving this screen to open your mobile money menu.</p></div></div>${bank?`<div class="np-copy-account"><div><small>STANBIC BANK ACCOUNT NUMBER</small><input id="npAccountCopyValue" value="${esc(bank.accountNumber||'')}" readonly aria-label="Bank account number"></div><button type="button" class="np-copy-button" onclick="nowPayCopyAccount()">Copy number</button></div>${nowPayCopied?`<p class="np-copied-note" role="status">✓ Account number copied</p>`:''}`:`<div class="np-empty"><b>Bank account not configured</b><p>The CFO or Administrator must add the approved bank account before members can continue.</p></div>`}</div></div><div class="np-ins-block"><span class="np-ins-num">2</span><div class="np-ins-body"><a class="np-ussd-code np-ussd-dial np-pay-dial" href="tel:${(nowPayNetwork==='mtn'?'*165*6*1*2*2#':'*185*7*1*7*2#').replace('#','%23')}" aria-label="Pay: open the USSD menu sequence in your phone dialer"><strong>Pay</strong></a></div></div><div class="np-ins-actions"><p class="np-usdd-note">The code is a menu sequence for guidance. Your mobile network may require you to select each menu option manually.</p></div></section>`:'';
@@ -206,4 +207,52 @@ async function nowPaySaveBank(e){
  try{await db.collection('nowPaySettings').doc('bankAccount').set({bankName,accountName,accountNumber,branch,instructions,updatedBy:U.uid,updatedAt:TS()});nowPayBank={bankName,accountName,accountNumber,branch,instructions};msg.textContent='Bank details saved successfully.';msg.className='np-success';}
  catch(err){console.error('NowPay bank details save failed:',err);msg.textContent='Could not save bank details. Check your permissions and try again.';msg.className='np-error';}
  finally{if(btn){btn.disabled=false;btn.textContent='Save bank details';}}
+}
+
+/* NOWPAY <-> CFO RECONCILIATION
+   Every member payment journey is mirrored as ONE pending ledger entry in the CFO space (id 'np'+journeyId, so it can never be duplicated).
+   The entry stays pending until the CFO confirms the money reached the company bank account and approves it in Review & approvals.
+   Approving credits the member's statement; rejecting records that the transfer was not confirmed. Only the CFO can create or approve it. */
+let nowPayEntries={};
+const nowPayEntryId=id=>'np'+id;
+const nowPayIsEntry=e=>!!e&&String(e.id||'').startsWith('np');
+function nowPayIndex(){nowPayEntries={};[...queue,...allA,...mine].forEach(e=>{if(nowPayIsEntry(e))nowPayEntries[e.id]=e})}
+function nowPayPendingEntries(){return queue.filter(e=>nowPayIsEntry(e)&&e.status==='pending')}
+function nowPayStatusCell(r){
+ const e=nowPayEntries[nowPayEntryId(r.id)];
+ let label='Awaiting bank payment',cls='';
+ if(e&&e.status==='pending'){label='Recorded · awaiting CFO bank confirmation'}
+ else if(e&&e.status==='approved'){label='Confirmed in bank · approved';cls=' approved'}
+ else if(e&&e.status==='rejected'){label='Not confirmed'+(e.reviewNote?': '+e.reviewNote:'');cls=' rejected'}
+ return `<span class="np-status${cls}">${esc(label)}</span>`;
+}
+function nowPayApprovalCard(){
+ if(!isCfo())return '';
+ const p=nowPayPendingEntries();if(!p.length)return '';
+ const total=p.reduce((a,e)=>a+(Number(e.amount)||0),0);
+ return `<section class="workspace-section"><h3>NowPay payments awaiting your bank confirmation (${p.length})</h3><p class="s">${NF(total)} declared by members through NowPay. Check the company bank account first. Approve only what has actually arrived, and reject anything that has not. Approved payments are reconciled to the member's statement.</p><button type="button" class="p" onclick="goTab('off')">Review &amp; approve</button></section>`;
+}
+async function nowPayReconcile(rows){
+ nowPayIndex();
+ if(!nowPayOfficer()||!Array.isArray(rows))return;
+ let made=0;
+ for(const r of rows){
+  const eid=nowPayEntryId(r.id);if(nowPayEntries[eid])continue;
+  try{
+   const ex=await db.collection('entries').doc(eid).get();
+   if(ex.exists){nowPayEntries[eid]={id:eid,...ex.data()};continue}
+   if(!isCfo()||r.status!=='awaiting_bank_payment'||!r.uid||!(Number(r.amount)>0)||!['subscription','saving','fine'].includes(r.category))continue;
+   const when=r.createdAt&&r.createdAt.toMillis?new Date(r.createdAt.toMillis()+3*3600*1000):new Date(),date=when.toISOString().slice(0,10),
+   b=db.batch(),ref=db.collection('entries').doc(eid);
+   b.set(ref,{uid:r.uid,type:r.category,date,amount:Number(r.amount),detail:('NowPay payment declared by member. Verify '+NF(r.amount)+' in the company bank account before approving. Journey '+String(r.id).slice(0,8)).slice(0,300),status:'pending',createdBy:U.uid,createdAt:TS()});
+   auditSet(b,'create','create','entries',eid,'NowPay '+r.category+' '+NF(r.amount)+' recorded pending bank confirmation');
+   await b.commit();made++;
+  }catch(e){console.warn('NowPay record could not be mirrored to the CFO ledger:',r.id,e&&e.code||e)}
+ }
+ if(made){await refresh();nowPayIndex();if(typeof render==='function')render()}
+}
+async function nowPayBootSync(){
+ if(!isCfo()||window.__npBoot)return;window.__npBoot=1;
+ try{const s=await db.collection('nowPayJourneys').get();await nowPayReconcile(s.docs.map(d=>({id:d.id,...d.data()})))}
+ catch(e){console.warn('NowPay sync skipped:',e&&e.code||e)}
 }

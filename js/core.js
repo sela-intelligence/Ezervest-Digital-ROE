@@ -39,6 +39,7 @@ async function refresh(){
  anns=m(v.anns);polls=m(v.polls);pollBallots=m(v.pbal);govDocs=Object.fromEntries(m(v.govDocs).map(x=>[x.id,x]));mine=m(v.mine);posts=m(v.posts);votes=m(v.votes);events=m(v.events);notes=m(v.notes);transfers=m(v.transfers);acks=m(v.acks);reviews=m(v.reviews);certs=m(v.certs);sugs=m(v.sugs);svs=m(v.svs);resp=m(v.resp);sessions=m(v.sessions);motions=m(v.motions);checks=m(v.checks);ballots=m(v.ballots);profs=m(v.profs);apos=m(v.apos);minutes=m(v.minutes);investments=m(v.investments);auditQs=m(v.auditQs);cashPositions=m(v.cashPositions);budgets=m(v.budgets);dividendRuns=m(v.dividendRuns);financialPeriods=m(v.financialPeriods);reconciliations=m(v.reconciliations);
  myProf=v.myProf&&v.myProf.exists?v.myProf.data():null;intros=[...m(v.toIntros),...m(v.fromIntros)];kin=v.kin&&v.kin.exists?v.kin.data():null;
  if(OFF()){agendas=m(v.agendas);resolutions=m(v.resolutions);actionLog=m(v.actionLog);members={};v.members.forEach(d=>members[d.id]={id:d.id,...d.data()});queue=m(v.queue);allA=m(v.allA)}
+ if(typeof nowPayBootSync==='function'&&isCfo())setTimeout(nowPayBootSync,0);
 }
 
 function toggleWorkspaceDrawer(force){
