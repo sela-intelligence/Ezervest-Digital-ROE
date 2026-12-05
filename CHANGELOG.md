@@ -1,5 +1,10 @@
 # Changelog
 
+## v14c (2026-12-05) - Membership search now filters the list
+- **Bug:** typing in "Search members" (and changing the status filter) called `memList()`, which only builds the list and was never put back on the page, so nothing changed. New `memRefresh()` redraws the list on every keystroke.
+- Search is also better: every word typed must match somewhere in name, greeting name, email or membership number, in any order and any letter case ("mugisha david" finds David Mugisha).
+- Only `js/admin.js` and the asset versions in `portal.html` changed; no rules change. Checked: sample-data run as Administrator (surname in capitals, reversed names, no match, 0 JS errors). **Not run:** real phone.
+
 ## v14b (2026-12-05) - NowPay: members see only their own payment journeys
 - The "Your payment journey" list on the NowPay page now shows only the signed-in person's own records, including for the CFO and Administrator (before, they saw every member's journeys there, with names and emails). The CFO still reviews everyone's payments in Review & approvals; the background sync that creates those pending entries is unchanged. No `firestore.rules` change (ordinary members could already only read their own). Asset version 22. Checked: syntax, sample-data run as CFO. **Not run:** `npm test`, live Firebase.
 
