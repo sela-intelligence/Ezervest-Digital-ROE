@@ -101,7 +101,8 @@ function toggleWorkspaceDrawer(force){
 
 function canAccessTab(next){
  if(next==='menu')return true;
- if(next==='nowpay')return !OFF()||['cfo','admin'].includes(me.role);
+ if(next==='nowpay')return true;/* every member and every officer (including the Auditor) pays through NowPay */
+ if(next==='aud')return true;/* any active person may ask an audit question */
  if(!OFF())return MEMBER_ONLY_TABS.has(next);
  if(OVERVIEW_TABS.has(next))return true;
  return roleWorkspaceGroups().some(g=>g.items.some(item=>item[0]===next));
@@ -185,7 +186,7 @@ function render(){
  const routes={proDev,myCerts:myCertificatesPage,nowpay:nowPayPage,home,ovMoney,ovProgress,ovServices,inb,rec,shr,stm,cal,com,dcs:docs,prof,dash,workspace:()=>me.role==='admin'?adminWorkspaceOverview():me.role==='cfo'?cfoWorkspaceOverview():me.role==='secretary'?secretaryWorkspaceOverview():me.role==='auditor'?auditorWorkspaceOverview():cioWorkspaceOverview(),led:ledger,voice,vote:vting,ppl,inv,lib,yr,off,mem,minutes:minutesPage,msg:messagesPage,mail:mailerPage,aud:auditQuestionsPage,cioInv:cioInvestmentsPage,finReport:financialReportingPage,cioReport:investmentReportingPage,certificates:certificatesPage,reviews:formalReviewsPage,memberMonitor:memberMonitoringPage,secretaryAttendance:secretaryAttendancePage,membershipNumbers:membershipNumbersPage,docTracking:documentTrackingPage,govEdit:governingEditorPage,cfoStatements:cfoMemberStatementsPage,cfoCash:cfoCashPositionPage,cfoRecon:cfoReconPage,cfoBudget:cfoBudgetPage,cfoDividends:cfoDividendPage,cfoClose:cfoClosePage,cfoActions:cfoActionsPage,cfoOps:cfoOpsPage,cfoTreasury:cfoTreasuryPage,cfoPlanning:cfoPlanningPage,cfoPerf:cfoPerfPage,cfoActivity:cfoActivityPage,auditFinancial:auditFinancialPage,auditMembers:auditMembersPage,auditInvestments:auditInvestmentsPage,auditMeetings:auditMeetingsPage,auditGovernance:auditGovernancePage,agenda:agendaPage,schedule:schedulePage,absences:absenceReportPage,resolutions:resolutionsPage,polls:pollsEntry};
 
  // CORRECTED PERMISSION: NowPay is available to ordinary members, CFOs and Admins.
- const permitted=tab==='nowpay'?(!isLeader||['cfo','admin'].includes(me.role)):(isLeader?(OVERVIEW_TABS.has(tab)||groups.some(g=>g.items.some(x=>x[0]===tab))):MEMBER_ONLY_TABS.has(tab));
+ const permitted=tab==='nowpay'?true:tab==='aud'?true:(isLeader?(OVERVIEW_TABS.has(tab)||groups.some(g=>g.items.some(x=>x[0]===tab))):MEMBER_ONLY_TABS.has(tab));
 
  const content=tab==='menu'?menuPage(navGroups):(permitted?((routes[tab]||home)()):`<div class="workspace-page">${workspacePageIntro('ACCESS CONTROL','Page unavailable','This page is not included in the permissions assigned to your role. Use the navigation to open an authorised member feature.')}<div class="workspace-empty">Access to this destination is not available for your account.</div></div>`);
  show(`<div class="portal-layout"><section class="portal-main"><div class="portal-topbar"><div class="portal-brand"><img src="logo.jpg" alt="Ezervest"><span class="portal-brand-copy"><b>Ezervest</b><small>Digital Twin</small></span></div><div class="top-user header-actions"><button class="signout" onclick="auth.signOut()">Sign Out</button><button type="button" class="menu-toggle" aria-label="Open menu" id="workspaceMenuTrigger" aria-expanded="false" aria-controls="workspaceSidebar" onclick="toggleWorkspaceDrawer(true)"><span class="hamb">☰</span></button></div></div><div class="portal-content">${content}</div></section><div class="workspace-drawer-backdrop" id="workspaceBackdrop" aria-hidden="true" onclick="toggleWorkspaceDrawer(false)"></div>${sidebarMarkup(navGroups)}${bottomNav()}</div>`);
