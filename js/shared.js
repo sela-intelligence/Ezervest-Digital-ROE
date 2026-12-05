@@ -22,6 +22,7 @@ const SAVING_SHARE_PRICE=30000,AUTO_SAVING_SHARE_PREFIX='AUTO-SAVINGS-SHARE:';
 async function approveSavingAndConvert(q,n){
  if(!isCfo())throw new Error('Only the CFO can approve savings and convert them into shares.');
  const entryRef=db.collection('entries').doc(q.id),balanceRef=db.collection('shareConversionBalances').doc(q.uid);
+ const historySnap=await db.collection('entries').where('uid','==',q.uid).where('status','==','approved').get();
  const conversion=await db.runTransaction(async tx=>{
   const entrySnap=await tx.get(entryRef);if(!entrySnap.exists)throw new Error('The savings record no longer exists.');
   const entry=entrySnap.data();if(entry.status!=='pending')throw new Error('This record has already been reviewed. Refresh the page.');
@@ -31,7 +32,7 @@ async function approveSavingAndConvert(q,n){
   else{
    // One-time opening balance: include all historic approved savings and only
    // shares previously created by this automatic conversion mechanism.
-   const history=await tx.get(db.collection('entries').where('uid','==',q.uid).where('status','==','approved'));
+   const history=historySnap;/* queries cannot run inside a transaction (the SDK only accepts document references), so it is read before it starts */
    let historicSavings=0,convertedShares=0;
    history.docs.forEach(d=>{const x=d.data();if(x.type==='saving')historicSavings+=Number(x.amount)||0;if(x.type==='share'&&String(x.detail||'').startsWith(AUTO_SAVING_SHARE_PREFIX))convertedShares+=Number(x.shares)||0;});
    available=historicSavings-convertedShares*SAVING_SHARE_PRICE;totalShares=convertedShares;
