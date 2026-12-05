@@ -67,3 +67,5 @@ Validation
 - Data, permissions, approval rules and existing pages (ledger, statements, cash, reconciliation, budget, dividends, closing, reports) are unchanged.
 - Validated: `node --check` on edited JS, and the project's screen-check harness rendered all CFO screens with no JavaScript errors; tapping a tile opens its page and Back returns home. No live Firebase test.
 - Follow-up: home greeting banner slimmed to the greeting only; modern professional finish applied to all CFO dashboards (colour-coded tiles, refined cards, metrics, tables, trend bars) via `brand.css`.
+- Follow-up: dashboard tiles rebuilt as self-contained two-per-row cards (`.ez-tile`, `.ez-dgrid`). Their styles are injected by `js/cfo.js` (`CFO_DASH_CSS`), so they render correctly even if `brand.css` is cached.
+- Follow-up: top key-figure cards redesigned (`.ez-kpi`: icon chip, label, large figure with small UGX prefix, caption) and the read-only note slimmed. Styles are injected by `js/cfo.js`.
