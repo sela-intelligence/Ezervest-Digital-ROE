@@ -94,7 +94,7 @@ const GI_P={
  '→':'<path d="M5 12h14M13 6l6 6-6 6"/>',
  '☰ ':'<path d="M4 7h16M4 12h16M4 17h16"/>'
 };
-const GI_SEL='.menu-page-icon,.menu-page-arrow,.workspace-shortcut-icon,.workspace-shortcut-arrow,.cfo-action-icon,.cfo-workarea-icon,.cfo-task-icon,.cfo-tool-grid>button>span:first-child,.cfo-tool-grid>button>i,.cfo-workarea>i,.cfo-primary-action>i,.cfo-metric-top i,.menu-toggle .hamb';
+const GI_SEL='.menu-page-icon,.menu-page-arrow,.workspace-shortcut-icon,.workspace-shortcut-arrow,.cfo-action-icon,.cfo-dash-icon,.cfo-dash-open>i,.cfo-workarea-icon,.cfo-task-icon,.cfo-tool-grid>button>span:first-child,.cfo-tool-grid>button>i,.cfo-workarea>i,.cfo-primary-action>i,.cfo-metric-top i,.menu-toggle .hamb';
 const BOTTOM_NAV=[['home','Home','<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10"/><path d="M10 20v-6h4v6"/>'],['ovMoney','Money','<path d="M4 8V6.5A2.5 2.5 0 0 1 6.5 4H18"/><rect x="3" y="7.5" width="18" height="12.5" rx="2.5"/><circle cx="16.5" cy="13.7" r="1.4" fill="currentColor"/>'],['ovProgress','Progress','<path d="M5 20v-6M12 20V5M19 20v-10"/><path d="M2.5 20.5h19"/>'],['ovServices','Services','<rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/>']];
 
 const ym=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),IC={news:'📢',book:'📚',meeting:'📅'};
