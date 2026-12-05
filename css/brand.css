@@ -395,6 +395,7 @@ label{font-weight:600;font-size:13px}
 }
 .workspace-drawer .sidebar-brand{padding:0;border:0;gap:12px}
 .workspace-drawer .sidebar-brand img{width:43px;height:43px;border-radius:11px}
+.workspace-drawer .sidebar-brand img{mix-blend-mode:normal;background:#fff;object-fit:contain;padding:3px}
 .workspace-drawer .sidebar-brand b{color:#fff;font-size:15px;letter-spacing:.14em}
 .workspace-drawer .sidebar-brand small{color:#F2C65E;font-size:10px}
 .drawer-close{
@@ -493,34 +494,3 @@ body.workspace-drawer-open{overflow:hidden}
 .np-copy-account{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0;padding:14px;border:1px solid #e1e8f4;border-radius:12px;background:#fbfcff}.np-copy-account>div{display:grid;gap:6px;min-width:0}.np-copy-account input{width:100%;min-width:0;padding:0;border:0;outline:0;background:transparent;color:#062B72;font-size:19px;font-weight:800;letter-spacing:.04em}.np-copy-button{min-height:42px;flex:0 0 auto;padding:0 14px;border:0;border-radius:10px;background:#062B72;color:#fff;font-size:12px;font-weight:800;cursor:pointer}.np-confirm-copy{width:100%;min-height:43px;margin:4px 0 10px;border:1px solid #cbdaf3;border-radius:10px;background:#f5f8ff;color:#0D3990;font-size:12px;font-weight:800;cursor:pointer}.np-confirm-copy:disabled{opacity:.45;cursor:not-allowed}.np-continue-button{margin-top:5px}.np-usdd-note{margin:12px 0 0!important;font-size:11px!important;color:#7a879b!important}
 @media(max-width:700px){.np-network-grid{grid-template-columns:1fr;gap:11px}.np-network-card{min-height:90px;padding:16px}.np-instruction-card{padding:17px;border-radius:15px}.np-copy-account{align-items:stretch;flex-direction:column}.np-copy-button{width:100%}}
 @media(prefers-reduced-motion:reduce){.np-network-card{transition:none}}
-
-/* ===== Hamburger button + drawer menu: larger, readable on phones (v10) ===== */
-#app .menu-toggle{min-width:50px!important;min-height:50px!important;width:50px;height:50px;padding:0!important;display:grid!important;place-items:center;border-radius:14px!important}
-#app .menu-toggle .hamb{display:grid;place-items:center;font-size:28px!important;line-height:1}
-#app .menu-toggle .hamb svg{width:28px!important;height:28px!important;stroke-width:2.1}
-#app .signout{min-height:50px;padding:0 18px!important;font-size:15px!important;font-weight:700!important;border-radius:14px!important}
-@media(max-width:640px){
- #app .portal-sidebar.workspace-drawer{width:min(88vw,380px)!important;max-width:none}
- #app .drawer-heading{padding:18px 16px}
- #app .workspace-drawer .sidebar-brand{gap:12px}
- #app .workspace-drawer .sidebar-brand img{width:44px;height:44px}
- #app .workspace-drawer .sidebar-brand b{font-size:16px;letter-spacing:.12em}
- #app .workspace-drawer .sidebar-brand small{font-size:11px;letter-spacing:.14em}
- #app .drawer-close{width:44px;height:44px;flex-basis:44px;font-size:30px!important}
- #app .workspace-drawer .sidebar-user{margin:14px 14px 8px;padding:14px!important;gap:12px}
- #app .workspace-drawer .sidebar-user b{font-size:16px;max-width:calc(88vw - 140px)}
- #app .workspace-drawer .sidebar-user small{font-size:13px}
- #app .workspace-drawer .avatar{width:44px;height:44px;font-size:18px}
- #app .workspace-drawer .workspace-nav{padding:6px 14px 20px!important}
- #app .workspace-drawer .workspace-nav-group{padding:12px;margin-bottom:14px;border-radius:14px}
- #app .workspace-drawer .workspace-nav-label{font-size:12px!important;letter-spacing:.12em!important;padding:2px 4px 10px!important}
- #app .workspace-drawer .workspace-nav-item{gap:12px;min-height:52px;padding:10px 12px!important;font-size:16px!important;font-weight:650!important;line-height:1.25;border-radius:12px!important}
- #app .workspace-drawer .workspace-nav-icon{width:34px;height:34px;flex-basis:34px;font-size:17px!important;border-radius:10px}
- #app .workspace-drawer .workspace-nav-icon svg{width:20px;height:20px}
- #app .workspace-drawer .workspace-sidebar-foot{padding:14px 18px!important;font-size:12px!important;line-height:1.55}
-}
-@media(min-width:641px){
- #app .workspace-drawer .workspace-nav-item{font-size:15px!important;min-height:48px}
- #app .workspace-drawer .workspace-nav-label{font-size:12px!important}
- #app .workspace-drawer .sidebar-user b{font-size:16px}
-}
