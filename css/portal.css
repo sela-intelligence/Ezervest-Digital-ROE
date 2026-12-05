@@ -2085,3 +2085,24 @@ body:has(#app .portal-layout){background:var(--mv-bg)!important;font-family:-app
 #app .mv-about .mv-ab-close{display:block;margin:0;padding-top:20px;border-top:1px solid rgba(255,255,255,.16);font-size:15.5px;font-weight:650;line-height:1.5;letter-spacing:.01em;color:#fff!important}
 #app .mv-about .mv-ab-close:before{content:"";display:block;width:34px;height:3px;margin:-21.5px 0 18px;border-radius:3px;background:var(--ez-gold-300,#F3CB6A)}
 @media(max-width:360px){#app .mv-about{padding:26px 18px 24px}#app .mv-about .mv-ab-item{grid-template-columns:34px minmax(0,1fr);gap:12px}#app .mv-about .mv-ab-no{width:34px;height:34px}}
+
+/* ===== SECTION 37: Send email to all members (js/mailer.js). Scoped to .ml; no earlier section edited. ===== */
+#app .ml .ml-to{margin:0 0 12px;font-size:14px;line-height:1.7}
+#app .ml .ml-warn{color:#852b20}
+#app .ml .ml-list{display:flex;flex-wrap:wrap;gap:6px;max-height:180px;overflow:auto;margin:0 0 14px;padding:10px;border:1px solid #E6EDFB;border-radius:10px;background:#F3F6FD}
+#app .ml .ml-list span{padding:3px 9px;border-radius:999px;background:#fff;border:1px solid #E6EDFB;font-size:12px}
+#app .ml .ml-actions,#app .ml .ml-links{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+#app .ml .ml-links{margin-bottom:6px}
+#app .ml button{min-height:44px}
+#app .ml button.ml-sec{background:#fff;color:#0D3990;border:1px solid #C9D7F3}
+#app .ml button:disabled{opacity:.55}
+#app .ml .ml-note{margin-top:14px;padding:12px;border-left:4px solid #E0A830;border-radius:8px;background:#F3F6FD;font-size:13px;line-height:1.5}
+#app .ml .ml-confirm{margin-top:14px;padding:14px;border:1px solid #E0A830;border-radius:12px;background:#FFF9EA}
+#app .ml .ml-check{display:flex;align-items:flex-start;gap:10px;font-weight:600}
+#app .ml .ml-check input{width:auto;margin:3px 0 0}
+#app .ml .ml-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #E6EDFB}
+#app .ml .ml-row:first-of-type{border-top:0}
+#app .ml .ml-chip{flex:none;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;background:#E6EDFB;color:#0D3990}
+#app .ml .ml-chip.ok{background:#E3F4EA;color:#17643a}
+#app .ml .ml-chip.bad{background:#FDECEA;color:#852b20}
+#app .ml code{font-size:12px}
