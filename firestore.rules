@@ -942,6 +942,54 @@ service cloud.firestore {
       }
     }
 
+    // ---------------------------------------------------------------
+    // EMAIL TO ALL MEMBERS: the Administrator or an active Secretary writes mail documents that the
+    // Firebase "Trigger Email from Firestore" extension delivers (members in BCC, groups of at most 50).
+    // The shared Ezervest mailbox ezervest@gmail.com is the From, To and Reply-To address for every portal email.
+    // The extension writes the delivery status back with its own service account. Mail cannot be edited or deleted.
+    // settings/mailConfig: the Administrator records whether the extension has been set up.
+    // ---------------------------------------------------------------
+    function mailCfg() { return get(/databases/$(database)/documents/settings/mailConfig).data; }
+    function mailFrom() { return 'ezervest@gmail.com'; }
+    function mailSender() { return isAdmin() || (active() && role() == 'secretary'); }
+    match /mail/{id} {
+      allow read: if mailSender();
+      allow create: if mailSender()
+        && request.resource.data.keys().hasOnly(['to', 'bcc', 'replyTo', 'message', 'campaign', 'batch', 'of', 'recipients', 'audience', 'createdBy', 'createdByName', 'createdAt'])
+        && request.resource.data.keys().hasAll(['to', 'bcc', 'replyTo', 'message', 'campaign', 'batch', 'of', 'recipients', 'audience', 'createdBy', 'createdByName', 'createdAt'])
+        && exists(/databases/$(database)/documents/settings/mailConfig)
+        && mailCfg().enabled == true
+        && request.resource.data.to is list && request.resource.data.to.size() == 1
+        && request.resource.data.to[0] == mailFrom()
+        && request.resource.data.replyTo == mailFrom()
+        && request.resource.data.bcc is list && request.resource.data.bcc.size() >= 1 && request.resource.data.bcc.size() <= 50
+        && request.resource.data.message is map
+        && request.resource.data.message.keys().hasOnly(['subject', 'text', 'html'])
+        && request.resource.data.message.keys().hasAll(['subject', 'text', 'html'])
+        && request.resource.data.message.subject is string && request.resource.data.message.subject.size() >= 3 && request.resource.data.message.subject.size() <= 150
+        && request.resource.data.message.text is string && request.resource.data.message.text.size() <= 7000
+        && request.resource.data.message.html is string && request.resource.data.message.html.size() <= 16000
+        && request.resource.data.campaign is string && request.resource.data.campaign.size() >= 8 && request.resource.data.campaign.size() <= 40
+        && request.resource.data.batch is int && request.resource.data.batch >= 1
+        && request.resource.data.of is int && request.resource.data.of >= request.resource.data.batch && request.resource.data.of <= 40
+        && request.resource.data.recipients is int && request.resource.data.recipients >= 1
+        && request.resource.data.audience is string && request.resource.data.audience.size() >= 1 && request.resource.data.audience.size() <= 60
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.createdByName is string && request.resource.data.createdByName.size() <= 120
+        && request.resource.data.createdAt == request.time;
+      allow update, delete: if false;
+    }
+    match /settings/mailConfig {
+      allow get: if mailSender();
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['enabled', 'updatedBy', 'updatedAt'])
+        && request.resource.data.keys().hasAll(['enabled', 'updatedBy', 'updatedAt'])
+        && request.resource.data.enabled is bool
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if false;
+    }
+
     match /settings/membershipSequence {
       allow get: if isAdmin();
       allow create, update: if isAdmin();

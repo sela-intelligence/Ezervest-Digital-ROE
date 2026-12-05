@@ -43,6 +43,7 @@ Which function draws each screen, and which file it is in. (Search the function 
 | admin | Investment register | `cioInv` | `cioInvestmentsPage()` | `js/cio.js` |
 | admin | Investment reporting | `cioReport` | `investmentReportingPage()` | `js/cio.js` |
 | admin | Meeting minutes | `minutes` | `minutesPage()` | `js/shared.js` |
+| admin, secretary | Send email to all members | `mail` | `mailerPage()` | `js/mailer.js` |
 | admin | Communications | `msg` | `messagesPage()` | `js/shared.js` |
 | admin | Audit oversight | `aud` | `auditQuestionsPage()` | `js/shared.js` |
 | admin | Certificates | `certificates` | `certificatesPage()` | `js/admin.js` |

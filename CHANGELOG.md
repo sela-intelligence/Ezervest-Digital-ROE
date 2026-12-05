@@ -1,5 +1,22 @@
 # Changelog
 
+## v13c (2026-12-05) - Menu logo
+- The logo in the hamburger menu panel was darkened and squeezed small (a multiply blend meant for white backgrounds, on the navy panel). It now shows the standard full-colour brand logo, full size, on a white tile. One rule added at the end of `brand.css` (asset version 13); nothing else changed. Checked: before and after screenshots of the panel. **Not run:** real phone, dark mode.
+
+## v13b (2026-12-05) - Header stays one colour when scrolling
+- The portal top bar (logo, Sign Out, menu button) was 84% see-through with a blur, so colours of cards and banners scrolling beneath tinted it. It is now solid white. One rule added at the end of `brand.css` (asset version 12 in `portal.html`); no other style changed. Checked: computed style is solid white with no blur for member and admin; screenshot after scrolling. **Not run:** real phone, dark mode.
+
+## v13 (2026-12-05) - Send email to all members (Administrator and Secretary)
+- **New `js/mailer.js`** (script tag in `portal.html`) and menu item **Send email to all** (tab id `mail`) for the Administrator and Secretary only. Small additions in `js/core.js`: the two menu entries, the two allowed-tab lists, the route. CSS: SECTION 37.
+- **Choose who gets it:** all active members, no savings recorded this month, no savings ever recorded, no annual subscription in the last 12 months, no annual subscription ever recorded, missed the last recorded meeting (not Present or Excused, apology accepted counts as excused; members not marked are included), or one member picked from a list. Groups use APPROVED ledger entries only (month and 12 months counted in East Africa Time). The group name is saved with each send (`audience`) and shown under Recent emails and in the confirmation. Rules: `audience` is a required field (1 to 60 characters).
+- **Compose** a subject and message; recipients are all active members with a valid email (list can be shown; members without a valid address are counted and skipped). Preview, confirmation before sending, draft kept across screens. Name, role and an Ezervest footer are added automatically. **All portal emails come from one shared mailbox, `ezervest@gmail.com`** (From, To and Reply-To), whoever sends them; it must match the extension's default FROM and SMTP account.
+- **Send from the portal:** writes `mail` documents (50 members in BCC each) for the Firebase Trigger Email extension; status is shown under Recent emails. Blocked until the Administrator ticks "Real sending is set up" (`settings/mailConfig`) after the setup in `MAIL_SETUP.md`.
+- **Send a test to me:** sends the same email, with `[TEST]` in the subject, to the sender only (one `mail` document, audience "Test to myself"), so it can be checked in a real inbox before sending to members. Needs real sending switched on; no rules change.
+- **Open in my email app:** works with no setup. Opens the sender's email app with members in BCC, split into links that fit; also Copy all addresses / Copy message.
+- `firestore.rules`: new `mail/{id}` (Administrator or active Secretary create; only while sending is switched on; To and Reply-To must be `ezervest@gmail.com`; max 50 BCC; fixed fields; no edit or delete) and `settings/mailConfig` (Administrator writes `enabled`). New `mail.rules.test.js`.
+- **Deploy order:** rules first, then hosting. Real sending also needs the Blaze plan and the extension.
+- Checked: syntax; sample-data run as Administrator, Secretary, Member and CFO (menu, access, grouping, draft kept, block when not enabled, confirmation, 3 documents written with 50/50/36 BCC, HTML escaped, 0 JS errors). **Not run:** `npm test` (needs emulators), live Firebase, the extension, a real email, real phone.
+
 ## v12 (2026-12-04) - Community hub ("Member engagement") rebuilt as four dashboards
 - **New `js/community.js`** (script tag in `portal.html`); old `com()`, `sugg()`, `refl()` and `vb()` removed from `js/member.js` (`post()`, `badges()` and `streak()` stay). CSS: SECTION 36 on top of the Voice `.vc` styles.
 - **Today:** coloured action tiles that open the right page: surveys waiting (green), votes and polls open (purple), next month's book (gold), next event (navy), plus the latest reflection. The hero says how many things are waiting; the tab shows the count.
