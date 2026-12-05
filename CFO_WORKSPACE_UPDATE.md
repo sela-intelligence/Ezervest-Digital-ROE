@@ -19,3 +19,41 @@ Validation
 - Extracted the updated portal JavaScript and passed `node --check`.
 - Parsed the updated HTML and confirmed the CFO stylesheet and expected page structure are present.
 - No live Firebase deployment or authenticated end-to-end browser test was performed.
+
+
+## CFO workspace completion — 5 December 2026
+
+### Office page organisation
+- Reorganised the CFO home into a priority action centre followed by four clear workstreams:
+  1. Daily financial operations — transaction capture, approvals, NowPay and financial questions.
+  2. Members & treasury — member statements, verified cash position, statement reconciliation and share transfers.
+  3. Planning & financial governance — budgets, dividend calculations, period closing and reports/exports.
+  4. Financial performance — six-month approved-savings trend, monthly contribution monitoring and recent activity.
+- Priority items now surface pending financial approvals, unanswered member questions, share transfers awaiting CFO verification,
+  reconciliation differences and members without an approved savings entry for the current month.
+- Added counts and direct actions to help the CFO reach the relevant work area without searching through the navigation.
+
+### Approval propagation to member pages
+- Added role-scoped Firestore live listeners for `entries`, share transfers and CFO-visible NowPay journeys. Members listen only to their own
+  financial entries; officer roles listen to the financial register already permitted to them. Listeners are replaced when the
+  signed-in role changes and detached on sign-out.
+- New NowPay submissions are mirrored into the CFO ledger as they arrive while the CFO is online. A ledger approval/rejection now refreshes the in-memory member financial records and re-renders the active portal screen.
+  This allows approved records to appear without requiring the member to sign out or manually reload.
+- The live ledger update refreshes the member Overview/Money totals, My money statement and transaction history, My journey,
+  member shareholding summary, CFO member statements, CFO ledger, CFO reporting and NowPay status display.
+- Added approved fines to the member Money overview and an approved shareholding summary to the Shares page.
+- NowPay approval remains linked to the single mirrored ledger entry (`np` + journey ID); the member's NowPay history derives its
+  status from that same ledger record. No duplicate payment ledger entry is created by the dashboard changes.
+
+### Controls preserved
+- CFO remains the only role authorised to create, approve, reject or reverse financial ledger entries.
+- The existing append-only `financialAudit` write in the same Firestore batch remains required for CFO financial writes.
+- Member-facing financial totals continue to use approved entries; pending and rejected records are not counted as paid.
+- Portal approval remains distinct from external bank settlement. NowPay requires bank confirmation, and cash position /
+  reconciliation remain separate treasury controls.
+
+### Validation
+- All portal JavaScript files passed `node --check`.
+- `portal.html` parsed successfully.
+- Firebase Emulator / Firestore rules tests and authenticated browser end-to-end tests were not run in this environment.
+- No live Firebase deployment was performed.

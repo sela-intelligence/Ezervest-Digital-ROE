@@ -110,3 +110,10 @@ See `SECRETARY_WORKSPACE_UPDATE.md`.
 
 ## v1 — CFO financial governance (audit trail, reconciliation, questions)
 See `CFO_GOVERNANCE_UPDATE.md`.
+
+
+## 5 December 2026 — CFO workspace and live financial approvals
+- Reorganised CFO home into a priority action centre and four finance workstreams.
+- Added live, role-scoped financial-entry updates so CFO decisions flow to open member portal pages.
+- Added approved fines to member Money overview and approved shareholding summary to Shares.
+- See `CFO_WORKSPACE_UPDATE.md` for scope and validation.
