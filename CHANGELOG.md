@@ -1,5 +1,9 @@
 # Changelog
 
+## v15d (2026-12-05) - Fix error when the CFO approves a member's savings ("Expected type 'Ju', but it was: a custom Yu object")
+- **Cause:** `approveSavingAndConvert` (js/shared.js) ran a *query* (`tx.get(db.collection('entries').where(...))`) inside a Firestore transaction. Transactions only accept single documents, so approving a member's savings the first time (no share-conversion balance yet) failed. Older than v14; NowPay savings made it visible.
+- **Fix:** the member's approved-entries query is read before the transaction starts and the transaction uses that result. Logic and numbers are unchanged. Searched the code: no other query inside a transaction. Asset version shared 12. Checked: syntax only. **Not run:** a real approval; please approve the pending UGX 5,000 NowPay saving once to confirm.
+
 ## v15c (2026-12-05) - NowPay open to everyone, including the Auditor
 - Owner decision: every member and every officer (Secretary, CIO, CFO, Administrator, **Auditor**) can use NowPay for their own payments. Reverses the Auditor exclusion in v15b.
 - **`firestore.rules` changed (deploy it):** `nowPayJourneys` create is now `active()` instead of `activeNonAuditor()`. It still requires uid == the signed-in user and the same exact fields, and the journey stays pending until the CFO confirms it in the bank. The Auditor still reads only their own journeys.
