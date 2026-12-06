@@ -2,8 +2,9 @@
    The ORDER of statements in this file matters. Do not reorder. */
 
 if(!window.firebase||!firebase.initializeApp){if(window.__ezervestStartupError)window.__ezervestStartupError('Firebase libraries did not load. Check the connection and reload.');throw new Error('Firebase libraries did not load');}
-firebase.initializeApp({apiKey:"AIzaSyBdLzN1n5iyP9AECpLOfydZxXW8g1cGZhc",authDomain:"ezervest-digital-roe-be93f.firebaseapp.com",projectId:"ezervest-digital-roe-be93f",storageBucket:"ezervest-digital-roe-be93f.firebasestorage.app",messagingSenderId:"804776204820",appId:"1:804776204820:web:d785b7d7d4b8188161e501"});
-const auth=firebase.auth(),db=firebase.firestore(),storage=firebase.storage(),TS=firebase.firestore.FieldValue.serverTimestamp,ADMIN='kehosea7@gmail.com';
+if(!(firebase.apps&&firebase.apps.length))firebase.initializeApp({apiKey:"AIzaSyBdLzN1n5iyP9AECpLOfydZxXW8g1cGZhc",authDomain:"ezervest-digital-roe-be93f.firebaseapp.com",projectId:"ezervest-digital-roe-be93f",storageBucket:"ezervest-digital-roe-be93f.firebasestorage.app",messagingSenderId:"804776204820",appId:"1:804776204820:web:d785b7d7d4b8188161e501"});
+if(!firebase.auth||!firebase.firestore){if(window.__ezervestStartupError)window.__ezervestStartupError('Firebase sign-in or database library did not load. Check the connection and reload.');throw new Error('Firebase auth/firestore did not load')}
+const auth=firebase.auth(),db=firebase.firestore(),storage=firebase.storage?firebase.storage():null,TS=firebase.firestore.FieldValue.serverTimestamp,ADMIN='kehosea7@gmail.com';
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const NF=n=>'UGX '+Number(n||0).toLocaleString('en-US'),MONEY=['saving','subscription','share','fine','dividend'],LB={saving:'Savings',subscription:'Subscription',share:'Shares',fine:'Fine',dividend:'Dividend',attendance:'Attendance',reading:'Reading'};
 let U,me,membersLoadError='',tab='home',menuReturnTab='home',memberQuery='',memberStatus='all',mine=[],queue=[],members={},anns=[],posts=[],votes=[],events=[],sugs=[],svs=[],resp=[],sessions=[],motions=[],checks=[],ballots=[],profs=[],myProf=null,intros=[],dirq='',acks=[],reviews=[],kin=null,certs=[],notes=[],transfers=[],apos=[],allA=[],libq='',yrSel=new Date().getFullYear(),minutes=[],investments=[],auditQs=[],attendanceMeetingId='',attendanceDate=new Date().toISOString().slice(0,10),attendanceFilter='',cashPositions=[],budgets=[],dividendRuns=[],financialPeriods=[],reconciliations=[],agendas=[],resolutions=[],actionLog=[];
@@ -21,7 +22,7 @@ auth.onAuthStateChanged(async u=>{if(window.__roleWatch){try{window.__roleWatch(
  tab='home';
  if(d.exists)window.__roleWatch=ref.onSnapshot(sn=>{if(!sn.exists||!U||U.uid!==u.uid)return;const n=sn.data();if(n.role===me.role&&n.status===me.status){me=n;return}me=n;if(n.status!=='active')return gate('Your membership is awaiting activation by Ezervest. Your records will appear here once approved.');tab=OFF()?'dash':'home';workspaceDrawerOpen=false;render();refresh().then(()=>{if(U&&U.uid===u.uid)render()}).catch(()=>{})},()=>{});
  render();refresh().then(()=>{if(U&&U.uid===u.uid){render();checkAlerts()}}).catch(e=>console.warn('Portal data refresh:',e))}catch(e){gate('Could not load the portal: '+esc(e.message))}});
-window.__ezervestBootReady=true;
+window.__ezervestBootReady=true;try{console.info('Ezervest: state.js started (Firebase ready)')}catch(e){}
 let workspaceDrawerOpen=false;
 const OVERVIEW_TABS=new Set(['home','ovMoney','ovProgress','ovServices']);
 const MEMBER_ONLY_TABS=new Set(['ovMoney','ovProgress','ovServices','home','nowpay','stm','inv','shr','rec','dcs','vote','com','lib','voice','ppl','inb','cal','minutes','yr','prof','myCerts','proDev','menu','aud']);
