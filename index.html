@@ -160,7 +160,7 @@ go=function(i){const prev=cur;base(i);if(!fromPop&&cur!==prev){try{history.pushS
 window.addEventListener('popstate',function(e){if(!e.state||typeof e.state.roe!=='number')return;fromPop=true;try{base(e.state.roe)}finally{fromPop=false}});})();
 $('backBtn').onclick=()=>{if(history.state&&history.state.roe>0)history.back();else go(cur-1)};
 $('nextBtn').onclick=()=>{for(const el of pages[cur].querySelectorAll('input,select')){if(!el.checkValidity()){el.reportValidity();return}}
-if(pages[cur].querySelector('[name="agreement"]')&&document.querySelector('input[name="agreement"]:checked')?.value!=='YES'){msg('navStatus','You must select YES to continue. A NO response cannot be submitted as an accepted ROE.');return}go(cur+1)};
+if(pages[cur].querySelector('[name="agreement"]')&&((_o)=>_o==null?void 0:_o.value)(document.querySelector('input[name="agreement"]:checked'))!=='YES'){msg('navStatus','You must select YES to continue. A NO response cannot be submitted as an accepted ROE.');return}go(cur+1)};
 
 /* Auth */
 let mode='up';
@@ -173,13 +173,13 @@ msg('authStatus','Welcome! Loading your form…',true)}catch(err){msg('authStatu
 $('resetBtn').onclick=async()=>{try{const email=$('authEmail').value.trim().toLowerCase();if(!email)throw new Error('Enter your email address first.');await auth.sendPasswordResetEmail(email);msg('authStatus','Password reset email sent. Check your inbox.',true)}catch(e){msg('authStatus',friendly(e))}};
 $('signOutBtn').onclick=()=>auth.signOut();
 $('verifyBtn').onclick=async()=>{try{await auth.currentUser.sendEmailVerification();$('verifyBtn').textContent='Sent — check your inbox, then sign in again'}catch(e){alert(friendly(e))}};
-const radio=n=>document.querySelector('input[name="'+n+'"]:checked')?.value;
+const radio=n=>((_o)=>_o==null?void 0:_o.value)(document.querySelector('input[name="'+n+'"]:checked'));
 const DK='ezDraft';
 function saveDraft(){try{if(auth.currentUser)localStorage.setItem(DK,JSON.stringify({u:auth.currentUser.uid,name:$('name').value,phone:$('phone').value,lock:radio('lockPeriod'),agree:radio('agreement'),p:cur}))}catch(_){}}
 function restoreDraft(uid){try{const d=JSON.parse(localStorage.getItem(DK)||'null');if(!d||d.u!==uid)return;$('name').value=d.name||'';$('phone').value=d.phone||'';for(const [n,v] of [['lockPeriod',d.lock],['agreement',d.agree]]){const r=v&&document.querySelector('input[name="'+n+'"][value="'+v+'"]');if(r)r.checked=true}go(d.p||0)}catch(_){}}
 $('form').addEventListener('input',saveDraft);$('form').addEventListener('change',saveDraft);
 $('nin').addEventListener('input',e=>e.target.value=e.target.value.replace(/\s/g,'').toUpperCase());
-function showDone(d){$('doneText').textContent=(d.name?d.name+', y':'Y')+'our submission is on record'+(d.createdAt?.toDate?' (received '+d.createdAt.toDate().toLocaleString('en-GB',{timeZone:'Africa/Kampala'})+' EAT)':'')+'.';$('done').hidden=false}
+function showDone(d){$('doneText').textContent=(d.name?d.name+', y':'Y')+'our submission is on record'+(((_o)=>_o==null?void 0:_o.toDate)(d.createdAt)?' (received '+d.createdAt.toDate().toLocaleString('en-GB',{timeZone:'Africa/Kampala'})+' EAT)':'')+'.';$('done').hidden=false}
 auth.onAuthStateChanged(async user=>{
   $('form').hidden=true;$('adminCard').hidden=true;$('done').hidden=true;$('verifyBox').hidden=true;
   $('authCard').hidden=!!user;$('userBar').hidden=!user;
@@ -225,12 +225,12 @@ $('form').onsubmit=async e=>{e.preventDefault();const btn=$('submitBtn');try{
 async function loadAdmin(){if(!auth.currentUser||!auth.currentUser.emailVerified||auth.currentUser.email.toLowerCase()!==ADMIN_EMAIL)return;
 try{$('adminStatus').textContent='Loading records…';const snap=await db.collection('submissions').orderBy('createdAt','desc').get();$('adminRows').innerHTML='';
 snap.forEach(doc=>{const d=doc.data(),tr=document.createElement('tr');
-[d.createdAt?.toDate?d.createdAt.toDate().toLocaleString('en-GB',{timeZone:'Africa/Kampala'}):'Pending',d.name,d.email,d.lockPeriod,d.agreement].forEach(v=>{const td=document.createElement('td');td.textContent=v||'';tr.appendChild(td)});
+[((_o)=>_o==null?void 0:_o.toDate)(d.createdAt)?d.createdAt.toDate().toLocaleString('en-GB',{timeZone:'Africa/Kampala'}):'Pending',d.name,d.email,d.lockPeriod,d.agreement].forEach(v=>{const td=document.createElement('td');td.textContent=v||'';tr.appendChild(td)});
 const td=document.createElement('td'),b=document.createElement('button');b.className='secondary';b.type='button';b.textContent='View signed record';b.onclick=()=>showRecord(doc.id,d);td.appendChild(b);tr.appendChild(td);$('adminRows').appendChild(tr)});
 $('adminStatus').textContent=snap.size+' submission(s) found. NIN is shown only when opening a record.'}catch(e){$('adminStatus').textContent='Could not load records: '+friendly(e)}}
 function showRecord(id,d){const w=window.open('','_blank');if(!w){alert('Allow pop-ups to view the signed record.');return}
-const safe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safe=v=>String(((_n)=>_n!=null?_n:(''))(v)).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sig=(typeof d.signatureData==='string'&&/^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(d.signatureData))?d.signatureData:'';
-w.document.write('<title>Ezervest signed ROE record</title><h1>Ezervest — Signed ROE record</h1><p><b>Record ID:</b> '+safe(id)+'</p><p><b>Name:</b> '+safe(d.name)+'</p><p><b>NIN:</b> '+safe(d.nin)+'</p><p><b>Phone:</b> '+safe(d.phone)+'</p><p><b>Email:</b> '+safe(d.email)+'</p><p><b>Savings lock-in:</b> '+safe(d.lockPeriod)+'</p><p><b>Agreement:</b> '+safe(d.agreement)+'</p><p><b>Submitted:</b> '+safe(d.createdAt?.toDate?d.createdAt.toDate().toLocaleString('en-GB',{timeZone:'Africa/Kampala'}):'Pending')+'</p><h2>Electronic signature</h2>'+(sig?'<img alt="Member signature" style="max-width:600px;width:100%;border:1px solid #ccc" src="'+sig+'">':'<p>Signature image unavailable or invalid.</p>')+'<p>Document version: '+safe(d.documentVersion)+'</p><button onclick="window.print()">Print / Save PDF</button>');w.document.close()}
+w.document.write('<title>Ezervest signed ROE record</title><h1>Ezervest — Signed ROE record</h1><p><b>Record ID:</b> '+safe(id)+'</p><p><b>Name:</b> '+safe(d.name)+'</p><p><b>NIN:</b> '+safe(d.nin)+'</p><p><b>Phone:</b> '+safe(d.phone)+'</p><p><b>Email:</b> '+safe(d.email)+'</p><p><b>Savings lock-in:</b> '+safe(d.lockPeriod)+'</p><p><b>Agreement:</b> '+safe(d.agreement)+'</p><p><b>Submitted:</b> '+safe(((_o)=>_o==null?void 0:_o.toDate)(d.createdAt)?d.createdAt.toDate().toLocaleString('en-GB',{timeZone:'Africa/Kampala'}):'Pending')+'</p><h2>Electronic signature</h2>'+(sig?'<img alt="Member signature" style="max-width:600px;width:100%;border:1px solid #ccc" src="'+sig+'">':'<p>Signature image unavailable or invalid.</p>')+'<p>Document version: '+safe(d.documentVersion)+'</p><button onclick="window.print()">Print / Save PDF</button>');w.document.close()}
 $('refreshAdmin').onclick=loadAdmin;
 </script></body></html>
