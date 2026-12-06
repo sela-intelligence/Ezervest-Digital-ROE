@@ -767,10 +767,11 @@ service cloud.firestore {
     function pollOf(pid) { return get(/databases/$(database)/documents/polls/$(pid)).data; }
     function pollKeys(d) {
       return d.keys().hasAll(['type', 'title', 'description', 'optionIds', 'labels', 'status', 'createdBy', 'createdByName', 'createdAt'])
-        && d.keys().hasOnly(['type', 'title', 'description', 'optionIds', 'labels', 'status', 'docKey', 'office', 'threshold', 'closesAt', 'createdBy', 'createdByName', 'createdAt', 'releasedAt']);
+        && d.keys().hasOnly(['type', 'title', 'description', 'optionIds', 'labels', 'status', 'docKey', 'office', 'threshold', 'closesAt', 'investmentTitle', 'createdBy', 'createdByName', 'createdAt', 'releasedAt']);
     }
     function pollContent(d) {
-      return d.type in ['amendment', 'leadership']
+      return d.type in ['amendment', 'leadership', 'investment']
+        && (isAdmin() || role() != 'cio' || d.type == 'investment')
         && d.title is string && d.title.size() >= 5 && d.title.size() <= 150
         && d.description is string && d.description.size() >= 10 && d.description.size() <= 3000
         && d.optionIds is list && d.labels is list
@@ -780,9 +781,13 @@ service cloud.firestore {
         && (
           (d.type == 'amendment' && d.optionIds == ['for', 'against']
             && d.docKey is string && govKey(d.docKey) && d.threshold in ['majority', 'twothirds']
-            && !('office' in d))
+            && !('office' in d) && !('investmentTitle' in d))
+          || (d.type == 'investment' && d.optionIds == ['for', 'against']
+            && d.threshold in ['majority', 'twothirds']
+            && !('docKey' in d) && !('office' in d)
+            && (!('investmentTitle' in d) || (d.investmentTitle is string && d.investmentTitle.size() <= 150)))
           || (d.type == 'leadership' && d.office is string && d.office.size() >= 3 && d.office.size() <= 100
-            && !('docKey' in d) && !('threshold' in d))
+            && !('docKey' in d) && !('threshold' in d) && !('investmentTitle' in d))
         );
     }
     function pollRelease(d) {
@@ -874,6 +879,41 @@ service cloud.firestore {
         && request.resource.data.size is number && request.resource.data.size > 0 && request.resource.data.size <= 15728640
         && request.resource.data.createdBy == request.auth.uid && request.resource.data.createdAt == request.time;
       allow update, delete: if false;
+    }
+
+    // Business proposals: any active non-auditor member submits an idea (Business Model Canvas, simplified).
+    // The Investment Officer (cio) and the Administrator read every proposal and record a review; the Auditor reads only.
+    // A member reads only their own proposals. Content is immutable after submission; officers change only the review fields.
+    match /businessProposals/{id} {
+      allow read: if isAdmin() || (active() && (role() in ['cio', 'auditor'] || resource.data.uid == request.auth.uid));
+      allow create: if activeNonAuditor()
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'title', 'summary', 'sector', 'stage', 'problem', 'customers', 'value', 'channels', 'revenue', 'costs', 'resources', 'funding', 'fundingUse', 'contribution', 'status', 'createdAt'])
+        && request.resource.data.keys().hasAll(['uid', 'name', 'title', 'summary', 'problem', 'customers', 'value', 'revenue', 'status', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.name == mname()
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.status == 'submitted'
+        && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 120
+        && request.resource.data.summary is string && request.resource.data.summary.size() > 0 && request.resource.data.summary.size() <= 240
+        && request.resource.data.get('sector', '') is string && request.resource.data.get('sector', '').size() <= 60
+        && request.resource.data.get('stage', 'idea') in ['idea', 'prototype', 'operating']
+        && request.resource.data.problem is string && request.resource.data.problem.size() > 0 && request.resource.data.problem.size() <= 700
+        && request.resource.data.customers is string && request.resource.data.customers.size() > 0 && request.resource.data.customers.size() <= 700
+        && request.resource.data.value is string && request.resource.data.value.size() > 0 && request.resource.data.value.size() <= 700
+        && request.resource.data.get('channels', '') is string && request.resource.data.get('channels', '').size() <= 700
+        && request.resource.data.revenue is string && request.resource.data.revenue.size() > 0 && request.resource.data.revenue.size() <= 700
+        && request.resource.data.get('costs', '') is string && request.resource.data.get('costs', '').size() <= 700
+        && request.resource.data.get('resources', '') is string && request.resource.data.get('resources', '').size() <= 700
+        && request.resource.data.get('funding', 0) is number && request.resource.data.get('funding', 0) >= 0
+        && request.resource.data.get('fundingUse', '') is string && request.resource.data.get('fundingUse', '').size() <= 700
+        && request.resource.data.get('contribution', '') is string && request.resource.data.get('contribution', '').size() <= 700;
+      allow update: if (isAdmin() || (active() && role() == 'cio'))
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'officerNote', 'reviewedBy', 'reviewedByName', 'reviewedAt'])
+        && request.resource.data.status in ['submitted', 'under-review', 'shortlisted', 'declined', 'moved-to-pipeline']
+        && request.resource.data.get('officerNote', '') is string && request.resource.data.get('officerNote', '').size() <= 1000
+        && request.resource.data.reviewedBy == request.auth.uid
+        && request.resource.data.reviewedAt == request.time;
+      allow delete: if false;
     }
 
     // Investment register: CIO researches and recommends; this collection does not authorise spending.

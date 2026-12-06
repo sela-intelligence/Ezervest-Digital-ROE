@@ -31,7 +31,7 @@ describe('Member polls rules', () => {
   const draft = o => { const { releasedAt, ...rest } = o; return { ...rest, status: 'draft' }; };
 
   describe('who can set up polls', () => {
-    for (const uid of ['cfo1', 'sec1', 'cio1']) {
+    for (const uid of ['cfo1', 'sec1']) {
       it(uid + ' can release an amendment and a leadership poll', async () => {
         await assertSucceeds(setDoc(doc(db(uid), 'polls', 'a_' + uid), amend(uid)));
         await assertSucceeds(setDoc(doc(db(uid), 'polls', 'l_' + uid), lead(uid)));
@@ -96,7 +96,7 @@ describe('Member polls rules', () => {
       await assertFails(deleteDoc(doc(db('cfo1'), 'polls', 'draft1')));
     });
     it('Administrator can delete a draft', async () => {
-      await assertSucceeds(setDoc(doc(db('cio1'), 'polls', 'dr_d'), draft(amend('cio1'))));
+      await assertSucceeds(setDoc(doc(db('cfo1'), 'polls', 'dr_d'), draft(amend('cfo1'))));
       await assertSucceeds(deleteDoc(doc(admin(), 'polls', 'dr_d')));
     });
     it('a released poll cannot be edited or deleted', async () => {
@@ -116,7 +116,7 @@ describe('Member polls rules', () => {
       await assertSucceeds(updateDoc(doc(db('sec1'), 'polls', 'c_ok'), close()));
     });
     it('Administrator can close any poll', async () => {
-      await assertSucceeds(setDoc(doc(db('cio1'), 'polls', 'c_adm'), amend('cio1')));
+      await assertSucceeds(setDoc(doc(db('cfo1'), 'polls', 'c_adm'), amend('cfo1')));
       await assertSucceeds(updateDoc(doc(admin(), 'polls', 'c_adm'), close({ closedBy: 'adm1' })));
     });
     it('another officer cannot close it; neither can a member', async () => {
