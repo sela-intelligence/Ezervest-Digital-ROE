@@ -17,7 +17,8 @@ Which function draws each screen, and which file it is in. (Search the function 
 | member | Voting & motions | `vote` | `vting()` | `js/voting.js` |
 | member | Voting & motions > Polls tab | `vote` | `vtPollsView()` | `js/polls.js` |
 | admin, cfo, secretary, cio | Polls & elections (set up, release, close) | `polls` | `pollsEntry()` -> `vtPollManageView()` | `js/polls.js` |
-| all roles | Community hub (tabs Today / Book club / Reflections / My activity) | `com` | `com()` -> `cmToday()`, `cmBook()`, `cmRefl()`, `cmMe()` | `js/community.js` |
+| all roles | Community dashboard home (tiles) | `com` | `com()` -> `cmHome()` | `js/community.js` |
+| all roles | Community pages (each tile opens one; back button returns home) | `com` | `cmToday()`, `cmBook()`, `cmRefl()`, `cmCirc()`, `cmMsg()`, `cmJourney()`, `cmMe()` | `js/community.js` |
 | member | Knowledge library | `lib` | `lib()` | `js/member.js` |
 | member | Voice (Suggestions & surveys: tabs Surveys / Suggestion box) | `voice` | `voice()` | `js/voice.js` |
 | secretary, admin | Voice: reply to suggestions, New survey builder, survey results, Close survey | `voice` | `voice()` -> `vcSuggest()`, `vcSurveys()`, `vcBuilder()` | `js/voice.js` |
