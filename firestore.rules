@@ -74,6 +74,20 @@ service cloud.firestore {
         && request.resource.data.name is string && request.resource.data.name.size() <= 120
         && request.resource.data.lockPeriod in ['2 years', '3 years', '5 years']
         && request.resource.data.createdAt == request.time;
+      // Restore access: only the verified administrator can create a member record for another account (js/restore.js).
+      // The record is always an active ordinary member; any other role is set afterwards with the existing admin tools.
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(['name', 'email', 'lockPeriod', 'role', 'status', 'createdAt', 'membershipNumber', 'restoredBy', 'restoredAt'])
+        && request.resource.data.keys().hasAll(['name', 'email', 'lockPeriod', 'role', 'status', 'createdAt', 'restoredBy', 'restoredAt'])
+        && request.resource.data.role == 'member'
+        && request.resource.data.status == 'active'
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 120
+        && request.resource.data.email is string && request.resource.data.email.size() <= 200
+        && request.resource.data.lockPeriod in ['2 years', '3 years', '5 years']
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.restoredAt == request.time
+        && request.resource.data.restoredBy == request.auth.uid
+        && (!('membershipNumber' in request.resource.data.keys()) || request.resource.data.membershipNumber.matches('^EZV-[0-9]{3,}$'));
       allow update: if isAdmin();
       allow delete: if isAdmin();
     }
@@ -1130,6 +1144,27 @@ service cloud.firestore {
         && request.resource.data.updatedBy == request.auth.uid
         && request.resource.data.updatedAt == request.time;
       allow delete: if false;
+    }
+
+    // Access requests: a signed-in account that has no member record (for example, one that was removed) leaves one request
+    // for the Administrator, who restores or declines it from the portal (js/restore.js). Nobody else can read or change it.
+    match /accessRequests/{uid} {
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'email', 'lockPeriod', 'status', 'requestedAt'])
+        && request.resource.data.keys().hasAll(['uid', 'name', 'email', 'status', 'requestedAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.status == 'waiting'
+        && request.resource.data.name is string && request.resource.data.name.size() <= 120
+        && request.resource.data.get('lockPeriod', '') is string && request.resource.data.get('lockPeriod', '').size() <= 20
+        && request.resource.data.requestedAt == request.time;
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'decidedBy', 'decidedAt'])
+        && request.resource.data.status == 'declined'
+        && request.resource.data.decidedBy == request.auth.uid
+        && request.resource.data.decidedAt == request.time;
+      allow delete: if isAdmin();
     }
 
     match /settings/membershipSequence {
