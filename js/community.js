@@ -3,7 +3,7 @@
    Uses the existing collections posts, votes, surveys, responses, polls, pollBallots, motions, ballots and events with the same stored fields as before:
    no change to firestore.rules or saved data. Uses the Voice (.vc) styles plus SECTION 36. */
 let reacts=[],circles=[],circMem=[],circPosts=[],msgs=[];
-let cmTab='today',cmFilter='all',cmFlash='',cmBusy=false,cmUid='',cmNoSave=false,cmD={bt:'',ba:'',rt:'',rb:'',x:{}},cmOpen='',cmReply='',cmCircle='',cmCNew=false,cmThread='',cmNew=false,cmPq='',cmJi=-1,cmJc='';
+let cmTab='home',cmFilter='all',cmFlash='',cmBusy=false,cmUid='',cmNoSave=false,cmD={bt:'',ba:'',rt:'',rb:'',x:{}},cmOpen='',cmReply='',cmCircle='',cmCNew=false,cmThread='',cmNew=false,cmCmp='',cmPq='',cmJi=-1,cmJc='';
 const cmCanVote=()=>!['auditor','admin'].includes(me.role),cmCanPost=()=>me.role!=='auditor',cmCanSocial=()=>!['auditor','admin'].includes(me.role);
 const CM_IC={
  survey:'<svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 11h6M9 15h4"/></svg>',
@@ -18,16 +18,39 @@ function cmSave(){
  document.querySelectorAll('.cm [data-d]').forEach(e=>{cmD.x[e.id]=e.value});
 }
 ['input','change'].forEach(t=>document.addEventListener(t,e=>{if(e.target.closest&&e.target.closest('.cm'))cmSave()}));
-function cmSet(t){cmTab=t;cmFilter='all';cmThread='';cmNew=false;cmCircle='';cmCNew=false;render();jumpTop()}
-/* Community navigation: four clear sections; sections with several pages show a second row. Page ids are unchanged (cmSet). */
-const CM_SVG=p=>`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
-const CM_GROUPS=[
- ['Today',CM_SVG('<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M9 15l2 2 4-4"/>'),['today']],
- ['Learn',CM_SVG('<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19a2 2 0 0 1 2-2h13"/>'),['book','refl']],
- ['Connect',CM_SVG('<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M16 5.5a3 3 0 0 1 0 5.5M18 14.3c1.8.8 3 2.7 3 5.7"/>'),['circ','msg']],
- ['Growth',CM_SVG('<path d="M3.5 17l6-6 4 4 7-8"/><path d="M15.5 7h5v5"/>'),['jr','me']]
-],CM_LABEL={today:'Today',book:'Book club',refl:'Reflections',circ:'Circles',msg:'Messages',jr:'Journey',me:'My activity'};
-function cmGo(i){const g=CM_GROUPS[i];if(g[2].includes(cmTab))return;cmSet(g[2][0])}
+function cmSet(t){cmTab=t;cmCmp='';cmFilter='all';cmThread='';cmNew=false;cmCircle='';cmCNew=false;render();jumpTop()}
+/* Community navigation v3: a dashboard home (cmHome) of tiles; every tile opens its own page (cmSet) with a back button (cmBar).
+   Page ids are unchanged: today, book, refl, circ, msg, jr, me. Directory opens the existing ppl page. */
+const CM_SVG=p=>`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const CM_TI={
+ today:CM_SVG('<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M9 15l2 2 4-4"/>'),
+ book:CM_SVG('<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19a2 2 0 0 1 2-2h13"/>'),
+ refl:CM_SVG('<path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 4v-4A2.5 2.5 0 0 1 4 13.5z"/><path d="M8 9h8M8 12h5"/>'),
+ circ:CM_SVG('<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M16 5.5a3 3 0 0 1 0 5.5M18 14.3c1.8.8 3 2.7 3 5.7"/>'),
+ msg:CM_SVG('<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7.5l8.5 6 8.5-6"/>'),
+ me:CM_SVG('<path d="M3.5 17l6-6 4 4 7-8"/><path d="M15.5 7h5v5"/>'),
+ twin:CM_SVG('<path d="M12 21v-8"/><path d="M12 13c0-4 2.6-6.5 7-6.5 0 4-2.6 6.5-7 6.5z"/><path d="M12 15c0-3-2-5-5.5-5 0 3 2 5 5.5 5z"/>'),
+ dir:CM_SVG('<circle cx="12" cy="8" r="3.4"/><path d="M5 20c0-3.9 3.1-6.5 7-6.5s7 2.6 7 6.5"/>')
+},CM_LABEL={home:'Community',today:'Today',book:'Book club',refl:'Reflections',circ:'Study circles',msg:'Messages',jr:'My Digital Twin',me:'My activity'};
+function cmBack(){
+ if(cmTab==='circ'&&cmCircle){cmCircle='';cmRe();jumpTop();return}
+ if(cmTab==='msg'&&cmThread){cmThread='';cmRe();jumpTop();return}
+ cmSet('home');
+}
+const cmBar=()=>`<button type="button" class="cx-back" onclick="cmBack()" aria-label="Back to ${cmTab==='circ'&&cmCircle?'study circles':cmTab==='msg'&&cmThread?'messages':'Community home'}"><span aria-hidden="true">‹</span>${cmTab==='circ'&&cmCircle?'Study circles':cmTab==='msg'&&cmThread?'Messages':'Community'}</button>`;
+/* one dashboard tile: tone = navy | gold | blue */
+const cmTile=(cls,tone,icon,title,sub,badge,go)=>`<button type="button" class="cx-tile ${cls||''} t-${tone}" onclick="${go}"><span class="cx-ti" aria-hidden="true">${icon}</span><span class="cx-tt"><b>${title}</b><small>${sub}</small></span>${badge?`<em class="cx-tb" aria-label="${badge} waiting">${badge}</em>`:'<span class="cx-tg" aria-hidden="true">›</span>'}</button>`;
+function cmHome(D,need){
+ const cs=circles.length,ms=cmConvs().length,soc=cmCanSocial(),cur=D.A.length?cmCum(D.A,ym(new Date())):null,stg=cur?cmStage(cur.gp):0,nxt=CM_ST[stg+1];
+ const twin=!cur?'Starts with your first entry':CM_ST[stg][1]+(nxt?' · '+(nxt[0]-cur.gp)+' pts to '+nxt[1].toLowerCase():' · fully grown');
+ const nextEv=D.ev?esc(D.ev.title||'Next event'):'';
+ const twinIc=CM_TI.twin;
+ return `<div class="cx-hero"><h2>Community</h2><p><span class="cx-dot${need?' n':''}" aria-hidden="true">${need||'✓'}</span>${need?`${vcPlural(need,'thing')} waiting for you today.`:'You are up to date.'}</p></div>
+${cmTile('wide','feat',CM_TI.today,'Today',need?`${need} waiting${nextEv?' · next: '+nextEv:''}`:(nextEv?'Next: '+nextEv:'Surveys, votes and events'),need,"cmSet('today')")}
+<h3 class="cx-grp">Learn</h3><div class="cx-grid">${cmTile('','navy',CM_TI.book,'Book club',D.my?'You have voted ✓':D.rank.length?vcPlural(D.rank.length,'suggestion'):'Suggest a book',0,"cmSet('book')")}${cmTile('','navy',CM_TI.refl,'Reflections',D.refl.length?D.refl.length+' shared':'Share what you learn',0,"cmSet('refl')")}</div>
+<h3 class="cx-grp">Connect</h3><div class="cx-grid">${cmTile('','gold',CM_TI.circ,'Study circles',cs?vcPlural(cs,'circle'):'Start the first one',0,"cmSet('circ')")}${cmTile('','gold',CM_TI.msg,'Messages',!soc?'Members only':D.unread?D.unread+' unread':ms?vcPlural(ms,'chat'):'Talk privately',D.unread,"cmSet('msg')")}${cmTile('wide','gold',CM_TI.dir,'Member directory','Find and meet fellow members',0,"goTab('ppl')")}</div>
+<h3 class="cx-grp">Growth</h3><div class="cx-grid">${cmTile('','blue',twinIc,'My Twin',esc(twin),0,"cmSet('jr')")}${cmTile('','blue',CM_TI.me,'My activity',D.bd.length?vcPlural(D.bd.length,'badge'):'Earn your first badge',0,"cmSet('me')")}</div>`;
+}
 function cmFilt(f){cmFilter=f;render()}
 function cmRing(p,val,lab,c){const r=26,L=2*Math.PI*r,d=Math.max(0,Math.min(1,p))*L;return `<div class="cm-ring"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="${r}" class="bg"/><circle cx="32" cy="32" r="${r}" class="fg" style="stroke:${c};stroke-dasharray:${d.toFixed(1)} ${L.toFixed(1)}${d<=0?';stroke-opacity:0':''}"/></svg><b>${val}</b><span>${lab}</span></div>`}
 function cmData(){
@@ -41,17 +64,16 @@ function cmData(){
  return{mo,my,rank,refl,sv,vt:pl+mt,ev,A,st:streak(A),bd:badges(A),myR:refl.filter(p=>p.uid===U.uid),canV,unread:cmConvs().filter(c=>c.un).length};
 }
 function com(){
- if(cmUid!==U.uid){cmUid=U.uid;cmTab='today';cmFilter='all';cmFlash='';cmD={bt:'',ba:'',rt:'',rb:'',x:{}};cmOpen='';cmReply='';cmCircle='';cmCNew=false;cmThread='';cmNew=false;cmJi=-1;cmJc=''}else if(!cmNoSave)cmSave();
+ if(cmUid!==U.uid){cmUid=U.uid;cmTab='home';cmFilter='all';cmFlash='';cmD={bt:'',ba:'',rt:'',rb:'',x:{}};cmOpen='';cmReply='';cmCircle='';cmCNew=false;cmThread='';cmNew=false;cmCmp='';cmJi=-1;cmJc=''}else if(!cmNoSave)cmSave();
  cmNoSave=false;const D=cmData(),fl=cmFlash;cmFlash='';
  const need=D.sv+D.vt+(D.canV&&!D.my&&D.rank.length?1:0)+D.unread;
- const gi=Math.max(0,CM_GROUPS.findIndex(g=>g[2].includes(cmTab))),grp=CM_GROUPS[gi],gb=i=>i===0?need:i===2?D.unread:0;
- return `<div class="vc cm cx"><div class="cx-hero"><h2>Community and shared learning</h2><p><span class="cx-dot${need?' n':''}" aria-hidden="true">${need||'✓'}</span>${need?`${vcPlural(need,'thing')} waiting for you today.`:'You are up to date.'}</p></div>
-<nav class="cx-nav" role="tablist" aria-label="Community sections">${CM_GROUPS.map((g,i)=>`<button type="button" role="tab" aria-selected="${i===gi}" class="${i===gi?'is-on':''}" onclick="cmGo(${i})"><span class="cx-nav-ic">${g[1]}</span><span class="cx-nav-lb">${g[0]}</span>${gb(i)?`<em aria-label="${gb(i)} waiting">${gb(i)}</em>`:''}</button>`).join('')}</nav>
-${grp[2].length>1?`<div class="cx-sub" role="tablist" aria-label="${grp[0]} pages">${grp[2].map(t=>`<button type="button" role="tab" aria-selected="${cmTab===t}" class="${cmTab===t?'is-on':''}" onclick="cmSet('${t}')">${CM_LABEL[t]}${t==='msg'&&D.unread?`<em aria-label="${D.unread} unread">${D.unread}</em>`:''}</button>`).join('')}</div>`:''}
-<div role="tabpanel">${fl?`<div class="vc-flash" role="status">${esc(fl)}</div>`:''}${cmTab==='book'?cmBook(D):cmTab==='refl'?cmRefl(D):cmTab==='me'?cmMe(D):cmTab==='jr'?cmJourney(D):cmTab==='circ'?cmCirc(D):cmTab==='msg'?cmMsg(D):cmToday(D)}</div></div>`;
+ const page=cmTab==='book'?cmBook(D):cmTab==='refl'?cmRefl(D):cmTab==='me'?cmMe(D):cmTab==='jr'?cmJourney(D):cmTab==='circ'?cmCirc(D):cmTab==='msg'?cmMsg(D):cmTab==='today'?cmToday(D,need):'';
+ const flash=fl?`<div class="vc-flash" role="status">${esc(fl)}</div>`:'';
+ if(cmTab==='home'||!page)return `<div class="vc cm cx cx-home">${flash}${cmHome(D,need)}</div>`;
+ return `<div class="vc cm cx cx-page">${cmBar()}<div role="region" aria-label="${CM_LABEL[cmTab]||'Community'}">${flash}${page}</div></div>`;
 }
-function cmToday(D){
- const rows=[],lead=D.rank[0],l=D.refl[0];
+function cmToday(D,need){
+ const rows=[];
  if(D.canV){
   rows.push(cmRow('survey',1,'Surveys',D.sv?'Takes about a minute each':'Nothing waiting',D.sv,"goTab('voice')"));
   rows.push(cmRow('vote',2,'Votes and polls',D.vt?'Motions and polls need your vote':'Nothing open',D.vt,"goTab('vote')"));
@@ -59,47 +81,41 @@ function cmToday(D){
  if(cmCanSocial())rows.push(cmRow('msg',5,'Messages',D.unread?'New messages from members':'Talk privately with a member',D.unread,"cmSet('msg')"));
  rows.push(cmRow('book',3,'Next month’s book',D.my?'You have voted':D.canV&&D.rank.length?'Cast your vote':D.rank.length?'Votes so far':'Be first to suggest',0,"cmSet('book')"));
  const when=D.ev?D.ev.start.toDate():null,
- ev=`<div class="cx-card cx-when"><div class="cx-date" aria-hidden="true"><i>${when?when.toLocaleDateString('en-GB',{month:'short'}).toUpperCase():'NEXT'}</i><b>${when?when.getDate():'–'}</b></div><div><h3>${D.ev?esc(D.ev.title||'Next event'):'Nothing scheduled'}</h3><p>Events and meetings</p></div><button type="button" class="vc-btn ghost sm cx-cal" onclick="goTab('cal')">Calendar</button></div>`,
- book=lead?`<div class="cx-lead"><b>${esc(lead.p.title)}</b><span>${vcPlural(lead.n,'vote')}</span></div><p>${lead.n?'Leading suggestion for next month.':'Suggested for next month.'}</p><div class="vc-row">${D.canV?`<button type="button" class="vc-btn${D.my&&D.my.target===lead.p.id?'':' p'}" onclick="vb('${lead.p.id}','${D.mo}')">${D.my&&D.my.target===lead.p.id?'Your vote ✓':'Vote'}</button>`:''}<button type="button" class="vc-btn ghost" onclick="cmSet('book')">${cmCanPost()?'Suggest another':'See all suggestions'}</button></div><div id="cmvm" class="msg" role="status"></div>`
-  :`<h3>No suggestions yet</h3><p>${cmCanPost()?'Pick what we read together next month.':'Members will suggest the next book here.'}</p>${cmCanPost()?`<div class="vc-row"><button type="button" class="vc-btn p" onclick="cmSet('book')">Suggest a book</button></div>`:''}`,
- refl=l?`${cmPost(l)}<div class="vc-row">${cmCanPost()?`<button type="button" class="vc-btn p" onclick="cmSet('refl')">Share a reflection</button>`:''}<button type="button" class="vc-btn ghost" onclick="cmSet('refl')">All reflections</button></div>`
-  :`<h3>No reflections yet</h3><p>${cmCanPost()?'Share what you are learning and help others learn too.':'Members will share what they are learning here.'}</p><div class="vc-row">${cmCanPost()?`<button type="button" class="vc-btn p" onclick="cmSet('refl')">Share a reflection</button>`:''}<button type="button" class="vc-btn ghost" onclick="cmSet('refl')">All reflections</button></div>`;
- return cmTwinCard(D)+`<h3 class="cx-sec">Needs your attention</h3><div class="cx-card cx-list">${rows.join('')}</div>
-<h3 class="cx-sec">Coming up</h3>${ev}
-<h3 class="cx-sec">Book club</h3><div class="cx-card cx-pad">${book}</div>
-<h3 class="cx-sec">Latest reflection</h3><div class="cx-card cx-pad">${refl}</div>
-<h3 class="cx-sec">Members</h3><div class="cx-card cx-list">${cmRow('people',4,'Member directory','Find and meet fellow members',0,"goTab('ppl')")}</div>`;
+ ev=`<div class="cx-card cx-when"><div class="cx-date" aria-hidden="true"><i>${when?when.toLocaleDateString('en-GB',{month:'short'}).toUpperCase():'NEXT'}</i><b>${when?when.getDate():'–'}</b></div><div><h3>${D.ev?esc(D.ev.title||'Next event'):'Nothing scheduled'}</h3><p>Events and meetings</p></div><button type="button" class="vc-btn ghost sm cx-cal" onclick="goTab('cal')">Calendar</button></div>`;
+ return `<div class="cm-head t"><span>TODAY</span><b>${need?vcPlural(need,'thing')+' waiting':'All caught up'}</b><small>${need?'Take a minute to clear these.':'Nothing needs you right now.'}</small></div>
+<h3 class="cx-sec first">Needs your attention</h3><div class="cx-card cx-list">${rows.join('')}</div>
+<h3 class="cx-sec">Coming up</h3>${ev}`;
 }
 function cmBook(D){
  const top=D.rank[0]?D.rank[0].n:0,mx=Math.max(1,top),lab=new Date(Number(D.mo.slice(0,4)),Number(D.mo.slice(5,7))-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'});
  const list=D.rank.length?D.rank.map((x,i)=>{const mine=D.my&&D.my.target===x.p.id;return `<article class="vc-item cm-bk${mine?' is-mine':''}"><div class="vc-ih"><span class="cm-pos">${i+1}</span><div class="vc-who"><b>${esc(x.p.title)}</b><span>${esc(x.p.body||'')}${x.p.body?' · ':''}suggested by ${esc(x.p.name)}</span></div>${i===0&&x.n?'<span class="vc-chip is-ok">Leading</span>':''}</div><div class="vc-prog" aria-hidden="true"><i style="width:${Math.round(x.n*100/mx)}%"></i></div><div class="vc-row"><span class="vc-count">${vcPlural(x.n,'vote')}</span><span class="vc-gap"></span>${D.canV?`<button type="button" class="vc-btn${mine?'':' ghost'} sm" onclick="vb('${x.p.id}','${D.mo}')">${mine?'Your vote ✓':'Vote'}</button>`:''}</div></article>`}).join(''):'<p class="vc-empty">No suggestions for next month yet. Suggest a book below.</p>';
- const form=cmCanPost()?`<section class="vc-card"><h3>Suggest a book</h3><label for="sgt">Book title</label><input id="sgt" maxlength="150" value="${esc(cmD.bt)}"><label for="sgb">Author and why (optional)</label><input id="sgb" maxlength="150" value="${esc(cmD.ba)}"><div class="vc-row"><span class="vc-gap"></span><button type="button" class="vc-btn" onclick="sugg('${D.mo}')">Suggest this book</button></div><div id="cmbm" class="msg" role="status"></div></section>`:'';
+ const form=!cmCanPost()?'':cmCmp!=='book'?`<div class="vc-row"><button type="button" class="vc-btn p" onclick="cmCmp='book';cmRe()">Suggest a book</button></div>`:`<section class="vc-card"><h3>Suggest a book</h3><label for="sgt">Book title</label><input id="sgt" maxlength="150" value="${esc(cmD.bt)}"><label for="sgb">Author and why (optional)</label><input id="sgb" maxlength="150" value="${esc(cmD.ba)}"><div class="vc-row"><span class="vc-gap"></span><button type="button" class="vc-btn" onclick="sugg('${D.mo}')">Suggest this book</button></div><div id="cmbm" class="msg" role="status"></div></section>`;
  return `<div class="cm-head b"><span>BOOK CLUB</span><b>${esc(lab)}</b><small>${D.canV?'Vote for one book. You can change your vote until the month ends.':'Members vote for the next book.'}</small></div><div id="cmvm" class="msg" role="status"></div>${list}${form}`;
 }
 function cmPost(p){return `<article class="vc-item"><div class="vc-ih"><span class="vc-av" aria-hidden="true">${esc((p.name||'?').trim()[0].toUpperCase())}</span><div class="vc-who"><b>${esc(p.name)}</b><span>${when(p)}</span></div><span class="vc-chip is-anon">${esc(p.title)}</span></div><p class="vc-text">${esc(p.body)}</p></article>`}
 function cmRefl(D){
  const all=D.refl,show=(cmFilter==='mine'?D.myR:all).slice(0,30);
- const form=cmCanPost()?`<section class="vc-card"><h3>Share your reflection</h3><p class="vc-help">Key lessons from what you read and how you will apply them.</p><label for="rfa">Book title</label><input id="rfa" maxlength="150" value="${esc(cmD.rt)}"><label for="rfb">Your reflection</label><textarea id="rfb" rows="4" maxlength="1500" oninput="vcCount('rfb','rfc',1500)">${esc(cmD.rb)}</textarea><div class="vc-row"><span id="rfc" class="vc-count">${cmD.rb.length} / 1500</span><span class="vc-gap"></span><button type="button" class="vc-btn" onclick="refl()">Share with members</button></div><div id="cm" class="msg" role="status"></div></section>`:'';
+ const form=!cmCanPost()?'':cmCmp!=='refl'?`<div class="vc-row"><button type="button" class="vc-btn p" onclick="cmCmp='refl';cmRe()">Share a reflection</button></div>`:`<section class="vc-card"><h3>Share your reflection</h3><p class="vc-help">Key lessons from what you read and how you will apply them.</p><label for="rfa">Book title</label><input id="rfa" maxlength="150" value="${esc(cmD.rt)}"><label for="rfb">Your reflection</label><textarea id="rfb" rows="4" maxlength="1500" oninput="vcCount('rfb','rfc',1500)">${esc(cmD.rb)}</textarea><div class="vc-row"><span id="rfc" class="vc-count">${cmD.rb.length} / 1500</span><span class="vc-gap"></span><button type="button" class="vc-btn" onclick="refl()">Share with members</button></div><div id="cm" class="msg" role="status"></div></section>`;
  return `<div class="cm-head r"><span>REFLECTIONS</span><b>${all.length}</b><small>shared by members so far</small></div>${form}<div class="vc-chips" role="group" aria-label="Filter reflections"><button type="button" aria-pressed="${cmFilter==='all'}" onclick="cmFilt('all')">All<em>${all.length}</em></button>${cmCanPost()?`<button type="button" aria-pressed="${cmFilter==='mine'}" onclick="cmFilt('mine')">Mine<em>${D.myR.length}</em></button>`:''}</div>${show.length?show.map(cmRefCard).join(''):`<p class="vc-empty">${cmFilter==='mine'?'You have not shared a reflection yet.':'No reflections yet.'}</p>`}`;
 }
 function cmMe(D){
  const nSv=svs.length,aSv=resp.filter(r=>r.uid===U.uid).length,vt=ballots.length+pollBallots.filter(b=>b.uid===U.uid).length;
  return `<div class="cm-head m"><span>MY ACTIVITY</span><b>${D.bd.length} badge${D.bd.length===1?'':'s'}</b><small>earned from reading, saving and attendance</small></div>
-<div class="cm-rings">${cmRing(D.st/12,D.st,'Reading streak (months)','#C89021')}${cmRing(D.myR.length/12,D.myR.length,'Reflections shared','#0D3990')}${cmRing(nSv?aSv/nSv:0,aSv+'/'+nSv,'Surveys answered','#2e9a5b')}${cmRing(motions.length?Math.min(1,ballots.length/motions.length):0,vt,'Votes cast','#7a4fd0')}</div>
+<div class="cm-rings">${cmRing(D.st/12,D.st,'Reading streak (months)','#E0A830')}${cmRing(D.myR.length/12,D.myR.length,'Reflections shared','#062B72')}${cmRing(nSv?aSv/nSv:0,aSv+'/'+nSv,'Surveys answered','#1B4DB3')}${cmRing(motions.length?Math.min(1,ballots.length/motions.length):0,vt,'Votes cast','#8A5F0E')}</div>
 <h3 class="vc-sec">Badges <span>${D.bd.length}</span></h3>${D.bd.length?`<div class="cm-badges">${D.bd.map(b=>`<div><span aria-hidden="true">${b[0]}</span><b>${esc(b[1])}</b></div>`).join('')}</div>`:'<p class="vc-empty">No badges yet. Record a month of reading, save regularly or attend meetings to earn them.</p>'}`;
 }
 async function sugg(mo){
  if(cmBusy)return;cmSave();
  try{const t=cmD.bt.trim();if(!t)throw'Enter a book title.';cmBusy=true;
   await db.collection('posts').add({kind:'suggestion',title:t.slice(0,150),body:cmD.ba.trim().slice(0,1500),month:mo,uid:U.uid,name:me.name,createdAt:TS()});
-  cmD.bt='';cmD.ba='';cmNoSave=true;cmFlash='Book suggested. Members can vote for it now.';await refresh();render()}
+  cmD.bt='';cmD.ba='';cmCmp='';cmNoSave=true;cmFlash='Book suggested. Members can vote for it now.';await refresh();render()}
  catch(e){note('cmbm',e)}finally{cmBusy=false}
 }
 async function refl(){
  if(cmBusy)return;cmSave();
  try{const t=cmD.rt.trim(),b=cmD.rb.trim();if(!t||!b)throw'Enter the book and your reflection.';cmBusy=true;
   await db.collection('posts').add({kind:'reflection',title:t.slice(0,150),body:b.slice(0,1500),month:ym(new Date()),uid:U.uid,name:me.name,createdAt:TS()});
-  cmD.rt='';cmD.rb='';cmNoSave=true;cmFlash='Reflection shared with members.';await refresh();render()}
+  cmD.rt='';cmD.rb='';cmCmp='';cmNoSave=true;cmFlash='Reflection shared with members.';await refresh();render()}
  catch(e){note('cm',e)}finally{cmBusy=false}
 }
 async function vb(target,mo){
@@ -258,7 +274,7 @@ function cmCirc(D){
 }
 function cmCircView(c){
  const ms=cmMembersOf(c.id),inn=cmIn(c.id),ps=circPosts.filter(p=>p.circle===c.id).sort((a,b)=>cmMs(a)-cmMs(b)),soc=cmCanSocial();
- return `<button type="button" class="cc-back" onclick="cmCircle='';cmRe()">‹ All circles</button><div class="cm-head b"><span>STUDY CIRCLE</span><b>${esc(c.book)}</b><small>${c.about?esc(c.about)+' · ':''}Started by ${esc(c.name)}</small></div>
+ return `<div class="cm-head b"><span>STUDY CIRCLE</span><b>${esc(c.book)}</b><small>${c.about?esc(c.about)+' · ':''}Started by ${esc(c.name)}</small></div>
 <div class="cc-avs" aria-label="${vcPlural(ms.length,'member')}">${ms.map(m=>`<span class="cc-pill">${cmAv(m.name)}${esc(m.name)}</span>`).join('')}</div>
 ${soc?`<div class="vc-row"><span class="vc-gap"></span><button type="button" class="vc-btn ${inn?'ghost':'p'} sm" onclick="cmCircJoin('${c.id}',${inn})">${inn?'Leave circle':'Join circle'}</button></div>`:''}<div id="cmcj" class="msg" role="status"></div>
 <div class="cc-feed">${ps.length?ps.map(p=>`<div class="cc-cm">${cmAv(p.name)}<div><div class="cc-ch"><b>${esc(p.name)}</b><span>${when(p)}</span></div><p>${esc(p.body)}</p></div></div>`).join(''):'<p class="vc-empty">No messages yet. Say hello to the circle.</p>'}</div>
@@ -323,7 +339,7 @@ function cmMsg(D){
  if(!cmCanSocial())return `<div class="cm-head r"><span>MESSAGES</span><b>Members only</b><small>Private messages are between members.</small></div>`;
  if(cmThread){
   const nm=(cmConvs().find(c=>c.id===cmThread)||cmPeople().find(p=>p.id===cmThread)||{}).name||'Member';
-  return `<button type="button" class="cc-back" onclick="cmThread='';cmRe()">‹ All messages</button><div class="cm-head r"><span>PRIVATE MESSAGE</span><b>${esc(nm)}</b><small>Only you and ${esc(nm)} can read this.</small></div><div class="cc-bubbles" id="cmthread" role="log" aria-live="polite">${cmBubbles()}</div><div class="cc-comp"><textarea id="cmdm" data-d="1" rows="2" maxlength="500" placeholder="Write a message" aria-label="Write a message">${esc(cmD.x.cmdm||'')}</textarea><div class="vc-row"><span class="vc-gap"></span><button type="button" class="vc-btn sm" onclick="cmSend()">Send</button></div><div id="cmdmm" class="msg" role="status"></div></div>`;
+  return `<div class="cm-head r"><span>PRIVATE MESSAGE</span><b>${esc(nm)}</b><small>Only you and ${esc(nm)} can read this.</small></div><div class="cc-bubbles" id="cmthread" role="log" aria-live="polite">${cmBubbles()}</div><div class="cc-comp"><textarea id="cmdm" data-d="1" rows="2" maxlength="500" placeholder="Write a message" aria-label="Write a message">${esc(cmD.x.cmdm||'')}</textarea><div class="vc-row"><span class="vc-gap"></span><button type="button" class="vc-btn sm" onclick="cmSend()">Send</button></div><div id="cmdmm" class="msg" role="status"></div></div>`;
  }
  return `<div class="cm-head r"><span>MESSAGES</span><b>${cmConvs().length}</b><small>private conversations with members</small></div>
 <div class="vc-row"><button type="button" class="vc-btn ${cmNew?'ghost':'p'}" onclick="cmNew=!cmNew;cmPq='';cmRe()">${cmNew?'Close':'New message'}</button></div>
