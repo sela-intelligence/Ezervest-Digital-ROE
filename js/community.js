@@ -405,7 +405,7 @@ function cmPeople(){
 }
 function cmConvList(){
  const cs=cmConvs();
- return cs.length?cs.map(c=>`<button type="button" class="cc-conv${c.un?' un':''}" onclick="cmOpenT('${c.id}')">${cmAv(c.name)}<span><b>${esc(c.name)}</b><small>${c.last.from===U.uid?'You: ':''}${esc(c.last.body.slice(0,60))}</small></span><span class="cc-ct">${c.un?`<em>${c.un}</em>`:''}<small>${cmT(c.last)}</small></span></button>`).join(''):'<p class="vc-empty">No messages yet. Start a conversation with a fellow member.</p>';
+ return cs.length?cs.map(c=>`<button type="button" class="cc-conv${c.un?' un':''}" onclick="cmOpenT('${c.id}')">${cmAv(c.name)}<span><b>${esc(c.name)}</b><small>${c.last.from===U.uid?cmTick(c.last)+'You: ':''}${esc(c.last.body.slice(0,60))}</small></span><span class="cc-ct">${c.un?`<em>${c.un}</em>`:''}<small>${cmT(c.last)}</small></span></button>`).join(''):'<p class="vc-empty">No messages yet. Start a conversation with a fellow member.</p>';
 }
 function cmPeopleList(q){
  q=(q||'').toLowerCase().trim();const l=cmPeople().filter(p=>!q||p.name.toLowerCase().includes(q));
@@ -413,7 +413,7 @@ function cmPeopleList(q){
 }
 function cmBubbles(){
  const c=cmConvs().find(x=>x.id===cmThread);
- return c?c.list.map(m=>`<div class="cc-b${m.from===U.uid?' me':''}"><p>${esc(m.body)}</p><small>${cmT(m)}</small></div>`).join(''):'<p class="vc-empty">No messages yet. Say hello.</p>';
+ return c?c.list.map(m=>`<div class="cc-b${m.from===U.uid?' me':''}"><p>${esc(m.body)}</p>${m.from===U.uid?`<div class="cc-mt"><small>${cmT(m)}</small>${cmTick(m)}</div>`:`<small>${cmT(m)}</small>`}</div>`).join(''):'<p class="vc-empty">No messages yet. Say hello.</p>';
 }
 function cmMsg(D){
  if(!cmCanSocial())return `<div class="cm-head r"><span>MESSAGES</span><b>Members only</b><small>Private messages are between members.</small></div>`;
@@ -422,12 +422,13 @@ function cmMsg(D){
   return `<div class="cm-head r"><span>PRIVATE MESSAGE</span><b>${esc(nm)}</b><small>Only you and ${esc(nm)} can read this.</small></div><div class="cc-bubbles" id="cmthread" role="log" aria-live="polite">${cmBubbles()}</div><div class="cc-comp"><textarea id="cmdm" data-d="1" rows="2" maxlength="500" placeholder="Write a message" aria-label="Write a message">${esc(cmD.x.cmdm||'')}</textarea><div class="vc-row"><span class="vc-gap"></span><button type="button" class="vc-btn sm" onclick="cmSend()">Send</button></div><div id="cmdmm" class="msg" role="status"></div></div>`;
  }
  return `<div class="cm-head r"><span>MESSAGES</span><b>${cmConvs().length}</b><small>private conversations with members</small></div>
+${typeof pushCard==='function'?pushCard():''}
 <div class="vc-row"><button type="button" class="vc-btn ${cmNew?'ghost':'p'}" onclick="cmNew=!cmNew;cmPq='';cmRe()">${cmNew?'Close':'New message'}</button></div>
 ${cmNew?`<section class="vc-card"><h3>Choose a member</h3><label class="dr-search" for="cmpq">Search members</label><input id="cmpq" type="search" autocomplete="off" placeholder="Name" value="${esc(cmPq)}" oninput="cmPf(this.value)"><div id="cmpl" class="cc-convs">${cmPeopleList(cmPq)}</div></section>`:''}
 <div id="cmconv" class="cc-convs">${cmConvList()}</div>`;
 }
 function cmPf(v){cmPq=v;const e=$('cmpl');if(e)e.innerHTML=cmPeopleList(v)}
-function cmOpenT(id){cmThread=id;cmNew=false;cmMark(id);cmRe();cmScroll()}
+function cmOpenT(id){cmThread=id;cmNew=false;cmMark(id);cmRe();cmScroll();cmReceipts()}
 function cmScroll(){setTimeout(()=>{const t=$('cmthread');if(t)t.scrollTop=t.scrollHeight},0)}
 async function cmSend(){
  if(cmBusy)return;cmSave();const t=(cmD.x.cmdm||'').trim(),to=cmThread;
@@ -446,3 +447,58 @@ async function cmPoll(){
  if(t){t.innerHTML=cmBubbles();t.scrollTop=t.scrollHeight;cmMark(cmThread)}else if($('cmconv'))$('cmconv').innerHTML=cmConvList();
 }
 setInterval(cmPoll,20000);
+
+/* ---------- Message ticks (sender sees them on their own messages) ----------
+   one grey tick   = sent, the recipient's portal has not received it (recipient not online)
+   two gold ticks  = delivered: the recipient's open portal received it (deliveredAt is written by the RECIPIENT's portal, so it only happens while they are online)
+   two blue ticks  = read: the recipient opened the conversation while the page was visible (readAt, also written by the recipient)
+   Messages are live (listeners below), so ticks change on the sender's screen as they happen. */
+function cmTick(m){
+ const st=m.readAt?'read':m.deliveredAt?'delivered':'sent',lb={sent:'Sent',delivered:'Delivered',read:'Read'}[st];
+ return `<svg class="cc-tk ${st}" viewBox="0 0 18 11" width="${st==='sent'?12:18}" height="11" role="img" aria-label="${lb}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><title>${lb}</title><path d="M1 6 4.5 9.5 11 1.5"/>${st==='sent'?'':'<path d="M6.5 9.5 13 1.5"/>'}</svg>`;
+}
+let cmMsgTo=[],cmMsgFrom=[],cmMsgUn=[],cmMsgKey='',cmRcpt=new Set(),cmRcptRetry=new Set(),cmRcptWarned=false;
+function cmReceipts(){
+ try{
+  if(!U||!me||!cmCanSocial())return;
+  const reading=typeof tab!=='undefined'&&tab==='com'&&cmTab==='msg'&&!!cmThread&&!document.hidden,ups=[];
+  cmMsgTo.forEach(m=>{
+   if(m.to!==U.uid||m.readAt)return;
+   const rd=reading&&m.from===cmThread;
+   if(rd){if(!cmRcpt.has(m.id+':r')){cmRcpt.add(m.id+':r');ups.push([m.id,(m.deliveredAt||cmRcpt.has(m.id+':d'))?{readAt:TS()}:{deliveredAt:TS(),readAt:TS()}])}}
+   else if(!m.deliveredAt&&!cmRcpt.has(m.id+':d')){cmRcpt.add(m.id+':d');ups.push([m.id,{deliveredAt:TS()}])}
+  });
+  for(let i=0;i<ups.length;i+=400){
+   const b=db.batch();ups.slice(i,i+400).forEach(u=>b.update(db.collection('messages').doc(u[0]),u[1]));
+   b.commit().catch(e=>{ups.slice(i,i+400).forEach(u=>{if(!cmRcptRetry.has(u[0])){cmRcptRetry.add(u[0]);cmRcpt.delete(u[0]+':d');cmRcpt.delete(u[0]+':r')}});if(!cmRcptWarned){cmRcptWarned=true;console.warn('Message receipts not saved (publish the updated Firestore rules):',e&&e.code||e)}});
+  }
+ }catch(e){console.warn('Message receipts skipped:',e&&e.message||e)}
+}
+function cmMsgRedraw(){
+ try{
+  if(typeof tab==='undefined'||tab!=='com'){cmBadgeSync();return}
+  if(cmTab==='msg'){
+   const t=$('cmthread');
+   if(t){const nb=t.scrollHeight-t.scrollTop-t.clientHeight<60;t.innerHTML=cmBubbles();if(nb)t.scrollTop=t.scrollHeight;if(!document.hidden)cmMark(cmThread)}
+   else if($('cmconv'))$('cmconv').innerHTML=cmConvList();
+  }else if(cmTab==='home'){const a=document.activeElement;if(!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))render()}
+  cmBadgeSync();
+ }catch(e){}
+}
+function cmWatchMessages(){
+ if(!U||!me||!cmCanSocial())return;
+ const uid=U.uid;
+ if(cmMsgKey===uid&&cmMsgUn.length)return;
+ cmMsgUn.forEach(u=>{try{u()}catch(e){}});cmMsgUn=[];cmMsgKey=uid;
+ cmMsgTo=msgs.filter(m=>m.to===uid);cmMsgFrom=msgs.filter(m=>m.from===uid);
+ const map=snap=>snap.docs.map(d=>({id:d.id,...d.data()})),warn=e=>console.warn('Live messages unavailable:',e&&e.code||e);
+ cmMsgUn.push(db.collection('messages').where('to','==',uid).onSnapshot(snap=>{
+  if(!U||U.uid!==uid)return;
+  cmMsgTo=map(snap);msgs=[...cmMsgTo,...cmMsgFrom];cmReceipts();cmMsgRedraw();
+ },warn));
+ cmMsgUn.push(db.collection('messages').where('from','==',uid).onSnapshot(snap=>{
+  if(!U||U.uid!==uid)return;
+  cmMsgFrom=map(snap);msgs=[...cmMsgTo,...cmMsgFrom];cmMsgRedraw();
+ },warn));
+}
+if(!window.__cmRcptVis){window.__cmRcptVis=1;document.addEventListener('visibilitychange',()=>{if(!document.hidden)cmReceipts()})}
