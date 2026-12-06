@@ -1,5 +1,17 @@
 # Changelog
 
+## v18f (2026-12-06) - Approvals reach every open screen at once, including messages
+- **Checked:** every money screen (member Overview, My money, Shares, Transactions, My journey, NowPay journey; CFO, Secretary, Auditor, Administrator, CIO pages) is drawn from the live `entries` listener, so an approved, rejected or newly converted share record already redraws them without a refresh. Approving savings also creates the approved share entry, which arrives the same way.
+- **Gap fixed (js/core.js `watchNoticeUpdates`):** notices (the approval/rejection messages) were read only at sign-in, so the inbox, unread count and Overview tasks stayed stale until a reload. They are now live, and a new message shows the pop-up immediately. No rules change. Asset version core 18. Checked: syntax. **Not run:** live Firebase.
+- **Not live (still refreshed at sign-in or on the screen's own actions):** certificates, member list, governing documents.
+
+## v18e (2026-12-06) - New pages open at the top instead of sliding up
+- **Cause:** the stylesheet sets `scroll-behavior:smooth`, so `scrollTo(0,0)` after opening a page animated upwards from the old scroll position.
+- **Fix:** new `jumpTop()` in `js/core.js` jumps to the top instantly (it briefly switches smooth scrolling off and restores it). All 15 `scrollTo(0,0)` calls (page changes, back button, NowPay steps, voting, polls and others) now use it. Nothing else changed; smooth scrolling elsewhere is untouched. Asset versions raised for the 9 files. Checked: syntax. **Not run:** real phone.
+
+## v18d (2026-12-06) - "Confirmed payments" heading is gold
+- `js/nowpay.js`: the Payment Journey heading was being darkened by the portal's global heading colour; it now forces gold (#EDBB4A). Asset version nowpay 19.
+
 ## v18c (2026-12-06) - Audit log records the rejection reason
 - `js/shared.js` `rv()`: the `financialAudit` line for a rejection now includes the CFO's reason (and the amount for NowPay). The reason is still kept off the ledger entry (`reviewNote`) so it does not show in leadership workspaces; it is in the audit log (readable by the CFO, Auditor and Administrator) and in the member's own notice. No rules change. Asset version shared 16. Checked: syntax. **Not run:** a real rejection.
 
