@@ -488,6 +488,8 @@ async function nowPayReconcile(rows){
   try{
    const ex=await db.collection('entries').doc(eid).get();
    if(ex.exists){nowPayEntries[eid]={id:eid,...ex.data()};continue}
+   // A ledger record the CFO deliberately deleted must not be mirrored back in.
+   const del=await db.collection('financialAudit').doc('delete_'+eid).get().catch(()=>null);if(del&&del.exists)continue;
    if(!isCfo()||r.status!=='awaiting_bank_payment'||!r.uid||!(Number(r.amount)>0)||!['subscription','saving','fine'].includes(r.category))continue;
    const when=r.createdAt&&r.createdAt.toMillis?new Date(r.createdAt.toMillis()+3*3600*1000):new Date(),date=when.toISOString().slice(0,10),
    b=db.batch(),ref=db.collection('entries').doc(eid);

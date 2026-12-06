@@ -50,7 +50,7 @@ function mem(){if(membersLoadError)setTimeout(()=>{try{runMemDiag()}catch(e){}},
 /* Search: every typed word must appear somewhere in the member's name, greeting name, email or membership number (any order, any case). */
 const memHay=m=>((m.name||'')+' '+(m.greetName||'')+' '+(m.email||'')+' '+(m.membershipNumber||m.memberNumber||m.memberNo||'')).toLowerCase();
 function memRefresh(){const box=document.getElementById('memberList');if(box)box.innerHTML=memList()}
-function memList(){const terms=memberQuery.trim().toLowerCase().split(/\s+/).filter(Boolean),hay=memHay,list=Object.values(members).filter(m=>(memberStatus==='all'||m.status===memberStatus)&&(!terms.length||terms.every(t=>hay(m).includes(t)))).sort((a,b)=>(a.name||'').localeCompare(b.name||''));return list.map(m=>`<article class="member-admin-card"><div class="member-admin-title"><div><b>${esc(m.name||'Unnamed member')}</b><div class="s">${esc(m.email||'No email recorded')} · ${esc(m.id)}</div></div><span class="bd ${m.status==='active'?'approved':m.status==='suspended'?'rejected':''}">${esc(m.status||'unknown')}</span></div><div class="admin-edit-grid"><label>Membership status<select id="s${m.id}">${['pending','active','suspended'].map(x=>`<option value="${x}" ${m.status===x?'selected':''}>${x[0].toUpperCase()+x.slice(1)}</option>`).join('')}</select></label><label>Assigned role<select id="r${m.id}">${['member','cfo','secretary','auditor','cio','committee'].map(x=>`<option value="${x}" ${m.role===x?'selected':''}>${x.toUpperCase()}</option>`).join('')}${!['member','cfo','secretary','auditor','cio','committee'].includes(m.role)?`<option selected value="${esc(m.role)}">${esc(m.role)}</option>`:''}</select></label><label>Greeting name (English name)<input id="g${m.id}" maxlength="60" placeholder="e.g. Judith Praise" value="${esc(m.greetName||'')}" autocomplete="off"></label><label>Membership commencement<input id="j${m.id}" type="date" value="${m.joinedAt&&m.joinedAt.toDate?m.joinedAt.toDate().toISOString().slice(0,10):''}"></label></div><div class="admin-member-actions"><button class="p" onclick="sv('${m.id}')">Save changes</button><button onclick="roeView('${m.id}')">View signed ROE</button><button onclick="roeView('${m.id}',1)">Download ROE</button><button onclick="kinView('${m.id}')">Next-of-kin record</button></div></article>`).join('')||'<p class="s">No members match these filters.</p>'}
+function memList(){const terms=memberQuery.trim().toLowerCase().split(/\s+/).filter(Boolean),hay=memHay,list=Object.values(members).filter(m=>(memberStatus==='all'||m.status===memberStatus)&&(!terms.length||terms.every(t=>hay(m).includes(t)))).sort((a,b)=>(a.name||'').localeCompare(b.name||''));return list.map(m=>`<article class="member-admin-card"><div class="member-admin-title"><div><b>${esc(m.name||'Unnamed member')}</b><div class="s">${esc(m.email||'No email recorded')} · ${esc(m.id)}</div></div><span class="bd ${m.status==='active'?'approved':m.status==='suspended'?'rejected':''}">${esc(m.status||'unknown')}</span></div><div class="admin-edit-grid"><label>Membership status<select id="s${m.id}">${['pending','active','suspended'].map(x=>`<option value="${x}" ${m.status===x?'selected':''}>${x[0].toUpperCase()+x.slice(1)}</option>`).join('')}</select></label><label>Assigned role<select id="r${m.id}">${['member','cfo','secretary','auditor','cio','committee'].map(x=>`<option value="${x}" ${m.role===x?'selected':''}>${x.toUpperCase()}</option>`).join('')}${!['member','cfo','secretary','auditor','cio','committee'].includes(m.role)?`<option selected value="${esc(m.role)}">${esc(m.role)}</option>`:''}</select></label><label>Greeting name (English name)<input id="g${m.id}" maxlength="60" placeholder="e.g. Judith Praise" value="${esc(m.greetName||'')}" autocomplete="off"></label><label>Membership commencement<input id="j${m.id}" type="date" value="${m.joinedAt&&m.joinedAt.toDate?m.joinedAt.toDate().toISOString().slice(0,10):''}"></label></div><div class="admin-member-actions"><button class="p" onclick="sv('${m.id}')">Save changes</button><button onclick="roeView('${m.id}')">View signed ROE</button><button onclick="roeView('${m.id}',1)">Download ROE</button><button onclick="kinView('${m.id}')">Next-of-kin record</button>${memberDeletable(m)?`<button class="danger" onclick="adminDeleteMember('${m.id}')">Delete member…</button>`:''}</div></article>`).join('')||'<p class="s">No members match these filters.</p>'}
 function normaliseOfficialName(v){return String(v||'').trim().replace(/\s+/g,' ').toLocaleUpperCase('en');}
 async function getSignedOfficialRoe(member,title){
  if(!member||member.status!=='active')throw new Error(title+' must have an active member record.');
@@ -96,3 +96,52 @@ async function revoke(id){
 
 async function runMemDiag(){const el=document.getElementById('memDiag');if(!el||!U)return;try{await U.reload();const t=await U.getIdTokenResult(true);el.textContent='Signed in as: '+(U.email||'?')+' | Verified in account: '+(U.emailVerified?'YES':'NO')+' | Verified in sign-in token: '+(t.claims.email_verified===true?'YES':'NO')+' | Token email: '+(t.claims.email||'none')+(U.emailVerified&&t.claims.email_verified===true&&(t.claims.email||'').toLowerCase()===ADMIN?' | Sign-in looks correct; the published firestore.rules differ from this project.':'');}catch(e){el.textContent='Could not check: '+(e&&e.code||e);}}
 async function sendAdminVerify(){const el=document.getElementById('memDiag');try{await U.sendEmailVerification();if(el)el.textContent='Verification email sent to '+U.email+'. Open the link in it, then sign out, sign in again and tap Re-check.';}catch(e){if(el)el.textContent='Could not send: '+(e&&e.code||e);}}
+
+
+/* ===== Administrator: delete a member and ALL their records =====
+   Plan first (read everything that belongs to the member, abort on any read error), then confirm, then write a
+   memberDeletions/{uid} log, delete the records in batches and delete members/{uid} LAST. If it is interrupted the member
+   still exists and the action can simply be repeated. financialAudit (the CFO's append-only audit trail) is never deleted. */
+const MEMBER_BY_UID=[['entries','uid','Financial records & attendance/reading entries'],['nowPayJourneys','uid','NowPay payment journeys'],['nowPayTxnIds','uid','NowPay transaction IDs'],['notices','uid','Notices'],['apologies','uid','Apologies'],['acks','uid','Acknowledgements / ROE records'],['reviews','uid','Reviews'],['certs','uid','Certificates'],['suggestions','uid','Suggestions'],['responses','uid','Survey responses'],['checkins','uid','Check-ins'],['ballots','uid','Meeting ballots'],['pollBallots','uid','Poll ballots'],['votes','uid','Votes'],['businessProposals','uid','Business proposals'],['posts','uid','Community posts'],['circleMembers','uid','Circle memberships'],['circlePosts','uid','Circle posts'],['reactions','uid','Reactions'],['pushTokens','uid','Notification tokens'],['auditQuestions','askedBy','Financial questions asked']];
+const MEMBER_BY_EITHER=[['messages','from','to','Private messages'],['intros','from','to','Introductions'],['transfers','sellerUid','buyerUid','Share transfers']];
+const MEMBER_BY_ID=[['submissions','Signed Rules of Engagement form'],['nextOfKin','Next-of-kin record'],['profiles','Directory profile'],['professionalDevelopment','Professional development'],['shareConversionBalances','Share-conversion balance'],['roster','Roster entry'],['accessRequests','Access request']];
+function memberDeletable(m){return !!m&&me&&me.role==='admin'&&m.id!==U.uid&&String(m.email||'').toLowerCase()!==ADMIN&&m.role!=='admin'}
+async function memberDeletionPlan(uid){
+ const refs=new Map(),counts={},add=(label,docs)=>{docs.forEach(d=>{refs.set(d.ref.path,d.ref)});if(docs.length)counts[label]=(counts[label]||0)+docs.length};
+ const rd=async(label,q)=>{try{return await q.get()}catch(e){throw new Error('Could not read '+label+' ('+(e.code||e.message)+'). Nothing was deleted. Publish the latest firestore.rules and try again.')}};
+ let entriesSnap=null,certSnap=null;
+ for(const [c,f,label] of MEMBER_BY_UID){const sn=await rd(label,db.collection(c).where(f,'==',uid));if(c==='entries')entriesSnap=sn;if(c==='certs')certSnap=sn;add(label,sn.docs)}
+ for(const [c,f1,f2,label] of MEMBER_BY_EITHER){const a=await rd(label,db.collection(c).where(f1,'==',uid)),b=await rd(label,db.collection(c).where(f2,'==',uid)),seen=new Set();add(label,[...a.docs,...b.docs].filter(d=>!seen.has(d.id)&&seen.add(d.id)))}
+ for(const [c,label] of MEMBER_BY_ID){const d=await rd(label,db.collection(c).doc(uid));if(d.exists)add(label,[d])}
+ const polls=await rd('Attendance poll answers',db.collection('attendancePolls'));
+ for(const p of polls.docs){const d=await rd('Attendance poll answers',p.ref.collection('answers').doc(uid));if(d.exists)add('Attendance poll answers',[d])}
+ for(const c of certSnap.docs)for(const sg of ['chairperson','secretary']){const d=await rd('Certificate signatures',db.collection('certificateSignatures').doc(c.id).collection('signatures').doc(sg));if(d.exists)add('Certificate signatures',[d])}
+ const fin={saving:0,subscription:0,share:0,fine:0,dividend:0};
+ entriesSnap.docs.forEach(d=>{const e=d.data();if(e.status==='approved'&&e.type in fin)fin[e.type]+=e.type==='share'?(Number(e.shares)||0):(Number(e.amount)||0)});
+ return {refs:[...refs.values()],counts,fin};
+}
+async function adminDeleteMember(id){
+ try{
+  if(me.role!=='admin'||(U.email||'').toLowerCase()!==ADMIN||!U.emailVerified)return alert('Only the verified administrative email can delete members.');
+  const m=members[id];if(!m)return alert('This member could not be found. The list will refresh.');
+  if(!memberDeletable(m))return alert('The Administrator account cannot be deleted from here.');
+  const btn=document.activeElement;if(btn&&btn.tagName==='BUTTON')btn.disabled=true;
+  let plan;try{plan=await memberDeletionPlan(id)}finally{if(btn&&btn.tagName==='BUTTON')btn.disabled=false}
+  const total=plan.refs.length+1,lines=Object.entries(plan.counts).map(([k,v])=>'  • '+k+': '+v).join('\n')||'  • (no other records)';
+  let msg='PERMANENTLY delete '+(m.name||'this member')+' ('+(m.email||id)+') and ALL their records?\n\n'+lines+'\n  • Member account record\n\nTotal: '+total+' record(s).';
+  if(['cfo','secretary','auditor','cio','committee'].includes(m.role))msg+='\n\nWARNING: this member currently holds the role '+String(m.role).toUpperCase()+'.';
+  msg+='\n\nThis cannot be undone. The CFO financial audit trail is kept. A removal log (name, counts and approved financial totals) is kept for accountability. The person is signed out if online. Their sign-in account itself is not deleted.';
+  if(!confirm(msg))return;
+  const reason=prompt('Reason for deleting this member (at least 5 characters). It is kept in the removal log:');
+  if(reason===null)return;if(reason.trim().length<5)return alert('Please give a reason of at least 5 characters.');
+  const word=prompt('Type DELETE (capital letters) to confirm the permanent deletion of '+(m.name||'this member')+'.');
+  if(word!=='DELETE')return alert('Deletion cancelled. Nothing was deleted.');
+  const logRef=db.collection('memberDeletions').doc(id),ex=await logRef.get();
+  if(!ex.exists){const rec={uid:id,name:String(m.name||'').slice(0,120),email:String(m.email||'').slice(0,200),role:String(m.role||''),status:String(m.status||''),counts:plan.counts,financial:plan.fin,reason:reason.trim().slice(0,300),deletedBy:U.uid,deletedAt:TS()};if(m.membershipNumber)rec.membershipNumber=String(m.membershipNumber);await logRef.set(rec)}
+  for(let i=0;i<plan.refs.length;i+=400){const b=db.batch();plan.refs.slice(i,i+400).forEach(r=>b.delete(r));await b.commit()}
+  await db.collection('members').doc(id).delete();
+  delete members[id];
+  await refresh();render();
+  alert((m.name||'The member')+' and '+plan.refs.length+' related record(s) were deleted.');
+ }catch(e){console.error('Member deletion failed:',e);alert('Deletion did not finish: '+(e.message||e)+'\n\nThe member still exists if the last step did not run. You can repeat the action safely.')}
+}
