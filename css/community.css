@@ -204,3 +204,14 @@
 #app .cx .cx-fresh{display:flex;align-items:center;gap:10px;margin:14px 0 0;padding:12px 14px;border-radius:16px;background:#E1E9F7;border:1px solid #C9D6F2;color:#062B72;font-size:13.5px}
 #app .cx .cx-fresh b{display:grid;place-items:center;flex:none;min-width:26px;height:26px;padding:0 8px;border-radius:99px;background:#0D3990;color:#fff;font-size:13px}
 #app .cx .cx-newchip{display:inline-block;flex:none;padding:3px 10px;border-radius:99px;background:#0D3990;color:#fff;font-size:12px;font-weight:800}
+
+/* CFO home (same plan as Community): key-figure cards and governance note */
+#app .portal-content .vc.cx .cx-figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#app .portal-content .vc.cx .cx-fig{display:flex;flex-direction:column;gap:4px;min-width:0;padding:14px 14px 13px;border:1px solid #E1E9F7;border-radius:20px;background:#fff;box-shadow:0 1px 2px rgba(6,43,114,.05),0 8px 22px rgba(6,43,114,.07)}
+#app .portal-content .vc.cx .cx-fig-l{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#8A5F0E}
+#app .portal-content .vc.cx .cx-fig-v{display:block;font-size:21px;line-height:1.15;font-weight:800;color:#062B72;overflow-wrap:anywhere}
+#app .portal-content .vc.cx .cx-fig-v small{display:block;margin-bottom:1px;font-size:11px;font-weight:700;letter-spacing:.06em;color:#56688A}
+#app .portal-content .vc.cx .cx-fig-n{font-size:12.5px;line-height:1.35;color:#56688A}
+#app .portal-content .vc.cx .cx-note{margin:22px 4px 6px;font-size:12.5px;line-height:1.5;color:#56688A}#app .portal-content .vc.cx .cx-note b{color:#062B72}
+@media(prefers-color-scheme:dark){#app .portal-content .vc.cx .cx-fig{background:#0b2a63;border-color:#1b3c82}#app .portal-content .vc.cx .cx-fig-v{color:#F3F6FD}#app .portal-content .vc.cx .cx-fig-n,#app .portal-content .vc.cx .cx-fig-v small,#app .portal-content .vc.cx .cx-note{color:#9aa7bb}#app .portal-content .vc.cx .cx-note b{color:#F3F6FD}}
+@media(max-width:350px){#app .portal-content .vc.cx .cx-figs{gap:10px}#app .portal-content .vc.cx .cx-fig-v{font-size:18px}}

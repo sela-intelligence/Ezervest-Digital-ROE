@@ -2248,3 +2248,9 @@ body:has(#app .portal-layout){background:var(--mv-bg)!important;font-family:-app
 #app .mv-pending b{display:block;font-size:14px;color:#7a5200}
 #app .mv-pending small{display:block;margin-top:2px;font-size:12.5px;line-height:1.45;color:#8a6a1f}
 #app .mv-pend-dot{flex:none;width:10px;height:10px;border-radius:50%;background:#C89021;box-shadow:0 0 0 4px #f6e7bd}
+
+.mv-join{display:inline-block;margin:4px 6px 0 0;padding:7px 14px;border-radius:999px;background:var(--mv-navy,#062B72);color:#fff!important;font-size:13px;font-weight:650;text-decoration:none;line-height:1.2;-webkit-tap-highlight-color:transparent}.mv-join:hover,.mv-join:active{background:var(--mv-gold,#C89021);color:#062B72!important}
+
+.ck-card{border:1.5px solid var(--mv-gold,#C89021)}.ck-card h2{margin:2px 0 8px}.ck-card input[type=time]{width:100%;max-width:200px;font-size:18px;padding:10px 12px;margin:6px 0}
+.ck-chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}.ck-chips button{padding:7px 12px;border-radius:999px;font-size:13px;background:var(--mv-soft,#F3F6FD);color:var(--mv-navy,#062B72);border:1px solid var(--mv-line,#E6EDFB)}
+.ck-ok{color:var(--mv-good,#1D7A4D);font-weight:650}.ck-pct{font-weight:700;white-space:nowrap}#ckTable input[type=time]{width:112px;padding:6px 8px}
