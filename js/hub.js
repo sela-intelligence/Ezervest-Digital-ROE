@@ -160,7 +160,7 @@ function secMeetingsPage(){
  const upcoming=events.filter(e=>e.start&&e.start.toDate&&e.start.toDate()>new Date()).sort((a,b)=>a.start.toDate()-b.start.toDate());
  return `<div class="hb-page">${hbBack('OFFICE OF THE SECRETARY','Meetings','Upcoming meetings and the tools to prepare them.')}
 ${hbLinks([['schedule','⏱','Schedule & send','Set date, time, venue and member alerts'],['agenda','☰','Meeting agendas','Prepare and share agendas'],['secretaryAttendance','☑','Attendance register','Record who attended'],['cal','▦','Calendar','All meetings and events']])}
-${hbCard('Next scheduled meetings','',upcoming.length?upcoming.slice(0,8).map(e=>hbRow(esc(e.title),hbWhen(e)+' · '+esc(e.location||'Venue to be confirmed'))).join(''):hbEmpty('No upcoming meetings are scheduled.'),upcoming.length)}</div>`;
+${hbCard('Next scheduled meetings','',upcoming.length?upcoming.slice(0,8).map(e=>hbRow(esc(e.title),hbWhen(e)+' · '+(e.location?meetWhere(e.location):'Venue to be confirmed'))).join(''):hbEmpty('No upcoming meetings are scheduled.'),upcoming.length)}</div>`;
 }
 
 /* ---------- Auditor ---------- */

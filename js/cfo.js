@@ -302,22 +302,26 @@ function cfoData(){
 }
 function cfoBack(title,sub){cfoEnsureStyles();return `<div class="cfo-subhead"><button type="button" class="cfo-back" onclick="goTab('dash')" aria-label="Back to Finance home"><span aria-hidden="true">←</span> Finance home</button></div><section class="cfo-hero cfo-hero-new cfo-hero-sub"><div><span class="eyebrow">EZERVEST · OFFICE OF THE CFO</span><h2>${title}</h2><p>${sub}</p></div></section>`;}
 function cfoLink(id,icon,title,desc,badge,alert){return `<button class="cfo-nav-card" type="button" aria-label="Open ${title}" onclick="goTab('${id}')"><span class="cfo-nav-icon" aria-hidden="true">${icon}</span><span class="cfo-nav-copy"><b>${title}</b><small>${desc}</small></span><span class="cfo-nav-end">${badge?`<em class="${alert?'is-alert':''}">${badge}</em>`:'<i aria-hidden="true">→</i>'}</span></button>`;}
+/* CFO home: same dashboard plan as Community (hero + status line, one featured tile, grouped two-column tiles). */
+const CF_TI={
+ actions:CM_SVG('<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.4"/>'),
+ ops:CM_SVG('<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10.5h18M15.5 15h2.5"/>'),
+ treasury:CM_SVG('<path d="M3 9.5L12 4l9 5.5M5.5 10.5v7M9.8 10.5v7M14.2 10.5v7M18.5 10.5v7M3 20h18"/>'),
+ plan:CM_SVG('<path d="M7 3.5h7l4 4V20.5H7z"/><path d="M14 3.5V8h4M9.5 13h5M9.5 16.5h5"/>'),
+ perf:CM_SVG('<path d="M3.5 17l6-6 4 4 7-8"/><path d="M15.5 7h5v5"/>'),
+ recent:CM_SVG('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>')
+};
 function cfoDash(){
- cfoEnsureStyles();const d=cfoData(),h=d.now.getHours(),greet=h<12?'morning':h<17?'afternoon':'evening';
- const money=v=>NF(v).replace(/^UGX\s*/,''),kpi=(icon,label,value,note,n,plain)=>`<article class="ez-kpi kpi-${n}"><div class="ez-kpi-head"><span class="ez-kpi-icon" aria-hidden="true">${icon}</span><span class="ez-kpi-label">${label}</span></div><div class="ez-kpi-value">${plain?'':'<small class="ez-kpi-cur">UGX</small>'}<span>${value}</span></div><div class="ez-kpi-note">${note}</div></article>`;
- let ti=0;const tile=(id,icon,title,stat,caption,flag)=>`<div class="ez-tile tone-${++ti}" role="button" tabindex="0" aria-label="Open ${title} dashboard" onclick="goTab('${id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();goTab('${id}')}"><div class="ez-tile-top"><span class="ez-tile-icon" aria-hidden="true">${icon}</span>${flag?`<em class="ez-tile-flag">${flag}</em>`:''}</div><div class="ez-tile-body"><span class="ez-tile-title">${title}</span><strong class="ez-tile-stat">${stat}</strong><small class="ez-tile-cap">${caption}</small></div><div class="ez-tile-foot"><span class="ez-tile-go" aria-hidden="true">→</span></div></div>`;
- return `<section class="cfo-hero cfo-hero-new cfo-hero-slim"><div><h2>Good ${greet}, ${esc((me.name||'CFO').split(' ')[0])}</h2></div></section>
- <section class="ez-kpis" aria-label="Key figures">${kpi('▥','Approved savings',money(d.total('saving')),NF(d.monthSavings)+' this month',1)}${kpi('◫','Subscriptions',money(d.total('subscription')),'Approved records',2)}${kpi('◇','Share units',d.shareUnits.toLocaleString('en-US'),'Approved transactions',3,1)}${kpi('♙','Active members',d.active.length.toLocaleString('en-US'),'Current membership',4,1)}</section>
- <div class="cfo-dash-label"><span class="eyebrow">YOUR DASHBOARDS</span></div>
- <section class="ez-dgrid">
-  ${tile('cfoActions','!','Action centre',d.openCount+' open','Approvals and follow-ups',d.openCount?d.openCount+' to do':'')}
-  ${tile('cfoOps','＋','Transactions',d.pending.length+' pending','Record and approve payments',d.pending.length?'Review':'')}
-  ${tile('cfoTreasury','▣','Members & treasury',d.cashAccounts?NF(d.cashTotal):'No balances','Statements, cash, transfers',d.unresolvedRecon.length?d.unresolvedRecon.length+' issues':'')}
-  ${tile('cfoPlanning','◫','Planning & reports','4 tools','Budgets, dividends, exports','')}
-  ${tile('cfoPerf','↗','Performance',NF(d.monthSavings),'Savings trend and contributions',d.noSavings.length?d.noSavings.length+' due':'')}
-  ${tile('cfoActivity','▤','Recent activity',d.recent.length+' records','Latest transactions','')}
- </section>
- <p class="cfo-governance-note"><b>Financial governance</b> — A portal approval confirms the member ledger entry. Bank settlement must be independently verified; the cash position and reconciliation tools record that separate control.</p>`;
+ cfoEnsureStyles();const d=cfoData(),h=d.now.getHours(),greet=h<12?'morning':h<17?'afternoon':'evening',first=esc((me.name||'CFO').split(' ')[0]);
+ const money=v=>NF(v).replace(/^UGX\s*/,''),n=d.openCount,plural=(k,w)=>k+' '+w+(k===1?'':'s');
+ const fig=(label,value,note,cur)=>`<article class="cx-fig"><span class="cx-fig-l">${label}</span><b class="cx-fig-v">${cur?'<small>UGX</small>':''}${value}</b><span class="cx-fig-n">${note}</span></article>`;
+ const parts=[d.pending.length&&plural(d.pending.length,'approval'),d.questions.length&&plural(d.questions.length,'question'),d.transferQueue.length&&plural(d.transferQueue.length,'transfer')].filter(Boolean);
+ return `<div class="vc cm cx cx-home cx-cfo"><div class="cx-hero"><h2>Good ${greet}, ${first}</h2><p><span class="cx-dot${n?' n':''}" aria-hidden="true">${n||'✓'}</span>${n?plural(n,'thing')+' need your attention.':'Nothing needs your decision today.'}</p></div>
+${cmTile('wide','feat',CF_TI.actions,'Action centre',n?(parts.length?parts.join(' · '):'Approvals and follow-ups'):'Approvals and follow-ups',n,"goTab('cfoActions')")}
+<h3 class="cx-grp">Key figures</h3><div class="cx-figs" aria-label="Key figures">${fig('Approved savings',money(d.total('saving')),NF(d.monthSavings)+' this month',1)}${fig('Subscriptions',money(d.total('subscription')),'Approved records',1)}${fig('Share units',d.shareUnits.toLocaleString('en-US'),'Approved transactions')}${fig('Active members',d.active.length.toLocaleString('en-US'),'Current membership')}</div>
+<h3 class="cx-grp">Money</h3><div class="cx-grid">${cmTile('','navy',CF_TI.ops,'Transactions',d.pending.length?plural(d.pending.length,'pending record'):'Record and approve payments',d.pending.length,"goTab('cfoOps')")}${cmTile('','navy',CF_TI.treasury,'Members &amp; treasury',d.cashAccounts?NF(d.cashTotal):'Statements, cash, transfers',d.unresolvedRecon.length,"goTab('cfoTreasury')")}</div>
+<h3 class="cx-grp">Reports</h3><div class="cx-grid">${cmTile('','gold',CF_TI.plan,'Planning &amp; reports','Budgets, dividends, exports',0,"goTab('cfoPlanning')")}${cmTile('','gold',CF_TI.perf,'Performance',d.noSavings.length?plural(d.noSavings.length,'member')+' due this month':NF(d.monthSavings)+' this month',d.noSavings.length,"goTab('cfoPerf')")}${cmTile('wide','gold',CF_TI.recent,'Recent activity',plural(d.recent.length,'record')+' · latest transactions',0,"goTab('cfoActivity')")}</div>
+<p class="cx-note"><b>Read-only dashboard</b> — figures are generated from authorised records and cannot be edited here.<br><b>Financial governance</b> — A portal approval confirms the member ledger entry. Bank settlement must be independently verified; the cash position and reconciliation tools record that separate control.</p></div>`;
 }
 function cfoActionsPage(){
  const d=cfoData(),task=(icon,title,copy,tab,label)=>`<div class="cfo-task cfo-task-warn"><div class="cfo-task-icon">${icon}</div><div class="cfo-task-body"><b>${title}</b><p>${copy}</p></div><button class="p" onclick="goTab('${tab}')">${label}</button></div>`,a=[];

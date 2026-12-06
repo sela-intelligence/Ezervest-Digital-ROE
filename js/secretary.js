@@ -150,7 +150,7 @@ async function notifyCfoFine(uid,key){
 function exportAbsences(key){csv([['Member','Present','Excused','Unexcused absent','Not marked','Unexcused dates'],...absenceStats(key).map(r=>[r.m.name,r.present,r.excused,r.absent,r.notRecorded,r.dates.join(' ')])],'Ezervest_Absence_Report_'+key+'.csv')}
 function meetingText(e){const ag=agendaOf(e.id),items=ag&&ag.status==='published'?ag.items:null;return 'EZERVEST — MEETING NOTICE\n\n📅 '+e.title+'\n🕗 '+evLong(e)+(e.location?'\n📍 '+e.location:'')+(e.note?'\n\n'+e.note:'')+(items?'\n\nAgenda:\n'+items.map((x,i)=>(i+1)+'. '+x.t+(x.o?' ('+x.o+')':'')).join('\n'):'')+'\n\nPlease attend. If you cannot, send your apology in the portal (Calendar) before the meeting.\n— Secretary, Ezervest'}
 function scheduleText(list){return 'EZERVEST — MEETING SCHEDULE\n\n'+(list.length?list.map((e,i)=>(i+1)+'. '+evShort(e)+' EAT — '+e.title+(e.location?' ('+e.location+')':'')).join('\n'):'No meetings are scheduled yet.')+'\n\nFull details and apologies: Ezervest portal › Calendar.\n— Secretary, Ezervest'}
-function waOpen(text){window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank','noopener')}
+function waOpen(text){waShare(text)}
 async function copyText(text,msgId){try{await navigator.clipboard.writeText(text);note(msgId,'Copied. Paste it into WhatsApp.',1)}catch(e){note(msgId,'Could not copy on this device.')}}
 /* One short inbox notice to every active member, plus (optionally) a full announcement on every Overview. */
 async function notifyAllMembers(title,body,annTitle,annBody){

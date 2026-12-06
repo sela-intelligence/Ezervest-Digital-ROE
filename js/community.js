@@ -69,6 +69,16 @@ function cmRegister(){
  if(roster.some(r=>r.id===U.uid&&r.name===me.name))return;
  db.collection('roster').doc(U.uid).set({name:me.name,updatedAt:TS()}).then(()=>{if(!roster.some(r=>r.id===U.uid))roster=[...roster,{id:U.uid,name:me.name}]}).catch(()=>{cmRegd=''});
 }
+/* Lists every ACTIVE member in the roster (officers/Administrator only, once per sign-in), so members can message people who have never opened Community. */
+let rosterTried='';
+async function rosterBackfill(){
+ try{
+  if(!U||!me||rosterTried===U.uid||!['admin','cfo','secretary','auditor','cio'].includes(me.role))return;
+  rosterTried=U.uid;
+  const have=new Map(roster.map(r=>[r.id,r.name])),need=Object.values(members||{}).filter(m=>m&&m.id&&m.id!==U.uid&&m.status==='active'&&m.role!=='admin'&&m.name&&have.get(m.id)!==m.name);
+  for(let i=0;i<need.length;i+=10){const b=db.batch();need.slice(i,i+10).forEach(m=>b.set(db.collection('roster').doc(m.id),{name:m.name,updatedAt:TS()}));await b.commit();need.slice(i,i+10).forEach(m=>{roster=[...roster.filter(r=>r.id!==m.id),{id:m.id,name:m.name}]})}
+ }catch(e){console.warn('Member roster update skipped:',e&&e.code||e)}
+}
 function com(){
  cmRegister();
  if(cmUid!==U.uid){cmUid=U.uid;cmTab='home';cmFilter='all';cmFlash='';cmD={bt:'',ba:'',rt:'',rb:'',x:{}};cmOpen='';cmReply='';cmCircle='';cmCNew=false;cmThread='';cmNew=false;cmCmp='';cmJi=-1;cmJc=''}else if(!cmNoSave)cmSave();
@@ -392,7 +402,7 @@ function cmConvList(){
 }
 function cmPeopleList(q){
  q=(q||'').toLowerCase().trim();const l=cmPeople().filter(p=>!q||p.name.toLowerCase().includes(q));
- return l.length?l.map(p=>`<button type="button" class="cc-conv" onclick="cmOpenT('${p.id}')">${cmAv(p.name)}<span><b>${esc(p.name)}</b><small>Send a private message</small></span></button>`).join(''):'<p class="vc-empty">No members found. Members appear here after they have opened Community once.</p>';
+ return l.length?l.map(p=>`<button type="button" class="cc-conv" onclick="cmOpenT('${p.id}')">${cmAv(p.name)}<span><b>${esc(p.name)}</b><small>Send a private message</small></span></button>`).join(''):'<p class="vc-empty">No members found.</p>';
 }
 function cmBubbles(){
  const c=cmConvs().find(x=>x.id===cmThread);
