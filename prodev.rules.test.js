@@ -35,6 +35,16 @@ describe('Professional development rules', () => {
     skills: [{ name: 'Excel', level: 5, category: 'Technical' }],
     purpose: { change: 'Poverty', plan: 'Teach savings', careerLink: 'I am an accountant', started: 'not_started', delay: 'Time', support: 'Mentoring' },
     updatedAt: serverTimestamp() })));
+  it('active member can save up to 5 referees but not 6', async () => {
+    const ref1 = { name: 'A B', occupation: 'Manager', phone: '0700000000', email: 'a@b.com' };
+    await assertSucceeds(setDoc(ref(db('mem2'), 'mem2'), { resume: { referees: [ref1] }, updatedAt: serverTimestamp() }));
+    await assertFails(setDoc(ref(db('mem2'), 'mem2'), { resume: { referees: [ref1, ref1, ref1, ref1, ref1, ref1] }, updatedAt: serverTimestamp() }));
+  });
+  it('active member can save up to 20 career stages but not 21', async () => {
+    const st = { title: 'ACCA', date: '2028-01-01', note: 'Level 2' };
+    await assertSucceeds(setDoc(ref(db('mem2'), 'mem2'), { pathway: { currentRole: 'A', targetRole: 'B', stages: [st, st] }, updatedAt: serverTimestamp() }));
+    await assertFails(setDoc(ref(db('mem2'), 'mem2'), { pathway: { stages: Array(21).fill(st) }, updatedAt: serverTimestamp() }));
+  });
   it('pending member cannot save', async () => assertFails(setDoc(ref(db('pen1'), 'pen1'), { skills: [], updatedAt: serverTimestamp() })));
   it('cannot write to another member record', async () => assertFails(setDoc(ref(db('mem2'), 'mem1'), { skills: [], updatedAt: serverTimestamp() })));
   it('rejects unknown top-level and nested fields', async () => {

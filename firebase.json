@@ -29,7 +29,10 @@
       "*.zip",
       "*.test.js",
       "**/*.test.js",
-      "*.github-CODEOWNERS"
+      "*.github-CODEOWNERS",
+      "_archive/**",
+      "REVIEW_REPORT.md",
+      "functions/**"
     ],
     "cleanUrls": true,
     "headers": [
@@ -51,6 +54,14 @@
           {
             "key": "Permissions-Policy",
             "value": "camera=(), microphone=(), geolocation=()"
+          },
+          {
+            "key": "Strict-Transport-Security",
+            "value": "max-age=31536000; includeSubDomains"
+          },
+          {
+            "key": "Content-Security-Policy-Report-Only",
+            "value": "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://firebasestorage.googleapis.com; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://firebasestorage.googleapis.com; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
           }
         ]
       }
@@ -73,5 +84,11 @@
     "ui": {
       "enabled": false
     }
-  }
+  },
+  "functions": [
+    {
+      "source": "functions",
+      "codebase": "default"
+    }
+  ]
 }

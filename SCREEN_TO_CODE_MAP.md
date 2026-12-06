@@ -19,6 +19,8 @@ Which function draws each screen, and which file it is in. (Search the function 
 | admin, cfo, secretary, cio | Polls & elections (set up, release, close) | `polls` | `pollsEntry()` -> `vtPollManageView()` | `js/polls.js` |
 | all roles | Community dashboard home (tiles) | `com` | `com()` -> `cmHome()` | `js/community.js` |
 | all roles | Community pages (each tile opens one; back button returns home) | `com` | `cmToday()`, `cmBook()`, `cmRefl()`, `cmCirc()`, `cmMsg()`, `cmJourney()`, `cmMe()` | `js/community.js` |
+| all roles | Resolutions & actions (read-only: actions, agendas, resolutions register) | `resView` | `resolutionsViewPage()` | `js/secview.js` |
+| all roles | Calendar: published agenda under each meeting | `cal` | `calAgenda()` | `js/secview.js` |
 | member | Knowledge library | `lib` | `lib()` | `js/member.js` |
 | member | Voice (Suggestions & surveys: tabs Surveys / Suggestion box) | `voice` | `voice()` | `js/voice.js` |
 | secretary, admin | Voice: reply to suggestions, New survey builder, survey results, Close survey | `voice` | `voice()` -> `vcSuggest()`, `vcSurveys()`, `vcBuilder()` | `js/voice.js` |

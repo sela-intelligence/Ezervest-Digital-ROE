@@ -1256,7 +1256,28 @@ service cloud.firestore {
         && request.resource.data.toName == get(/databases/$(database)/documents/members/$(request.resource.data.to)).data.name
         && request.resource.data.body is string && request.resource.data.body.size() >= 1 && request.resource.data.body.size() <= 500
         && request.resource.data.createdAt == request.time;
-      allow update, delete: if false;
+      // Receipts: only the recipient may add deliveredAt (their portal received it) and readAt (they opened it), each once.
+      // Nothing else on a message can ever change, and the sender cannot set either.
+      allow update: if activeNonAuditor() && resource.data.to == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['deliveredAt', 'readAt'])
+        && (!('deliveredAt' in request.resource.data.diff(resource.data).affectedKeys())
+            || (!('deliveredAt' in resource.data) && request.resource.data.deliveredAt == request.time))
+        && (!('readAt' in request.resource.data.diff(resource.data).affectedKeys())
+            || (!('readAt' in resource.data) && request.resource.data.readAt == request.time));
+      allow delete: if false;
+    }
+
+    // Push alert tokens (one document per device, id = the token). Owner only; a person signing in on a device takes it over.
+    // Read by the Cloud Function (admin SDK, bypasses rules) to wake the recipient's device.
+    match /pushTokens/{token} {
+      allow read: if signedIn() && resource.data.uid == request.auth.uid;
+      allow create, update: if activeNonAuditor()
+        && token.size() >= 20 && token.size() <= 400
+        && request.resource.data.keys().hasOnly(['uid', 'updatedAt'])
+        && request.resource.data.keys().hasAll(['uid', 'updatedAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
     }
 
     // Study circles: any member starts one, joins or leaves; only circle members post in its discussion.

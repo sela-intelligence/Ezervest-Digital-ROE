@@ -60,6 +60,51 @@ describe('Community rules', () => {
     await assertFails(deleteDoc(doc(db('bob'), 'messages', 'm1')));
   });
 
+  it('only the recipient can add delivered and read receipts, once each, and nothing else can change', async () => {
+    await env.withSecurityRulesDisabled(async ctx => {
+      for (const id of ['r1', 'r2', 'r3'])
+        await setDoc(doc(ctx.firestore(), 'messages', id), { from: 'bob', fromName: 'BOB', to: 'ann', toName: 'ANN', body: 'hi', createdAt: new Date() });
+    });
+    // recipient: delivered, then read
+    await assertSucceeds(updateDoc(doc(db('ann'), 'messages', 'r1'), { deliveredAt: serverTimestamp() }));
+    await assertSucceeds(updateDoc(doc(db('ann'), 'messages', 'r1'), { readAt: serverTimestamp() }));
+    // receipts are write-once
+    await assertFails(updateDoc(doc(db('ann'), 'messages', 'r1'), { deliveredAt: serverTimestamp() }));
+    await assertFails(updateDoc(doc(db('ann'), 'messages', 'r1'), { readAt: serverTimestamp() }));
+    // opening a message that was never marked delivered may set both at once
+    await assertSucceeds(updateDoc(doc(db('ann'), 'messages', 'r2'), { deliveredAt: serverTimestamp(), readAt: serverTimestamp() }));
+    // the sender cannot set receipts; a third member cannot either
+    await assertFails(updateDoc(doc(db('bob'), 'messages', 'r3'), { deliveredAt: serverTimestamp() }));
+    await assertFails(updateDoc(doc(db('bob'), 'messages', 'r3'), { readAt: serverTimestamp() }));
+    await assertFails(updateDoc(doc(db('eve'), 'messages', 'r3'), { readAt: serverTimestamp() }));
+    // client-chosen times, other fields, and mixed edits are refused
+    await assertFails(updateDoc(doc(db('ann'), 'messages', 'r3'), { deliveredAt: new Date() }));
+    await assertFails(updateDoc(doc(db('ann'), 'messages', 'r3'), { body: 'edited' }));
+    await assertFails(updateDoc(doc(db('ann'), 'messages', 'r3'), { deliveredAt: serverTimestamp(), body: 'edited' }));
+    await assertFails(updateDoc(doc(db('ann'), 'messages', 'r3'), { to: 'eve', readAt: serverTimestamp() }));
+    await assertFails(deleteDoc(doc(db('ann'), 'messages', 'r3')));
+    // pending recipient and auditor cannot add receipts
+    await assertFails(updateDoc(doc(db('pen'), 'messages', 'r3'), { deliveredAt: serverTimestamp() }));
+  });
+
+  it('push tokens: owner only, own uid, server time, takeover by the next person on a device, owner-only delete', async () => {
+    const T = 'tok_abcdefghijklmnopqrstuvwxyz_0123456789';
+    await assertSucceeds(setDoc(doc(db('ann'), 'pushTokens', T), { uid: 'ann', updatedAt: serverTimestamp() }));
+    await assertSucceeds(getDoc(doc(db('ann'), 'pushTokens', T)));
+    await assertFails(getDoc(doc(db('bob'), 'pushTokens', T)));
+    await assertFails(setDoc(doc(db('bob'), 'pushTokens', 'tok_other_abcdefghijklmnopqrstuvwxyz'), { uid: 'ann', updatedAt: serverTimestamp() }));
+    await assertFails(setDoc(doc(db('ann'), 'pushTokens', T), { uid: 'ann', updatedAt: new Date() }));
+    await assertFails(setDoc(doc(db('ann'), 'pushTokens', T), { uid: 'ann', updatedAt: serverTimestamp(), extra: 1 }));
+    await assertFails(setDoc(doc(db('ann'), 'pushTokens', 'short'), { uid: 'ann', updatedAt: serverTimestamp() }));
+    await assertFails(setDoc(doc(db('aud'), 'pushTokens', 'tok_aud_abcdefghijklmnopqrstuvwxyz'), { uid: 'aud', updatedAt: serverTimestamp() }));
+    await assertFails(setDoc(doc(db('pen'), 'pushTokens', 'tok_pen_abcdefghijklmnopqrstuvwxyz'), { uid: 'pen', updatedAt: serverTimestamp() }));
+    // shared phone: the next person to sign in takes the token over; the previous owner then loses access
+    await assertSucceeds(setDoc(doc(db('bob'), 'pushTokens', T), { uid: 'bob', updatedAt: serverTimestamp() }));
+    await assertFails(getDoc(doc(db('ann'), 'pushTokens', T)));
+    await assertFails(deleteDoc(doc(db('ann'), 'pushTokens', T)));
+    await assertSucceeds(deleteDoc(doc(db('bob'), 'pushTokens', T)));
+  });
+
   const C = (uid, extra) => ({ book: 'Atomic Habits', about: 'Habits', month: '2026-12', uid, name: uid.toUpperCase(), createdAt: serverTimestamp(), ...extra });
   it('member can start, join, post in and leave a study circle', async () => {
     await assertSucceeds(setDoc(doc(db('ann'), 'circles', 'c2'), C('ann')));
