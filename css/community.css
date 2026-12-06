@@ -316,7 +316,7 @@
 #app .cx .tz-chip{display:inline-block;padding:6px 13px;border-radius:99px;background:#EEF2F9;border:1px solid #E1E9F7;color:#4A5878;font-size:12.5px;font-weight:700;letter-spacing:.02em}
 #app .cx .tz-chip.g{background:#FBF3D9;border-color:#F1DFA0;color:#8A6A0E}
 #app .cx .tz-grid{display:grid;grid-template-columns:1fr;gap:6px;align-items:center;margin-top:6px}
-#app .cx .tz-tree{margin:12px auto 0;width:100%;max-width:340px;border-radius:22px;overflow:hidden;background:#fff;border:1px solid #E1E9F7;padding:0}
+#app .cx .tz-tree{margin:12px auto 0;width:100%;max-width:340px;border-radius:22px;overflow:hidden;background:linear-gradient(180deg,#EEF4FC,#F8FBFF);border:1px solid #E1E9F7;padding:6px 6px 0}
 #app .cx .tz-tree .tw-svg{display:block;width:100%;height:auto;max-width:none}
 #app .cx .tz-legend{display:flex;align-items:center;justify-content:center;gap:6px;margin:0;padding:8px 8px 10px;font-size:12px;color:#5A6885}
 #app .cx .tz-legend i{width:10px;height:10px;border-radius:50%;background:#E0A830;box-shadow:0 0 0 2px #fff,0 0 0 3px #F1DFA0}
