@@ -4,7 +4,15 @@
 
 </head><body>
 <header><img src="logo.jpg" alt="Ezervest"><div><b>EZERVEST</b><small>DIGITAL TWIN</small></div><div id="who"></div></header>
-<div id="toast" style="display:none;position:fixed;top:8px;left:8px;right:8px;z-index:9;background:#0D3990;color:#fff;border-radius:12px;padding:14px;box-shadow:0 6px 20px #0005"></div><main id="app"></main>
+<div id="toast" style="display:none;position:fixed;top:8px;left:8px;right:8px;z-index:9;background:#0D3990;color:#fff;border-radius:12px;padding:14px;box-shadow:0 6px 20px #0005"></div><main id="app"><div style="max-width:620px;margin:28px auto;padding:22px;text-align:center;color:#65728a">Loading Ezervest Member Portal…</div></main><script>
+window.__ezervestStartupError = function (message) {
+  var app = document.getElementById('app'); if (!app) return;
+  var safe = String(message || 'Startup did not complete').replace(/[&<>"']/g, function (c) { return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]); });
+  app.innerHTML = '<section style="max-width:620px;margin:28px auto;padding:22px;border:1px solid #e6c66f;border-radius:14px;background:#fff;color:#102a55;font:15px/1.55 Arial,sans-serif"><h2 style="margin:0 0 8px;color:#062b72">Ezervest is having trouble starting</h2><p style="margin:0 0 12px">The portal could not finish loading. Please check your internet connection, refresh the page, or try again shortly.</p><p style="margin:0;color:#65728a;font-size:12px;overflow-wrap:anywhere">Technical detail: '+safe+'</p><button type="button" onclick="location.reload()" style="margin-top:16px;padding:11px 16px;border:0;border-radius:9px;background:#0d3990;color:#fff;font-weight:700">Reload portal</button></section>';
+};
+window.addEventListener('error', function(e) { if(e&&e.target&&(e.target.src||e.target.href)) window.__ezervestStartupError('A required file could not be loaded: '+(e.target.src||e.target.href)); else if(e&&e.message) window.__ezervestStartupError(e.message); }, true);
+window.addEventListener('unhandledrejection', function(e) { var r=e&&e.reason; window.__ezervestStartupError(r&&r.message?r.message:'A startup request failed'); });
+</script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -35,4 +43,5 @@
 
 <link rel="stylesheet" href="brand.css?v=24">
 <link rel="stylesheet" href="css/community.css?v=10">
+<script>window.setTimeout(function(){if(!window.__ezervestBootReady&&window.__ezervestStartupError)window.__ezervestStartupError("The sign-in screen did not initialise. A required service or startup script may be unavailable.");},15000);</script>
 </body></html>
