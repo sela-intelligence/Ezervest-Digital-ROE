@@ -260,3 +260,14 @@
 #app .bz-sum{margin:8px 0 0;font-size:14px;color:#33436A}
 #app .bz-detail{margin-top:10px}
 #app .bz-review-box{margin-top:14px;padding:14px;border-radius:14px;background:#F5F8FD;display:flex;flex-direction:column;gap:12px}
+
+/* Message ticks: grey = sent, gold = delivered (recipient online), blue = read */
+#app .cc-mt{display:flex;justify-content:flex-end;align-items:center;gap:4px;margin-top:3px}
+#app .cc-mt small{margin:0}
+#app .cc-tk{display:inline-block;vertical-align:-1px;flex:none}
+#app .cc-tk.sent{color:#AEB9D1}
+#app .cc-tk.delivered{color:#EDBB4A}
+#app .cc-tk.read{color:#34B7F1}
+#app .cc-conv .cc-tk{margin-right:4px}
+#app .cc-conv .cc-tk.sent{color:#7D8AA5}
+#app .cc-conv .cc-tk.delivered{color:#C9961A}
