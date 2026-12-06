@@ -1,5 +1,21 @@
 # Changelog
 
+## v18c (2026-12-06) - Audit log records the rejection reason
+- `js/shared.js` `rv()`: the `financialAudit` line for a rejection now includes the CFO's reason (and the amount for NowPay). The reason is still kept off the ledger entry (`reviewNote`) so it does not show in leadership workspaces; it is in the audit log (readable by the CFO, Auditor and Administrator) and in the member's own notice. No rules change. Asset version shared 16. Checked: syntax. **Not run:** a real rejection.
+
+## v18b (2026-12-06) - Rejected NowPay payments vanish from leadership; only the member learns why
+- **Reason is private to the member (js/shared.js `rv()`):** when a NowPay payment is rejected, the reason goes only into the member's own notice. The ledger entry's `reviewNote` and the `financialAudit` line no longer carry it (they say only that the entry was rejected), so no other officer can read why.
+- **CFO "Find who made a payment" (js/nowpay.js):** rejected payments are not returned any more (exact or similar Transaction ID matches). Searching one gives "No payment found". The old "earlier marked as not confirmed" card is removed.
+- Rejected entries were already excluded from every leadership list (pending queue, approved ledger, statements, reports); the member's NowPay page now shows the rejection message from the member's own inbox notice for 14 days (not from the ledger entry).
+- Not changed: the records still exist in the database (rules do not allow deleting ledger entries or journeys), and rejections made before this version keep their old `reviewNote`.
+- No `firestore.rules` change. Asset versions: nowpay 18, shared 15. Checked: syntax; sample-data run. **Not run:** live Firebase, a real rejection.
+
+## v18 (2026-12-06) - Payment Journey shows approved payments only; rejections explained to the member
+- **Payment Journey (js/nowpay.js):** now lists only payments the CFO has approved. Pending payments appear as one summary strip (count and total); rejected payments are never listed in the journey.
+- **Rejection message (js/shared.js `rv()`):** rejecting a NowPay payment now requires a reason (5+ characters). The member's inbox notice reads "NowPay payment not confirmed" with the amount, the CFO's reason, and what to do next. For 14 days the member also sees the reason in a red "not confirmed" box on the NowPay page (not part of the journey).
+- **New journey dashboard:** total confirmed, this-year total, split by Subscriptions / Savings / Fines with share bars, and a month-by-month timeline with each payment's confirmed date and Transaction ID. Phone-first layout; styles self-injected (`np-journey-style`), no existing CSS changed.
+- No `firestore.rules` change. Asset versions: nowpay 17, shared 14. Checked: syntax; rendering with sample data (approved listed, pending in strip, rejected only in notice box, notice body under 400 characters); phone-width screenshot. **Not run:** live Firebase, a real rejection, `npm test`, dark mode.
+
 ## v17 (2026-12-06) - NowPay Transaction ID: members submit it, the CFO searches it and records the payment
 - **Member (js/nowpay.js):** a reminder dialog appears when Pay is tapped ("come back, copy the Transaction ID from your phone message and paste it below the Pay button"). A new step 4 under the Pay button has a Transaction ID box, a Paste button and Submit. Returning from the dialer scrolls to the box. A banner and an "Add ID" button in the payment history cover members who left before pasting. The ID can be saved once and not edited (the member confirms it before saving).
 - **CFO (js/nowpay.js):** a "Find who made a payment" card at the top of the NowPay page and in Review approvals. Paste the ID, Search, and it shows the member, payment type, amount, date and status. **Record this payment** approves that member's pending NowPay entry through the normal approval path (same audit trail, member notice, savings-to-shares conversion). The recording note stores the ID. No exact match shows similar IDs, so a typo can be traced.
