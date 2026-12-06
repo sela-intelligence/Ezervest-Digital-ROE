@@ -2254,3 +2254,8 @@ body:has(#app .portal-layout){background:var(--mv-bg)!important;font-family:-app
 .ck-card{border:1.5px solid var(--mv-gold,#C89021)}.ck-card h2{margin:2px 0 8px}.ck-card input[type=time]{width:100%;max-width:200px;font-size:18px;padding:10px 12px;margin:6px 0}
 .ck-chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}.ck-chips button{padding:7px 12px;border-radius:999px;font-size:13px;background:var(--mv-soft,#F3F6FD);color:var(--mv-navy,#062B72);border:1px solid var(--mv-line,#E6EDFB)}
 .ck-ok{color:var(--mv-good,#1D7A4D);font-weight:650}.ck-pct{font-weight:700;white-space:nowrap}#ckTable input[type=time]{width:112px;padding:6px 8px}
+
+/* CFO: delete member record */
+button.danger{background:#fde8e5;color:#852b20;border:1px solid #f3c4bd;margin-left:6px}
+button.danger:hover{background:#f9d3cd}
+@media print{.no-print{display:none!important}}
