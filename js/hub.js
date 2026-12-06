@@ -126,7 +126,7 @@ function adminMembersPage(){
  return `<div class="hb-page">${hbBack('EZERVEST · OFFICER WORKSPACE','Members','Participation this month and the tools to manage membership.')}
 ${hbMini([['Active members',d.act.length],['Approved savings',NF(d.sv)],['Shares recorded',d.sh.toLocaleString('en-US')],['No saving yet',d.un.length]])}
 ${hbCard('No approved saving yet this month','Members whose saving has not been approved for the current month.',d.un.length?`<div class="hb-chips">${d.un.map(m=>`<span class="hb-chip">${esc(m.name)}</span>`).join('')}</div>`:hbEmpty('Everyone is up to date.'),d.un.length,d.un.length?'warn':'ok')}
-${hbLinks([['mem','♙','Member management','Approve, review and manage members'],['membershipNumbers','№','Membership numbers','Assign and check numbers'],['memberMonitor','◷','Member monitoring','Participation and compliance'],['ppl','◎','Member directory','Find and meet members']])}</div>`;
+${hbLinks([['mem','♙','Member management','Approve, review and manage members'],['membershipNumbers','№','Membership numbers','Assign and check numbers'],['restoreMembers','↺','Restore member access','Approve accounts that were locked out'],['memberMonitor','◷','Member monitoring','Participation and compliance'],['ppl','◎','Member directory','Find and meet members']])}</div>`;
 }
 function adminGovernPage(){
  const d=adminData(),canRev=['secretary','admin'].includes(me.role),tot=d.act.length;
