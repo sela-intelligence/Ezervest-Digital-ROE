@@ -25,6 +25,8 @@ describe('Business proposals and CIO polls', () => {
   it('an auditor cannot submit', () => assertFails(setDoc(doc(db('aud1'), 'businessProposals', 'n3'), prop('aud1'))));
   it('a proposal cannot start approved', () => assertFails(setDoc(doc(db('mem1'), 'businessProposals', 'n4'), prop('mem1', { status: 'shortlisted' }))));
   it('required answers must not be empty', () => assertFails(setDoc(doc(db('mem1'), 'businessProposals', 'n5'), prop('mem1', { value: '' }))));
+  it('the nine Business Model Canvas answers can be submitted', () => assertSucceeds(setDoc(doc(db('mem1'), 'businessProposals', 'n7'), prop('mem1', { channels: 'WhatsApp', relationships: 'Weekly calls', resources: 'Land', activities: 'Growing', partnerships: 'Seed supplier', costs: 'Wages' }))));
+  it('canvas answers longer than 700 characters are refused', () => assertFails(setDoc(doc(db('mem1'), 'businessProposals', 'n8'), prop('mem1', { activities: 'x'.repeat(701) }))));
   it('unknown fields are refused', () => assertFails(setDoc(doc(db('mem1'), 'businessProposals', 'n6'), prop('mem1', { reviewedBy: 'x' }))));
   it('owner reads their own proposal; another member cannot', async () => {
     await assertSucceeds(getDoc(doc(db('mem1'), 'businessProposals', 'p1')));

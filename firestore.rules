@@ -887,7 +887,7 @@ service cloud.firestore {
     match /businessProposals/{id} {
       allow read: if isAdmin() || (active() && (role() in ['cio', 'auditor'] || resource.data.uid == request.auth.uid));
       allow create: if activeNonAuditor()
-        && request.resource.data.keys().hasOnly(['uid', 'name', 'title', 'summary', 'sector', 'stage', 'problem', 'customers', 'value', 'channels', 'revenue', 'costs', 'resources', 'funding', 'fundingUse', 'contribution', 'status', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'title', 'summary', 'sector', 'stage', 'problem', 'customers', 'value', 'channels', 'relationships', 'revenue', 'costs', 'resources', 'activities', 'partnerships', 'funding', 'fundingUse', 'contribution', 'status', 'createdAt'])
         && request.resource.data.keys().hasAll(['uid', 'name', 'title', 'summary', 'problem', 'customers', 'value', 'revenue', 'status', 'createdAt'])
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.name == mname()
@@ -904,6 +904,9 @@ service cloud.firestore {
         && request.resource.data.revenue is string && request.resource.data.revenue.size() > 0 && request.resource.data.revenue.size() <= 700
         && request.resource.data.get('costs', '') is string && request.resource.data.get('costs', '').size() <= 700
         && request.resource.data.get('resources', '') is string && request.resource.data.get('resources', '').size() <= 700
+        && request.resource.data.get('relationships', '') is string && request.resource.data.get('relationships', '').size() <= 700
+        && request.resource.data.get('activities', '') is string && request.resource.data.get('activities', '').size() <= 700
+        && request.resource.data.get('partnerships', '') is string && request.resource.data.get('partnerships', '').size() <= 700
         && request.resource.data.get('funding', 0) is number && request.resource.data.get('funding', 0) >= 0
         && request.resource.data.get('fundingUse', '') is string && request.resource.data.get('fundingUse', '').size() <= 700
         && request.resource.data.get('contribution', '') is string && request.resource.data.get('contribution', '').size() <= 700;

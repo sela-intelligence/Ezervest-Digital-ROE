@@ -25,3 +25,13 @@ Static only: every JS file passes `node --check`. Not run: Firebase emulator tes
 - "My Twin" tile removed from Community. The Twin journey (growth scene, time slider, milestones, story) is now its own page, route `twin`, opened from a "My Twin" card on the Overview and from a "My Twin" menu item beside Overview.
 - Same data and behaviour as before; no change to saved data or `firestore.rules`.
 - Files: `js/community.js` (`twinPage`), `js/member.js` (home card), `js/core.js` (route, menu), `portal.html` (asset versions). Static syntax checks only; not viewed on a device.
+
+## Business Model Canvas on the Business Proposal page (6 December 2026)
+- The proposal form is now five steps: Your idea; Who you serve (canvas part 1); Reaching & earning (part 2); Running the business (part 3); Funding. The Funding step, the "Review before sending" summary, the submit button and the "Proposal sent" screen are unchanged.
+- All nine canvas blocks are covered, each with a plain-language meaning, an example and its own writing box (700 characters, with a counter): Customer Segments, Value Propositions, Channels, Customer Relationships, Revenue Streams, Key Resources, Key Activities, Key Partnerships, Cost Structure. "The problem they face" stays as a starting-point question.
+- Required answers are unchanged: name, short description, customers, problem, offer, revenue. All other canvas blocks are optional.
+- A small "Your canvas" progress map shows which of the nine blocks have been started.
+- New saved fields: `relationships`, `activities`, `partnerships`. The Investment Officer's proposal detail shows them under the canvas names.
+- Files: `js/proposals.js`, `js/cio.js`, `css/community.css`, `firestore.rules` (3 new optional fields), `proposals.rules.test.js` (2 new tests), `portal.html` (asset versions).
+- Deploy: publish `firestore.rules` together with the site files, or submissions containing the new fields are refused.
+- Verified: `node --check` on changed JS. Not run: Firebase emulator tests, live submission, on-device layout.
