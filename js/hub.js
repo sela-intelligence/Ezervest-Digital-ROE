@@ -182,10 +182,8 @@ function cioHub(){
  return hbHub({eyebrow:'CHIEF INVESTMENT OFFICER',sub:'Assess opportunities and prepare recommendations. Tap a dashboard to open it.',
   kpis:[['◈','Opportunities',investments.length,'Recorded'],['↗','Active pipeline',live.length,'Not closed or declined'],['▥','Pipeline value',hbMoney(total),'Indicative',1],['◷','Due diligence',needs,'In progress']],
   tiles:[['cioInv','◈','Investment pipeline',live.length+' active','Register and assess opportunities',needs?needs+' in review':''],
-   ['inv','◇','Member proposals','Review','Contribute investment analysis',''],
+   ['inv','◇','Member proposals',bizProps.filter(x=>(x.status||'submitted')==='submitted').length+' new','Business ideas from members',bizProps.filter(x=>(x.status||'submitted')==='submitted').length?bizProps.filter(x=>(x.status||'submitted')==='submitted').length+' to review':''],
    ['cioReport','▥','Investment reporting','Reports','Performance and exports',''],
-   ['minutes','PDF','Meeting minutes',minutes.length+' uploaded','Official records archive',''],
-   ['polls','☑','Polls & elections','Manage','Set up and close polls',''],
-   ['dcs','▤','Governance documents','Version '+DV,'Approved documents','']],
+   ['polls','☑','Investment polls','Manage','Set up and close investment polls','']],
   note:'<b>Governance guardrails.</b> The CIO researches opportunities, prepares risk and return assessments and recommends action. Approval remains with the authority prescribed by the Constitution; no individual may commit funds or dispose of assets without documented approval.'});
 }

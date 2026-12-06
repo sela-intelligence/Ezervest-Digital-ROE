@@ -30,8 +30,10 @@ const CM_TI={
  msg:CM_SVG('<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7.5l8.5 6 8.5-6"/>'),
  me:CM_SVG('<path d="M3.5 17l6-6 4 4 7-8"/><path d="M15.5 7h5v5"/>'),
  twin:CM_SVG('<path d="M12 21v-8"/><path d="M12 13c0-4 2.6-6.5 7-6.5 0 4-2.6 6.5-7 6.5z"/><path d="M12 15c0-3-2-5-5.5-5 0 3 2 5 5.5 5z"/>'),
+
+ biz:CM_SVG('<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5.9 1.1.9 1.7V16h5.4v-.5c0-.6.3-1.2.9-1.7A6 6 0 0 0 12 3z"/>'),
  dir:CM_SVG('<circle cx="12" cy="8" r="3.4"/><path d="M5 20c0-3.9 3.1-6.5 7-6.5s7 2.6 7 6.5"/>')
-},CM_LABEL={home:'Community',today:'Today',book:'Book club',refl:'Reflections',circ:'Study circles',msg:'Messages',jr:'My Digital Twin',me:'My activity'};
+},CM_LABEL={home:'Community',today:'Today',book:'Book club',refl:'Reflections',circ:'Study circles',msg:'Messages',me:'My activity',biz:'Business proposal'};
 function cmBack(){
  if(cmTab==='circ'&&cmCircle){cmCircle='';cmRe();jumpTop();return}
  if(cmTab==='msg'&&cmThread){cmThread='';cmRe();jumpTop();return}
@@ -46,10 +48,10 @@ function cmHome(D,need){
  const nextEv=D.ev?esc(D.ev.title||'Next event'):'';
  const twinIc=CM_TI.twin;
  return `<div class="cx-hero"><h2>Community</h2><p><span class="cx-dot${need?' n':''}" aria-hidden="true">${need||'✓'}</span>${need?`${vcPlural(need,'thing')} waiting for you today.`:'You are up to date.'}</p></div>
-${cmTile('wide','feat',CM_TI.today,'Today',need?`${need} waiting${nextEv?' · next: '+nextEv:''}`:(nextEv?'Next: '+nextEv:'Surveys, votes and events'),need,"cmSet('today')")}
+<div class="cx-grid">${cmTile(soc?'':'wide','feat',CM_TI.today,'Today',need?`${need} waiting${nextEv?' · next: '+nextEv:''}`:(nextEv?'Next: '+nextEv:'Surveys, votes and events'),need,"cmSet('today')")}${soc?cmTile('','navy',CM_TI.biz,'Business Proposal','Pitch an idea for investment',0,"cmSet('biz')"):''}</div>
 <h3 class="cx-grp">Learn</h3><div class="cx-grid">${cmTile('','navy',CM_TI.book,'Book club',D.win?'Reading: '+esc(D.win.p.title):D.my?'You have voted ✓':D.rank.length?vcPlural(D.rank.length,'book')+' to vote on':'Suggest a book',0,"cmSet('book')")}${cmTile('','navy',CM_TI.refl,'Reflections',D.al.refl?[D.al.likes&&vcPlural(D.al.likes,'new like'),D.al.comments&&vcPlural(D.al.comments,'new comment')].filter(Boolean).join(' · '):D.refl.length?D.refl.length+' shared':'Share what you learn',D.al.refl,"cmSet('refl')")}</div>
 <h3 class="cx-grp">Connect</h3><div class="cx-grid">${cmTile('','gold',CM_TI.circ,'Study circles',D.al.circ?'New in your circles':cs?vcPlural(cs,'circle'):'Start the first one',D.al.circ,"cmSet('circ')")}${cmTile('','gold',CM_TI.msg,'Messages',!soc?'Members only':D.al.msg?D.al.msg+' new':ms?vcPlural(ms,'chat'):'Talk privately',D.al.msg,"cmSet('msg')")}${cmTile('wide','gold',CM_TI.dir,'Member directory','Find and meet fellow members',0,"goTab('ppl')")}</div>
-<h3 class="cx-grp">Growth</h3><div class="cx-grid">${cmTile('','blue',twinIc,'My Twin',esc(twin),0,"cmSet('jr')")}${cmTile('','blue',CM_TI.me,'My activity',D.bd.length?vcPlural(D.bd.length,'badge'):'Earn your first badge',0,"cmSet('me')")}</div>`;
+<h3 class="cx-grp">Growth</h3><div class="cx-grid">${cmTile('wide','blue',CM_TI.me,'My activity',D.bd.length?vcPlural(D.bd.length,'badge'):'Earn your first badge',0,"cmSet('me')")}</div>`;
 }
 function cmFilt(f){cmFilter=f;render()}
 function cmRing(p,val,lab,c){const r=26,L=2*Math.PI*r,d=Math.max(0,Math.min(1,p))*L;return `<div class="cm-ring"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="${r}" class="bg"/><circle cx="32" cy="32" r="${r}" class="fg" style="stroke:${c};stroke-dasharray:${d.toFixed(1)} ${L.toFixed(1)}${d<=0?';stroke-opacity:0':''}"/></svg><b>${val}</b><span>${lab}</span></div>`}
@@ -84,7 +86,7 @@ function com(){
  if(cmUid!==U.uid){cmUid=U.uid;cmTab='home';cmFilter='all';cmFlash='';cmD={bt:'',ba:'',rt:'',rb:'',x:{}};cmOpen='';cmReply='';cmCircle='';cmCNew=false;cmThread='';cmNew=false;cmCmp='';cmJi=-1;cmJc=''}else if(!cmNoSave)cmSave();
  cmNoSave=false;const D=cmData(),fl=cmFlash;cmFlash='';
  const need=D.sv+D.vt+(D.canV&&!D.my&&D.rank.length?1:0)+D.unread;
- const page=cmTab==='book'?cmBook(D):cmTab==='refl'?cmRefl(D):cmTab==='me'?cmMe(D):cmTab==='jr'?cmJourney(D):cmTab==='circ'?cmCirc(D):cmTab==='msg'?cmMsg(D):cmTab==='today'?cmToday(D,need):'';
+ const page=cmTab==='book'?cmBook(D):cmTab==='refl'?cmRefl(D):cmTab==='me'?cmMe(D):cmTab==='circ'?cmCirc(D):cmTab==='msg'?cmMsg(D):cmTab==='today'?cmToday(D,need):cmTab==='biz'?cmBiz(D):'';
  const flash=fl?`<div class="vc-flash" role="status">${esc(fl)}</div>`:'';
  if(cmTab==='home'||!page)return `<div class="vc cm cx cx-home">${flash}${cmHome(D,need)}</div>`;
  return `<div class="vc cm cx cx-page">${cmBar()}<div role="region" aria-label="${CM_LABEL[cmTab]||'Community'}">${flash}${page}</div></div>`;
@@ -255,10 +257,15 @@ ${cand?`<div class="tw-next"><span aria-hidden="true">${CM_SVG('<path d="M12 3l2
 function cmJ(v){cmJi=Number(v);const A=cmData().A,ms=cmMonths(A),i=Math.min(cmJi,ms.length-1),e=$('cmjv');if(e)e.innerHTML=cmJView(A);const ch=$('cmjc');if(ch)ch.innerHTML=cmJStats(A,ms,i);const r=document.querySelector('.tw-time input');if(r)r.setAttribute('aria-valuetext',cmMon(ms[i]))}
 function cmJGo(k){const ms=cmMonths(cmData().A),i=ms.indexOf(k);if(i<0)return;cmJi=i;cmRe();jumpTop()}
 function cmJcSet(id){cmJc=cmJc===id?'':id;cmRe()}
+/* My Twin lives on the portal Home page (route twin), no longer inside Community. */
+function twinPage(){
+ const D=cmData();
+ return `<div class="vc cm cx cx-page"><button type="button" class="cx-back" onclick="goTab('home')" aria-label="Back to Overview"><span aria-hidden="true">‹</span>Overview</button><div class="cm-head t"><span>MY TWIN</span><b>Your Digital Twin</b><small>It grows with your savings, shares, reading and attendance.</small></div><div role="region" aria-label="My Twin">${cmJourney(D)}</div></div>`;
+}
 function cmTwinCard(D){
- if(!D.A.length)return `<button type="button" class="cj-mini" onclick="cmSet('jr')"><span class="cj-mt">${cmTree(0,0)}</span><span><b>Your Digital Twin</b><small>Starts growing once your first entry is approved</small></span><i aria-hidden="true">›</i></button>`;
+ if(!D.A.length)return `<button type="button" class="cj-mini" onclick="goTab('twin')"><span class="cj-mt">${cmTree(0,0)}</span><span><b>Your Digital Twin</b><small>Starts growing once your first entry is approved</small></span><i aria-hidden="true">›</i></button>`;
  const c=cmCum(D.A,ym(new Date())),st=cmStage(c.gp),nx=CM_ST[st+1],pc=nx?Math.round((c.gp-CM_ST[st][0])*100/(nx[0]-CM_ST[st][0])):100;
- return `<button type="button" class="cj-mini" onclick="cmSet('jr')"><span class="cj-mt">${cmTree(st,c.shares)}</span><span><b>Your Twin is a ${CM_ST[st][1].toLowerCase()}</b><small>${nx?`${nx[0]-c.gp} points to ${nx[1].toLowerCase()}`:'Fully grown'} · Open my journey</small><span class="vc-prog" aria-hidden="true"><i style="width:${pc}%"></i></span></span><i aria-hidden="true">›</i></button>`;
+ return `<button type="button" class="cj-mini" onclick="goTab('twin')"><span class="cj-mt">${cmTree(st,c.shares)}</span><span><b>Your Twin is a ${CM_ST[st][1].toLowerCase()}</b><small>${nx?`${nx[0]-c.gp} points to ${nx[1].toLowerCase()}`:'Fully grown'} · Open my journey</small><span class="vc-prog" aria-hidden="true"><i style="width:${pc}%"></i></span></span><i aria-hidden="true">›</i></button>`;
 }
 
 /* ---------- Reflections: reactions, comments, replies ---------- */

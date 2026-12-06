@@ -12,3 +12,40 @@ function cioInvestmentsPage(){
 }
 async function editInvestment(id){const i=investments.find(x=>x.id===id);if(!i)return;const risk=prompt('Update risk assessment:',i.risk||'');if(risk===null)return;const diligence=prompt('Update due diligence notes:',i.diligence||'');if(diligence===null)return;const recommendation=prompt('Update recommendation:',i.recommendation||'');if(recommendation===null)return;const status=prompt('Pipeline status: research, due-diligence, committee-review, member-approval',i.status||'research');if(status===null)return;const allowed=['research','due-diligence','committee-review','member-approval'];if(!allowed.includes(status)){alert('Use one of the four permitted pipeline statuses. Formal approval is reserved for the authorised body.');return;}try{await db.collection('investments').doc(id).update({risk:risk.slice(0,1200),diligence:diligence.slice(0,1500),recommendation:recommendation.slice(0,1200),status,updatedAt:TS()});await refresh();render();}catch(e){alert(e.message||'Could not update the investment record.');}}
 async function saveInvestment(){try{const title=$('ititle').value.trim();if(!title)throw new Error('Enter the opportunity name.');const data={title:title.slice(0,150),sector:$('isector').value.trim().slice(0,100),amount:Math.max(0,Number($('iamount').value)||0),expectedReturn:$('ireturn').value.trim().slice(0,300),risk:$('irisk').value.trim().slice(0,1200),diligence:$('idiligence').value.trim().slice(0,1500),recommendation:$('irecommend').value.trim().slice(0,1200),status:$('istatus').value,createdBy:U.uid,createdByName:me.name||'',createdAt:TS(),updatedAt:TS()};await db.collection('investments').add(data);await refresh();render();}catch(e){$('imsg').textContent=e.message||'Could not save investment record.';}}
+
+/* ---- Member proposals: business ideas submitted by members (Community > Business Proposal) ---- */
+let cpFilter='all',cpOpen='',cpBusy=false;
+const CP_ST=[['submitted','New'],['under-review','Under review'],['shortlisted','Shortlisted'],['declined','Not taken forward'],['moved-to-pipeline','In pipeline']];
+const cpStatus=p=>p.status||'submitted';
+function cpSetFilter(f){cpFilter=f;render()}
+function cpToggle(id){cpOpen=cpOpen===id?'':id;render()}
+function cpRow(a,b){return String(b||'').trim()?`<div class="bz-r"><span>${a}</span><p>${esc(b)}</p></div>`:''}
+function cpCard(p){
+ const s=cpStatus(p),lab=(BZ_STATUS[s]||BZ_STATUS.submitted),open=cpOpen===p.id,reviewer=['cio','admin'].includes(me.role);
+ const st=(BZ_STAGE.find(x=>x[0]===(p.stage||'idea'))||[])[1]||'';
+ const detail=open?`<div class="bz-detail">${cpRow('In short',p.summary)}${cpRow('Sector',p.sector)}${cpRow('Stage',st)}${cpRow('Customers',p.customers)}${cpRow('Problem',p.problem)}${cpRow('Offer',p.value)}${cpRow('Reaching customers',p.channels)}${cpRow('Earning',p.revenue)}${cpRow('Costs',p.costs)}${cpRow('Key people & assets',p.resources)}${cpRow('Use of funds',p.fundingUse)}${cpRow('Member contribution',p.contribution)}${p.reviewedByName?`<p class="bz-note">Last reviewed by ${esc(p.reviewedByName)}</p>`:''}${reviewer?`<div class="bz-review-box"><label class="bz-l">Review status<select id="cps${p.id}">${CP_ST.filter(x=>x[0]!=='moved-to-pipeline'||s==='moved-to-pipeline').map(x=>`<option value="${x[0]}"${x[0]===s?' selected':''}>${x[1]}</option>`).join('')}</select></label><label class="bz-l">Note to the member (optional)<textarea id="cpn${p.id}" rows="3" maxlength="1000">${esc(p.officerNote||'')}</textarea></label><div class="bz-actions"><button type="button" class="vc-btn ghost" onclick="cpSave('${p.id}')"${cpBusy?' disabled':''}>Save review</button>${s!=='moved-to-pipeline'?`<button type="button" class="vc-btn p" onclick="cpToPipeline('${p.id}')"${cpBusy?' disabled':''}>Add to investment pipeline</button>`:''}</div><div id="cpm${p.id}" class="msg"></div></div>`:''}</div>`:'';
+ return `<article class="bz-prop"><button type="button" class="bz-prop-h" onclick="cpToggle('${p.id}')" aria-expanded="${open}"><span><b>${esc(p.title)}</b><small>${esc(p.name||'Member')} · ${bzDate(p)}${p.funding?' · seeks '+NF(p.funding):''}</small></span><span class="bz-chip ${lab[1]}">${lab[0]}</span></button>${open?'':`<p class="bz-sum">${esc(p.summary||'')}</p>`}${detail}</article>`}
+async function cpSave(id,toPipeline){
+ const p=bizProps.find(x=>x.id===id);if(!p||cpBusy)return;const note=document.getElementById('cpn'+id),sel=document.getElementById('cps'+id),m=document.getElementById('cpm'+id);
+ cpBusy=true;
+ try{
+  await db.collection('businessProposals').doc(id).update({status:toPipeline?'moved-to-pipeline':sel.value,officerNote:(note?note.value.trim():'').slice(0,1000),reviewedBy:U.uid,reviewedByName:me.name||'',reviewedAt:TS()});
+  cpBusy=false;await refresh();render();
+ }catch(e){cpBusy=false;if(m)m.textContent=(e&&e.message)||'Could not save the review.'}
+}
+async function cpToPipeline(id){
+ const p=bizProps.find(x=>x.id===id);if(!p||cpBusy||!confirm('Add this proposal to the investment pipeline as an initial-research opportunity?'))return;
+ const m=document.getElementById('cpm'+id);
+ try{
+  await db.collection('investments').add({title:p.title.slice(0,150),sector:(p.sector||'').slice(0,100),amount:Math.max(0,Number(p.funding)||0),expectedReturn:('Member proposal. Revenue model: '+(p.revenue||'')).slice(0,300),risk:'',diligence:'',recommendation:('Source: member business proposal by '+(p.name||'a member')+'.').slice(0,1200),status:'research',createdBy:U.uid,createdByName:me.name||'',createdAt:TS(),updatedAt:TS()});
+  await cpSave(id,true);
+ }catch(e){if(m)m.textContent=(e&&e.message)||'Could not add to the pipeline.'}
+}
+function cioProposalsPage(){
+ const all=bizProps,cnt=s=>all.filter(p=>cpStatus(p)===s).length,list=cpFilter==='all'?all:all.filter(p=>cpStatus(p)===cpFilter);
+ const chips=[['all','All',all.length]].concat(CP_ST.map(x=>[x[0],x[1],cnt(x[0])]));
+ return `<div class="workspace-page">${workspacePageIntro('MEMBER PROPOSALS','Business ideas from members','Each proposal a member submits from the Community page arrives here. Open one to read the full business model, then record your review.')}<div class="workspace-kpi-grid"><div class="workspace-kpi"><span>RECEIVED</span><b>${all.length}</b></div><div class="workspace-kpi"><span>NEW</span><b>${cnt('submitted')}</b></div><div class="workspace-kpi"><span>UNDER REVIEW</span><b>${cnt('under-review')}</b></div><div class="workspace-kpi"><span>SHORTLISTED</span><b>${cnt('shortlisted')}</b></div></div>
+<div class="vc-chips" role="group" aria-label="Filter proposals">${chips.map(c=>`<button type="button" aria-pressed="${cpFilter===c[0]}" onclick="cpSetFilter('${c[0]}')">${c[1]}<em>${c[2]}</em></button>`).join('')}</div>
+<section class="workspace-section">${list.map(cpCard).join('')||'<p class="s">No proposals in this view yet.</p>'}</section>
+<section class="workspace-section"><h3>Investment proposals and member votes</h3><p>Proposals published for member comment and indicative voting.</p></section></div>${inv()}`;
+}
