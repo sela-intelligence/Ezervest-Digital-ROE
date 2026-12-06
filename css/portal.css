@@ -2242,3 +2242,9 @@ body:has(#app .portal-layout){background:var(--mv-bg)!important;font-family:-app
 #app .ab-close b{display:block;font-size:18px;font-weight:800;letter-spacing:-.01em;color:#C89021}
 #app .ab-close:before{content:"";display:block;width:44px;height:3px;margin:0 auto 14px;border-radius:3px;background:#EDBB4A}
 @media(min-width:760px){#app .ab-grid{grid-template-columns:1.25fr 1fr}#app .ab-hero{padding:44px 40px 40px}#app .ab-btn{flex:none}}
+
+/* ===== SECTION 41: member screens - "payments awaiting CFO approval" strip (js/member.js pendingStrip) ===== */
+#app .mv-pending{display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:13px 15px;border:1px solid #f1deb0;border-radius:16px;background:#fffaf0}
+#app .mv-pending b{display:block;font-size:14px;color:#7a5200}
+#app .mv-pending small{display:block;margin-top:2px;font-size:12.5px;line-height:1.45;color:#8a6a1f}
+#app .mv-pend-dot{flex:none;width:10px;height:10px;border-radius:50%;background:#C89021;box-shadow:0 0 0 4px #f6e7bd}
