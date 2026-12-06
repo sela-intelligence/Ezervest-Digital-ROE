@@ -310,40 +310,40 @@
 
 /* ===== My Twin: modern redesign (brand navy + gold). Classes are tz-*; the older tw-* rules above are no longer used by this page. ===== */
 #app .cx.tz{--tzn:#062B72;--tzb:#0D3990;--tzg:#E0A830;--tzl:#E1E9F7}
-#app .cx .tz-hero{position:relative;overflow:hidden;margin:0 0 16px;padding:18px 18px 20px;border-radius:26px;background:radial-gradient(120% 90% at 85% -10%,rgba(224,168,48,.22),transparent 55%),var(--ez-grad-blue,linear-gradient(135deg,#031A4B,#062B72 48%,#0D3990));color:#fff;box-shadow:0 2px 4px rgba(6,43,114,.08),0 24px 48px rgba(6,43,114,.22)}
-#app .cx .tz-hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:var(--ez-grad-gold,linear-gradient(90deg,#C89021,#E6AE35,#F5CD62))}
+#app .cx .tz-hero{position:relative;overflow:hidden;margin:0 0 16px;padding:18px 18px 22px;border-radius:26px;background:#fff;border:1px solid #E1E9F7;color:#0B1B3F;box-shadow:0 1px 2px rgba(6,43,114,.05),0 14px 34px rgba(6,43,114,.09)}
+#app .cx .tz-hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--ez-grad-gold,linear-gradient(90deg,#C89021,#E6AE35,#F5CD62))}
 #app .cx .tz-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
-#app .cx .tz-chip{display:inline-block;padding:6px 13px;border-radius:99px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);color:#fff;font-size:12.5px;font-weight:700;letter-spacing:.02em;backdrop-filter:blur(6px)}
-#app .cx .tz-chip.g{background:rgba(224,168,48,.2);border-color:rgba(243,203,106,.45);color:#F3CB6A}
+#app .cx .tz-chip{display:inline-block;padding:6px 13px;border-radius:99px;background:#EEF2F9;border:1px solid #E1E9F7;color:#4A5878;font-size:12.5px;font-weight:700;letter-spacing:.02em}
+#app .cx .tz-chip.g{background:#FBF3D9;border-color:#F1DFA0;color:#8A6A0E}
 #app .cx .tz-grid{display:grid;grid-template-columns:1fr;gap:6px;align-items:center;margin-top:6px}
-#app .cx .tz-tree{margin:0 auto;width:100%;max-width:300px;border-radius:22px;background:radial-gradient(90% 80% at 50% 100%,rgba(143,169,224,.28),transparent 70%),rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);padding:6px 6px 8px}
+#app .cx .tz-tree{margin:12px auto 0;width:100%;max-width:340px;border-radius:22px;overflow:hidden;background:#fff;border:1px solid #E1E9F7;padding:0}
 #app .cx .tz-tree .tw-svg{display:block;width:100%;height:auto;max-width:none}
-#app .cx .tz-legend{display:flex;align-items:center;justify-content:center;gap:6px;margin:0 0 2px;font-size:12px;color:#C9D6F2}
-#app .cx .tz-legend i{width:10px;height:10px;border-radius:50%;background:#E0A830;box-shadow:0 0 0 2px rgba(255,255,255,.85)}
+#app .cx .tz-legend{display:flex;align-items:center;justify-content:center;gap:6px;margin:0;padding:8px 8px 10px;font-size:12px;color:#5A6885}
+#app .cx .tz-legend i{width:10px;height:10px;border-radius:50%;background:#E0A830;box-shadow:0 0 0 2px #fff,0 0 0 3px #F1DFA0}
 #app .cx .tz-info{text-align:center}
-#app .cx .tz-eye{display:block;font-size:11px;font-weight:800;letter-spacing:.16em;color:#F3CB6A!important}
-#app .cx .tz-name{margin:6px 0 4px!important;font-size:32px!important;line-height:1.1!important;font-weight:800!important;letter-spacing:-.03em;color:#fff!important}
-#app .cx .tz-desc{margin:0 auto!important;max-width:34ch;font-size:14px!important;line-height:1.5!important;color:#C9D6F2!important}
-#app .cx .tz-empty{margin:14px auto 0!important;max-width:34ch;font-size:13.5px;line-height:1.5;color:#F3CB6A!important;font-weight:600}
+#app .cx .tz-eye{display:block;margin-top:14px;font-size:11px;font-weight:800;letter-spacing:.16em;color:#B8901B!important}
+#app#app#app .cx .tz-name{margin:6px 0 4px!important;font-family:Georgia,"Times New Roman",serif!important;font-size:34px!important;line-height:1.1!important;font-weight:700!important;letter-spacing:-.01em;color:#0B2A6F!important}
+#app .cx .tz-desc{margin:0 auto!important;max-width:34ch;font-size:14px!important;line-height:1.5!important;color:#5A6885!important}
+#app .cx .tz-empty{margin:14px auto 0!important;max-width:34ch;font-size:13.5px;line-height:1.5;color:#8A6A0E!important;font-weight:600}
 #app .cx .tz-gp{margin:16px 0 0;text-align:left}
 #app .cx .tz-gpt{display:flex;align-items:baseline;gap:10px;margin-bottom:8px}
-#app .cx .tz-gpt b{font-size:22px;font-weight:800;color:#F3CB6A!important;letter-spacing:-.02em}
-#app .cx .tz-gpt span{font-size:12.5px;line-height:1.35;color:#E1E9F7}
-#app .cx .tz-bar{height:10px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden}
-#app .cx .tz-bar i{display:block;height:100%;border-radius:99px;background:var(--ez-grad-gold,linear-gradient(90deg,#C89021,#E6AE35,#F5CD62));box-shadow:0 0 14px rgba(224,168,48,.55);transition:width .35s ease}
-#app .cx .tz-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
-#app .cx .tz-kpis>div{padding:10px 8px;border-radius:16px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.14);text-align:left;min-width:0}
-#app .cx .tz-kpis small{display:block;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#C9D6F2}
-#app .cx .tz-kpis b{display:block;margin-top:3px;font-size:15px;line-height:1.2;font-weight:800;color:#fff!important;overflow-wrap:anywhere}
+#app#app#app .cx .tz-gpt b{font-family:Georgia,"Times New Roman",serif!important;font-size:26px;font-weight:700;color:#B8901B!important;letter-spacing:-.01em}
+#app .cx .tz-gpt span{font-size:12.5px;line-height:1.35;color:#5A6885}
+#app .cx .tz-bar{height:8px;border-radius:99px;background:#E6EBF5;overflow:hidden}
+#app .cx .tz-bar i{display:block;height:100%;border-radius:99px;background:var(--ez-grad-gold,linear-gradient(90deg,#C89021,#E6AE35,#F5CD62));transition:width .35s ease}
+#app .cx .tz-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}#app .cx .tz-kpis>div:first-child{grid-column:1/-1}
+#app .cx .tz-kpis>div{padding:10px 12px;border-radius:14px;background:#F3F6FB;border:1px solid #E8EDF6;text-align:left;min-width:0}
+#app .cx .tz-kpis small{display:block;font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#6A7898}
+#app .cx .tz-kpis b{display:block;margin-top:3px;font-size:19px;line-height:1.2;font-weight:700;color:#0B2A6F!important;overflow-wrap:anywhere}
 #app .cx .tz-road{display:flex;justify-content:space-between;list-style:none;margin:20px 0 0;padding:0;position:relative}
-#app .cx .tz-road::before{content:"";position:absolute;left:8%;right:8%;top:6px;height:2px;background:rgba(255,255,255,.2)}
-#app .cx .tz-road li{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:10.5px;font-weight:700;color:#8FA9E0}
-#app .cx .tz-road i{width:14px;height:14px;border-radius:50%;background:#062B72;border:2px solid rgba(255,255,255,.35);box-sizing:border-box}
-#app .cx .tz-road li.done{color:#E1E9F7}#app .cx .tz-road li.done i{background:#F3CB6A;border-color:#F3CB6A}
-#app .cx .tz-road li.now{color:#F3CB6A}#app .cx .tz-road li.now i{background:#E0A830;border-color:#fff;box-shadow:0 0 0 4px rgba(224,168,48,.35)}
-#app .cx .tz-time{display:block;margin:18px 0 0;padding:12px 14px;border-radius:18px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);text-align:left}
-#app .cx .tz-time span{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:700;color:#fff;margin-bottom:2px}
-#app .cx .tz-time span b{font-weight:600;color:#C9D6F2}
+#app .cx .tz-road::before{content:"";position:absolute;left:8%;right:8%;top:6px;height:2px;background:#E1E6F0}
+#app .cx .tz-road li{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:10.5px;font-weight:700;color:#8A96B3}
+#app .cx .tz-road i{width:14px;height:14px;border-radius:50%;background:#fff;border:2px solid #C3CCE0;box-sizing:border-box}
+#app .cx .tz-road li.done{color:#5A6885}#app .cx .tz-road li.done i{background:#D9A520;border-color:#D9A520}
+#app .cx .tz-road li.now{color:#8A6A0E}#app .cx .tz-road li.now i{background:#D9A520;border-color:#fff;box-shadow:0 0 0 3px #F1DFA0}
+#app .cx .tz-time{display:block;margin:18px 0 0;padding:12px 14px;border-radius:18px;background:#F3F6FB;border:1px solid #E8EDF6;text-align:left}
+#app .cx .tz-time span{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:700;color:#0B2A6F;margin-bottom:2px}
+#app .cx .tz-time span b{font-weight:600;color:#5A6885}
 #app .cx .tz-time input{width:100%;min-height:44px;accent-color:#E0A830;margin:0;padding:0;background:none;border:0}
 #app .cx .tz-next{display:flex;gap:14px;align-items:center;margin:0 0 18px;padding:16px;border-radius:20px;background:#fff;border:1px solid #E1E9F7;border-left:5px solid #E0A830;box-shadow:0 1px 2px rgba(6,43,114,.05),0 10px 26px rgba(6,43,114,.08)}
 #app .cx .tz-next>span{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:14px;background:#062B72;color:#F3CB6A;line-height:0}
@@ -394,3 +394,13 @@
 @media(prefers-reduced-motion:reduce){#app .cx .tz-bar i,#app .cx .tz-story button{transition:none}}
 #app .cx .tz-stat{padding-bottom:20px}
 #app .cx .tz-sb em{line-height:1.4}
+
+
+/* Digital Twin scene: gentle life in the meadow (off when the phone asks for reduced motion) */
+#app .tz-tree .tw-svg,#app .cj-tree.tw-svg{border-radius:0}
+#app .cj-mt .cj-tree.tw-svg,#app .cx .cx-ti .cj-tree.tw-svg{border-radius:12px}
+@keyframes twSway{0%,100%{transform:rotate(-.9deg)}50%{transform:rotate(.9deg)}}
+@keyframes twDrift{0%{transform:translateX(0)}100%{transform:translateX(22px)}}
+@keyframes twGlow{0%,100%{opacity:.5}50%{opacity:.95}}
+@keyframes twFlut{0%,100%{transform:translate(0,0)}50%{transform:translate(10px,-8px)}}
+@media (prefers-reduced-motion:no-preference){#app .tw-cn{animation:twSway 6s ease-in-out infinite}#app .tw-cl{animation:twDrift 16s ease-in-out infinite alternate}#app .tw-gl{animation:twGlow 3.5s ease-in-out infinite}#app .tw-bf{animation:twFlut 3.5s ease-in-out infinite}}
