@@ -147,13 +147,13 @@ service cloud.firestore {
         && request.resource.data.transactionIdAt == request.time
         && getAfter(/databases/$(database)/documents/nowPayTxnIds/$(request.resource.data.transactionId)).data.journeyId == journeyId
         && getAfter(/databases/$(database)/documents/nowPayTxnIds/$(request.resource.data.transactionId)).data.uid == request.auth.uid;
-      allow delete: if false;
+      allow delete: if isAdmin();
     }
 
     // NOWPAY transaction IDs: one document per ID (document id = the ID), create-only, so an ID can be claimed once.
     // Clients never read it; the CFO searches nowPayJourneys.
     match /nowPayTxnIds/{txnId} {
-      allow read: if false;
+      allow read: if isAdmin();
       allow create: if active()
         && request.resource.data.keys().hasAll(['uid', 'journeyId', 'transactionId', 'createdAt'])
         && request.resource.data.keys().hasOnly(['uid', 'journeyId', 'transactionId', 'createdAt'])
@@ -164,7 +164,8 @@ service cloud.firestore {
         && request.resource.data.journeyId is string
         && get(/databases/$(database)/documents/nowPayJourneys/$(request.resource.data.journeyId)).data.uid == request.auth.uid
         && request.resource.data.createdAt == request.time;
-      allow update, delete: if false;
+      allow update: if false;
+      allow delete: if isAdmin();
     }
 
     match /entries/{id} {
@@ -227,20 +228,25 @@ service cloud.firestore {
           && request.resource.data.recordedBy == request.auth.uid
           && request.resource.data.recordedAt == request.time)
       );
-      allow delete: if false;
+      // The CFO may delete savings, share and subscription records of members. The delete must be
+      // accompanied by an append-only audit record (financialAudit/delete_<id>) in the same batch.
+      allow delete: if isAdmin()   // Administrator: removal of a member and all their records (memberDeletions)
+        || (isCfo()
+          && resource.data.type in ['saving', 'share', 'subscription']
+          && auditAfter('delete', id));
     }
 
     // Append-only audit trail for CFO financial actions.
-    // Document id = '<create|approve|reject>_<recordId>'.
+    // Document id = '<create|approve|reject|delete>_<recordId>'.
     match /financialAudit/{id} {
       allow read: if isAdmin() || (active() && role() in ['cfo', 'auditor']);
       allow create: if isCfo()
         && request.resource.data.keys().hasAll(['action', 'collection', 'recordId', 'actorUid', 'actorRole', 'summary', 'createdAt'])
         && request.resource.data.keys().hasOnly(['action', 'collection', 'recordId', 'actorUid', 'actorRole', 'summary', 'createdAt'])
-        && request.resource.data.action in ['create', 'reverse', 'approve', 'reject', 'record_transfer', 'complete_transfer', 'decline_transfer', 'approve_dividend_run', 'close_period', 'answer_question', 'reconcile']
+        && request.resource.data.action in ['create', 'reverse', 'delete', 'approve', 'reject', 'record_transfer', 'complete_transfer', 'decline_transfer', 'approve_dividend_run', 'close_period', 'answer_question', 'reconcile']
         && request.resource.data.collection in ['entries', 'cashPositions', 'budgets', 'dividendRuns', 'financialPeriods', 'transfers', 'auditQuestions', 'reconciliations']
         && request.resource.data.recordId is string && request.resource.data.recordId.size() > 0 && request.resource.data.recordId.size() <= 40
-        && id.matches('^(create|approve|reject)_[A-Za-z0-9]+$')
+        && id.matches('^(create|approve|reject|delete)_[A-Za-z0-9]+$')
         && id.matches('^[a-z]+_' + request.resource.data.recordId + '$')
         && request.resource.data.actorUid == request.auth.uid
         && request.resource.data.actorRole == 'cfo'
@@ -394,7 +400,7 @@ service cloud.firestore {
       allow update: if activeNonAuditor() && resource.data.uid == request.auth.uid && resource.data.kind == 'book'
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['target', 'createdAt'])
         && request.resource.data.createdAt == request.time;
-      allow delete: if false;
+      allow delete: if isAdmin();
     }
 
     match /events/{id} {
@@ -419,7 +425,7 @@ service cloud.firestore {
     }
 
     match /notices/{id} {
-      allow read: if signedIn() && resource.data.uid == request.auth.uid;
+      allow read: if isAdmin() || signedIn() && resource.data.uid == request.auth.uid;
       allow create: if (isAdmin() || (active() && role() in ['cfo', 'secretary']))
         && request.resource.data.keys().hasOnly(['uid', 'title', 'body', 'read', 'createdAt'])
         && request.resource.data.keys().hasAll(['uid', 'title', 'body', 'read', 'createdAt'])
@@ -431,7 +437,7 @@ service cloud.firestore {
       allow update: if signedIn() && role() != 'auditor' && resource.data.uid == request.auth.uid
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read'])
         && request.resource.data.read == true;
-      allow delete: if false;
+      allow delete: if isAdmin();
     }
 
     match /apologies/{id} {
@@ -453,7 +459,7 @@ service cloud.firestore {
         && request.resource.data.status in ['accepted', 'declined']
         && request.resource.data.reviewedBy == request.auth.uid
         && request.resource.data.reviewedAt == request.time;
-      allow delete: if false;
+      allow delete: if isAdmin();
     }
 
     match /transfers/{id} {
@@ -478,7 +484,7 @@ service cloud.firestore {
         && request.resource.data.reviewedBy == request.auth.uid
         && ((request.resource.data.status == 'completed' && auditAfter('approve', id))
             || (request.resource.data.status == 'declined' && auditAfter('reject', id)));
-      allow delete: if false;
+      allow delete: if isAdmin();
     }
 
     match /acks/{id} {
@@ -491,7 +497,8 @@ service cloud.firestore {
         && request.resource.data.name == mname()
         && id == request.auth.uid + '_' + request.resource.data.key + '_' + request.resource.data.version
         && request.resource.data.createdAt == request.time;
-      allow update, delete: if false;
+      allow update: if false;
+      allow delete: if isAdmin();
     }
 
     // Confidential Next of Kin details: each member may access only their own record.
@@ -505,7 +512,7 @@ service cloud.firestore {
         && request.resource.data.relationship is string
         && request.resource.data.phone is string
         && request.resource.data.updatedAt == request.time;
-      allow delete: if false;
+      allow delete: if isAdmin();
     }
 
     match /reviews/{id} {
@@ -533,7 +540,7 @@ service cloud.firestore {
           && request.resource.data.status in ['open', 'closed']
           && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['decidedAt'])
               || request.resource.data.decidedAt == request.time));
-      allow delete: if false;
+      allow delete: if isAdmin();
     }
 
     match /certs/{code} {
@@ -567,7 +574,7 @@ service cloud.firestore {
           && request.resource.data.revokedBy == request.auth.uid
           && request.resource.data.revocationReason is string
         ));
-      allow delete: if false;
+      allow delete: if isAdmin();
     }
 
     match /certificateSignatures/{code}/signatures/{signatory} {
@@ -604,7 +611,7 @@ service cloud.firestore {
       allow update: if chair()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reply', 'repliedAt'])
         && request.resource.data.reply.size() <= 500 && request.resource.data.repliedAt == request.time;
-      allow delete: if false;
+      allow delete: if isAdmin();
     }
 
     match /surveys/{id} {
@@ -633,7 +640,8 @@ service cloud.firestore {
         && request.resource.data.answers is list && request.resource.data.answers.size() <= 10
         && request.resource.data.createdAt == request.time
         && get(/databases/$(database)/documents/surveys/$(request.resource.data.survey)).data.status == 'open';
-      allow update, delete: if false;
+      allow update: if false;
+      allow delete: if isAdmin();
     }
 
     match /sessions/{id} {
@@ -662,7 +670,8 @@ service cloud.firestore {
         && id == request.resource.data.session + '_' + request.auth.uid
         && request.resource.data.createdAt == request.time
         && sessionOf(request.resource.data.session).status == 'open';
-      allow update, delete: if false;
+      allow update: if false;
+      allow delete: if isAdmin();
     }
 
     match /motions/{id} {
@@ -695,7 +704,8 @@ service cloud.firestore {
         && request.resource.data.createdAt == request.time
         && motionOf(request.resource.data.motion).status == 'open'
         && exists(/databases/$(database)/documents/checkins/$(motionOf(request.resource.data.motion).session + '_' + request.auth.uid));
-      allow update, delete: if false;
+      allow update: if false;
+      allow delete: if isAdmin();
     }
 
     // ---------------------------------------------------------------
@@ -752,7 +762,7 @@ service cloud.firestore {
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['leftAt', 'leftEarly'])
           && !('leftEarly' in resource.data)
           && apEndOk(request.resource.data, pid);
-        allow delete: if false;
+        allow delete: if isAdmin();
       }
     }
 
@@ -840,7 +850,7 @@ service cloud.firestore {
     }
 
     match /pollBallots/{id} {
-      allow read: if signedIn() && (resource.data.uid == request.auth.uid || pollReader());
+      allow read: if isAdmin() || signedIn() && (resource.data.uid == request.auth.uid || pollReader());
       allow create: if activeNonAuditor()
         && request.resource.data.keys().hasOnly(['poll', 'uid', 'choice', 'createdAt'])
         && request.resource.data.keys().hasAll(['poll', 'uid', 'choice', 'createdAt'])
@@ -850,11 +860,12 @@ service cloud.firestore {
         && pollOf(request.resource.data.poll).status == 'open'
         && (!('closesAt' in pollOf(request.resource.data.poll)) || request.time < pollOf(request.resource.data.poll).closesAt)
         && (request.resource.data.choice == 'abstain' || request.resource.data.choice in pollOf(request.resource.data.poll).optionIds);
-      allow update, delete: if false;
+      allow update: if false;
+      allow delete: if isAdmin();
     }
 
     match /profiles/{uid} {
-      allow read: if active() && (resource.data.listed == true || uid == request.auth.uid);
+      allow read: if isAdmin() || active() && (resource.data.listed == true || uid == request.auth.uid);
       allow create, update: if activeNonAuditor() && uid == request.auth.uid
         && request.resource.data.keys().hasOnly(['name', 'bio', 'skills', 'learn', 'mentor', 'seek', 'listed', 'updatedAt'])
         && request.resource.data.keys().hasAll(['name', 'bio', 'skills', 'learn', 'mentor', 'seek', 'listed', 'updatedAt'])
@@ -864,11 +875,11 @@ service cloud.firestore {
         && request.resource.data.learn is list && request.resource.data.learn.size() <= 8
         && request.resource.data.mentor is bool && request.resource.data.seek is bool && request.resource.data.listed is bool
         && request.resource.data.updatedAt == request.time;
-      allow delete: if false;
+      allow delete: if isAdmin();
     }
 
     match /intros/{id} {
-      allow read: if signedIn() && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
+      allow read: if isAdmin() || signedIn() && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
       allow create: if activeNonAuditor()
         && request.resource.data.keys().hasOnly(['from', 'fromName', 'to', 'toName', 'message', 'contact', 'createdAt'])
         && request.resource.data.keys().hasAll(['from', 'fromName', 'to', 'toName', 'message', 'contact', 'createdAt'])
@@ -877,7 +888,8 @@ service cloud.firestore {
         && request.resource.data.message is string && request.resource.data.message.size() >= 5 && request.resource.data.message.size() <= 300
         && request.resource.data.contact is string && request.resource.data.contact.size() <= 60
         && request.resource.data.createdAt == request.time;
-      allow update, delete: if false;
+      allow update: if false;
+      allow delete: if isAdmin();
     }
 
     // Official meeting minutes: visible to active members; uploads restricted to Secretariat/admin.
@@ -930,7 +942,7 @@ service cloud.firestore {
         && request.resource.data.get('officerNote', '') is string && request.resource.data.get('officerNote', '').size() <= 1000
         && request.resource.data.reviewedBy == request.auth.uid
         && request.resource.data.reviewedAt == request.time;
-      allow delete: if false;
+      allow delete: if isAdmin();
     }
 
     // Investment register: CIO researches and recommends; this collection does not authorise spending.
@@ -977,7 +989,7 @@ service cloud.firestore {
         && request.resource.data.respondedBy == request.auth.uid
         && request.resource.data.respondedAt == request.time
         && auditAfter('approve', id);
-      allow delete: if false;
+      allow delete: if isAdmin();
     }
 
     // ---------------------------------------------------------------
@@ -1202,7 +1214,7 @@ service cloud.firestore {
         && (!('started' in u) || u.started in ['started', 'not_started', '']);
     }
     match /professionalDevelopment/{uid} {
-      allow read: if signedIn() && uid == request.auth.uid;
+      allow read: if isAdmin() || signedIn() && uid == request.auth.uid;
       allow create, update: if (active() || isAdmin())
         && uid == request.auth.uid
         && request.resource.data.keys().hasOnly(['resume', 'pathway', 'skills', 'purpose', 'updatedAt'])
@@ -1212,7 +1224,7 @@ service cloud.firestore {
         && (!('pathway' in request.resource.data) || pdPathwayOk(request.resource.data.pathway))
         && (!('purpose' in request.resource.data) || pdPurposeOk(request.resource.data.purpose))
         && (!('skills' in request.resource.data) || (request.resource.data.skills is list && request.resource.data.skills.size() <= 60));
-      allow delete: if false;
+      allow delete: if isAdmin();
     }
 
     // Per-member carry-forward balance for automatic savings-to-share conversion.
@@ -1234,7 +1246,7 @@ service cloud.firestore {
         && request.resource.data.totalShares is int && request.resource.data.totalShares >= 0
         && request.resource.data.updatedBy == request.auth.uid
         && request.resource.data.updatedAt == request.time;
-      allow delete: if false;
+      allow delete: if isAdmin();
     }
 
     // ---- Community: reactions, private messages, study circles ----
@@ -1255,7 +1267,7 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['kind', 'createdAt'])
         && request.resource.data.kind in ['like', 'inspiring', 'helpful']
         && request.resource.data.createdAt == request.time;
-      allow delete: if activeNonAuditor() && resource.data.uid == request.auth.uid;
+      allow delete: if isAdmin() || activeNonAuditor() && resource.data.uid == request.auth.uid;
     }
 
     // Roster: a minimal list of member names so members can find each other to message.
@@ -1276,12 +1288,12 @@ service cloud.firestore {
             && get(/databases/$(database)/documents/members/$(uid)).data.role != 'admin'
             && request.resource.data.name == get(/databases/$(database)/documents/members/$(uid)).data.name)
         );
-      allow delete: if false;
+      allow delete: if isAdmin();
     }
 
     // Private messages: only the sender and the recipient can read a message. Messages cannot be edited or deleted.
     match /messages/{id} {
-      allow read: if signedIn() && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
+      allow read: if isAdmin() || signedIn() && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
       allow create: if activeNonAuditor()
         && request.resource.data.keys().hasOnly(['from', 'fromName', 'to', 'toName', 'body', 'createdAt'])
         && request.resource.data.keys().hasAll(['from', 'fromName', 'to', 'toName', 'body', 'createdAt'])
@@ -1302,20 +1314,20 @@ service cloud.firestore {
             || (!('deliveredAt' in resource.data) && request.resource.data.deliveredAt == request.time))
         && (!('readAt' in request.resource.data.diff(resource.data).affectedKeys())
             || (!('readAt' in resource.data) && request.resource.data.readAt == request.time));
-      allow delete: if false;
+      allow delete: if isAdmin();
     }
 
     // Push alert tokens (one document per device, id = the token). Owner only; a person signing in on a device takes it over.
     // Read by the Cloud Function (admin SDK, bypasses rules) to wake the recipient's device.
     match /pushTokens/{token} {
-      allow read: if signedIn() && resource.data.uid == request.auth.uid;
+      allow read: if isAdmin() || signedIn() && resource.data.uid == request.auth.uid;
       allow create, update: if activeNonAuditor()
         && token.size() >= 20 && token.size() <= 400
         && request.resource.data.keys().hasOnly(['uid', 'updatedAt'])
         && request.resource.data.keys().hasAll(['uid', 'updatedAt'])
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.updatedAt == request.time;
-      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+      allow delete: if isAdmin() || signedIn() && resource.data.uid == request.auth.uid;
     }
 
     // Study circles: any member starts one, joins or leaves; only circle members post in its discussion.
@@ -1360,6 +1372,20 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/circleMembers/$(request.resource.data.circle + '_' + request.auth.uid));
       allow update: if false;
       allow delete: if isAdmin();
+    }
+
+    // MEMBER REMOVAL LOG: written by the Administrator when a member and all their records are deleted
+    // (js/admin.js adminDeleteMember). Append-only: it records who was removed, by whom, when and how many records.
+    match /memberDeletions/{uid} {
+      allow read: if isAdmin() || (active() && role() in ['cfo', 'auditor']);
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'email', 'membershipNumber', 'role', 'status', 'counts', 'financial', 'reason', 'deletedBy', 'deletedAt'])
+        && request.resource.data.keys().hasAll(['uid', 'name', 'counts', 'reason', 'deletedBy', 'deletedAt'])
+        && request.resource.data.uid == uid
+        && request.resource.data.reason is string && request.resource.data.reason.size() >= 5 && request.resource.data.reason.size() <= 300
+        && request.resource.data.deletedBy == request.auth.uid
+        && request.resource.data.deletedAt == request.time;
+      allow update, delete: if false;
     }
 
     match /{document=**} {

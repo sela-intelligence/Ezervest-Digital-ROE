@@ -42,6 +42,32 @@ describe('CFO', () => {
     await assertSucceeds(b.commit());
   });
   it('cannot delete', async () => assertFails(deleteDoc(doc(db('cfo1'), 'entries', 'pend1'))));
+  it('CFO can delete a saving / share / subscription only together with a delete audit record', async () => {
+    const d = db('cfo1');
+    for (const [i, t] of ['saving', 'subscription'].entries()) await assertSucceeds(cfoRecord(d, 'del' + i, entry({ type: t })));
+    await assertSucceeds(cfoRecord(d, 'delS', { uid: 'mem1', type: 'share', date: '2026-12-01', shares: 2, status: 'approved', createdBy: 'cfo1', createdAt: ts() }));
+    await assertFails(deleteDoc(doc(d, 'entries', 'del0')));                       // no audit record
+    for (const id of ['del0', 'del1', 'delS']) {
+      const b = writeBatch(d);
+      b.delete(doc(d, 'entries', id));
+      b.set(doc(d, 'financialAudit', 'delete_' + id), audit(d, 'delete_' + id, id, 'delete'));
+      await assertSucceeds(b.commit());
+    }
+  });
+  it('CFO cannot delete fines or dividends; others cannot delete at all', async () => {
+    const d = db('cfo1');
+    await assertSucceeds(cfoRecord(d, 'delF', entry({ type: 'fine' })));
+    await assertSucceeds(cfoRecord(d, 'delM', entry()));
+    const b = writeBatch(d);
+    b.delete(doc(d, 'entries', 'delF'));
+    b.set(doc(d, 'financialAudit', 'delete_delF'), audit(d, 'delete_delF', 'delF', 'delete'));
+    await assertFails(b.commit());
+    for (const uid of ['mem1', 'sec1', 'aud1', 'cio1']) {
+      const x = writeBatch(db(uid));
+      x.delete(doc(db(uid), 'entries', 'delM'));
+      await assertFails(x.commit());
+    }
+  });
 });
 
 describe('Non-CFO roles cannot write financial data', () => {
@@ -256,5 +282,29 @@ describe('Governing documents (administrator-editable text)', () => {
     await assertFails(updateDoc(doc(admin(), 'governingDocs', 'constitution', 'history', '1'), { summary: 'Rewritten history entry' }));
     await assertFails(deleteDoc(doc(admin(), 'governingDocs', 'constitution', 'history', '2')));
     await assertFails(setDoc(doc(admin(), 'governingDocs', 'constitution', 'history', '9'), { ...body(9), previousRevision: 8 }));
+  });
+});
+
+describe('Administrator member removal', () => {
+  const admin = () => env.authenticatedContext('adm1', { email: 'kehosea7@gmail.com', email_verified: true }).firestore();
+  before(async () => {
+    await env.withSecurityRulesDisabled(async ctx => {
+      const d = ctx.firestore();
+      await setDoc(doc(d, 'entries', 'rm1'), { uid: 'mem1', type: 'fine', date: '2026-12-01', amount: 5000, status: 'approved', createdBy: 'cfo1', createdAt: new Date() });
+      await setDoc(doc(d, 'notices', 'rmN'), { uid: 'mem1', title: 't', body: 'b', read: false, createdAt: new Date() });
+      await setDoc(doc(d, 'messages', 'rmM'), { from: 'mem1', to: 'cfo1', body: 'x', createdAt: new Date() });
+      await setDoc(doc(d, 'profiles', 'mem1'), { listed: false });
+    });
+  });
+  it('verified administrator can delete a member\'s financial and other records and the member', async () => {
+    const d = admin();
+    for (const [c, id] of [['entries', 'rm1'], ['notices', 'rmN'], ['messages', 'rmM'], ['profiles', 'mem1']]) await assertSucceeds(deleteDoc(doc(d, c, id)));
+    await assertSucceeds(setDoc(doc(d, 'memberDeletions', 'mem1'), { uid: 'mem1', name: 'mem1', counts: {}, reason: 'duplicate account', deletedBy: 'adm1', deletedAt: ts() }));
+    await assertFails(deleteDoc(doc(d, 'memberDeletions', 'mem1')));              // log is append-only
+    await assertSucceeds(deleteDoc(doc(d, 'members', 'mem1')));
+  });
+  it('no other role can delete members\' notices or messages', async () => {
+    await env.withSecurityRulesDisabled(async ctx => { await setDoc(doc(ctx.firestore(), 'notices', 'rmN2'), { uid: 'sec1', title: 't', body: 'b', read: false, createdAt: new Date() }); });
+    for (const uid of ['mem1', 'cfo1', 'sec1', 'aud1', 'cio1']) await assertFails(deleteDoc(doc(db(uid), 'notices', 'rmN2')));
   });
 });
