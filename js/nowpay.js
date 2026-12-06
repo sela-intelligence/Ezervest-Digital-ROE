@@ -256,7 +256,7 @@ function nowPayPage(){
  const officer=nowPayOfficer(),items=Object.entries(NOWPAY_TYPES),
  bank=nowPayBank,
  bankHtml=bank?`<section class="np-bank-card"><div class="np-section-head"><div><span class="np-eyebrow">PAYMENT DESTINATION</span><h3>Bank Account</h3></div><span class="np-secure">Bank details</span></div><div class="np-bank-grid"><div><small>Bank</small><b>${esc(bank.bankName||'—')}</b></div><div><small>Account name</small><b>${esc(bank.accountName||'—')}</b></div><div><small>Account number</small><b>${esc(bank.accountNumber||'—')}</b></div><div><small>Branch</small><b>${esc(bank.branch||'—')}</b></div></div>${bank.instructions?`<p class="np-instructions">${esc(bank.instructions)}</p>`:''}<p class="np-reminder">Use your member name and payment category as the transfer reference. Keep your bank confirmation for your records. Your payment remains pending until it is checked and recorded by Ezervest.</p></section>`:`<section class="np-empty"><b>Bank details are not available yet.</b><p>The CFO or Administrator must add the approved bank account before members can proceed.</p></section>`,
- myRows=nowPayRows.filter(r=>r.uid===U.uid),history=myRows.length?`<section class="np-history"><div class="np-section-head"><div><span class="np-eyebrow">ACTIVITY</span><h3>Your payment journey</h3></div><span class="np-count">${myRows.length} record${myRows.length===1?'':'s'}</span></div><div class="np-table-wrap"><table><thead><tr><th>Payment</th><th>Amount</th><th>Submitted</th><th>Transaction ID</th><th>Status</th></tr></thead><tbody>${myRows.map(r=>`<tr><td>${esc(NOWPAY_TYPES[r.category]?.label||r.category||'Payment')}</td><td><b>${NF(r.amount)}</b></td><td>${nowPayDate(r.createdAt)}</td><td>${nowPayIdCell(r)}</td><td>${nowPayStatusCell(r)}</td></tr>`).join('')}</tbody></table></div></section>`:`<section class="np-history"><div class="np-section-head"><div><span class="np-eyebrow">ACTIVITY</span><h3>Your payment journey</h3></div></div><p class="np-empty-copy">No payment journeys have been submitted yet.</p></section>`;
+ history=nowPayJourneyHtml();
  const npLogo={mtn:`<svg viewBox="0 0 72 72" width="44" height="44" role="img" aria-label="MTN logo"><ellipse cx="36" cy="36" rx="33" ry="21" fill="#FFCC00"/><text x="36" y="43.5" text-anchor="middle" font-family="Arial Black,Arial,Helvetica,sans-serif" font-weight="900" font-size="21" fill="#0b0b0b" letter-spacing="-.5">MTN</text></svg>`,airtel:`<svg viewBox="0 0 72 72" width="44" height="44" role="img" aria-label="Airtel logo"><rect x="3" y="14" width="66" height="44" rx="12" fill="#E40000"/><text x="36" y="43" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="21" fill="#fff" letter-spacing="-.6">airtel</text></svg>`},
  networkScreen=`<section class="np-intro np-intro-net"><span class="np-eyebrow">EZERVEST · NOWPAY</span><span class="np-step">Step 1 of 2</span><div class="np-progress" aria-hidden="true"><i class="on"></i><i></i></div><h1>Choose your network</h1><p>Select the mobile money network you will use to make your bank transfer.</p></section><div class="np-network-grid np-net-grid np-net-row"><button type="button" class="np-network-card np-network-mtn np-net" onclick="nowPaySelectNetwork('mtn')" aria-label="Pay using MTN Mobile Money"><span class="np-net-logo">${npLogo.mtn}</span></button><button type="button" class="np-network-card np-network-airtel np-net" onclick="nowPaySelectNetwork('airtel')" aria-label="Pay using Airtel Money"><span class="np-net-logo">${npLogo.airtel}</span></button></div>`;
  const instructionScreen=nowPayStage==='instructions'?`<section class="np-instruction-card np-ins"><button type="button" class="np-back" onclick="nowPayBack()">← Choose network</button><span class="np-ins-logo">${npLogo[nowPayNetwork]||''}</span><div class="np-ins-head"><div><span class="np-eyebrow">${nowPayNetwork==='mtn'?'MTN MOBILE MONEY':'AIRTEL MONEY'}</span><span class="np-step">Step 2 of 2</span><div class="np-progress" aria-hidden="true"><i class="on"></i><i class="on"></i></div><h2>${nowPayNetwork==='mtn'?'MTN bank transfer menu':'Airtel bank transfer menu'}</h2></div></div><p class="np-ins-lead">Choose what you are paying for and the amount, then use the menu sequence on your phone to reach the Stanbic bank transfer option.</p><div class="np-ins-block"><span class="np-ins-num">1</span><div class="np-ins-body"><div class="np-copy-account"><div><small>HOW MUCH ARE YOU PAYING?</small></div><div class="np-cat-row" role="group" aria-label="Payment category">${Object.entries(NOWPAY_TYPES).map(([k,v])=>`<button type="button" class="np-cat${nowPayKind===k?' on':''}" aria-pressed="${nowPayKind===k}" onclick="nowPaySetKind('${k}')"><b>${v.label}</b><small>${v.hint}</small></button>`).join('')}</div><div class="np-amount-input"><span>UGX</span><input id="nowPayAmount" type="number" min="1" max="1000000000" step="1" inputmode="numeric" placeholder="Amount in UGX" value="${esc(nowPayAmount)}" oninput="nowPayAmount=this.value" aria-label="Amount in UGX"></div></div></div></div><div class="np-ins-block"><span class="np-ins-num">2</span><div class="np-ins-body"><div class="np-copy-warning"><span class="np-warning-icon" aria-hidden="true">!</span><div><b>COPY THE BANK ACCOUNT NUMBER FIRST</b><p>Copy and keep the account number before leaving this screen to open your mobile money menu.</p></div></div>${bank?`<div class="np-copy-account"><div><small>STANBIC BANK ACCOUNT NUMBER</small><input id="npAccountCopyValue" value="${esc(bank.accountNumber||'')}" readonly aria-label="Bank account number"></div><button type="button" class="np-copy-button" onclick="nowPayCopyAccount()">Copy number</button></div>${nowPayCopied?`<p class="np-copied-note" role="status">✓ Account number copied</p>`:''}`:`<div class="np-empty"><b>Bank account not configured</b><p>The CFO or Administrator must add the approved bank account before members can continue.</p></div>`}</div></div><div class="np-ins-block"><span class="np-ins-num">3</span><div class="np-ins-body"><a class="np-ussd-code np-ussd-dial np-pay-dial" href="tel:${(nowPayNetwork==='mtn'?'*165*6*1*2*2#':'*185*7*1*7*2#').replace('#','%23')}" onclick="nowPayPay(event,this)" aria-label="Pay: record this payment and open the USSD menu sequence in your phone dialer"><strong>Pay</strong></a><p id="npPayError" class="np-inline-note" role="alert" style="display:none"></p>${nowPayJourney?`<p class="np-success-note" role="status">✓ Recorded as <b>${esc(NOWPAY_TYPES[nowPayJourney.category]?.label||nowPayJourney.category)}</b> · ${NF(nowPayJourney.amount)}. It stays <b>pending</b> until the CFO sees the money in the bank and confirms it. Only then will it show as confirmed in your statement. After you pay, paste the Transaction ID from your phone message in step 4.</p>`:''}</div></div>${nowPayTxnBlock(4)}<div class="np-ins-actions"><p class="np-usdd-note">The code is a menu sequence for guidance. Your mobile network may require you to select each menu option manually.</p></div></section>`:'';
@@ -382,7 +382,7 @@ function nowPayFoundCard(j,entries){
  const e=entries[nowPayEntryId(j.id)],m=members[j.uid]||{},name=m.name||j.memberName||'Member',email=m.email||j.memberEmail||'';
  let pill='Awaiting recording',cls='',action;
  if(e&&e.status==='approved'){pill='Recorded';cls=' ok';action=`<p class="np-find-done">✓ Already recorded in ${esc(name)}'s statement. Nothing more to do.</p>`}
- else if(e&&e.status==='rejected'){pill='Not confirmed';cls=' no';action=`<p class="np-find-warn">This payment was earlier marked as not confirmed${e.reviewNote?': '+esc(e.reviewNote):''}. If the money has since arrived, record it from Record transactions.</p>`}
+ else if(e&&e.status==='rejected'){return ''}
  else action=`<button type="button" class="np-find-record" onclick="nowPayFindRecord('${esc(j.id)}')">Record this payment</button><p class="np-find-help">Record it only after your payment message shows this same Transaction ID and amount.</p>`;
  return `<article class="np-find-card"><div class="np-find-who"><span class="np-find-avatar" aria-hidden="true">${esc((name.trim()[0]||'?').toUpperCase())}</span><div><b>${esc(name)}</b><small>${esc(email)}</small></div><span class="np-find-pill${cls}">${pill}</span></div><div class="np-find-grid"><div><small>Payment</small><b>${esc(nowPayCatName(j.category))}</b></div><div><small>Amount</small><b>${NF(j.amount)}</b></div><div><small>Transaction ID</small><b class="np-tid">${esc(j.transactionId||'')}</b></div><div><small>Submitted</small><b>${nowPayDate(j.createdAt)}</b></div></div>${action}</article>`;
 }
@@ -399,7 +399,9 @@ async function nowPayFindShow(rows,q){
  await nowPayReconcile(rows);
  const entries={};
  for(const j of rows){const s=await db.collection('entries').doc(nowPayEntryId(j.id)).get();if(s.exists)entries[s.id]={id:s.id,...s.data()}}
- nowPayFind={kind:'found',journeys:rows,entries,q};
+ /* A rejected payment is not shown to leadership at all (only its owner is told why). */
+ const live=rows.filter(j=>{const e=entries[nowPayEntryId(j.id)];return !(e&&e.status==='rejected')});
+ nowPayFind=live.length?{kind:'found',journeys:live,entries,q}:{kind:'none',q};
 }
 async function nowPayFindRun(){
  if(!isCfo()||nowPayFindBusy)return;
@@ -413,6 +415,7 @@ async function nowPayFindRun(){
   else{
    let matches=[];
    if(id.length>=4){const all=await db.collection('nowPayJourneys').get();matches=all.docs.map(d=>({id:d.id,...d.data()})).filter(j=>j.transactionId&&(j.transactionId.includes(id)||id.includes(j.transactionId))).slice(0,5)}
+   const keep=[];for(const j of matches){try{const es=await db.collection('entries').doc(nowPayEntryId(j.id)).get();if(es.exists&&es.data().status==='rejected')continue}catch(_){}keep.push(j)}matches=keep;
    nowPayFind=matches.length?{kind:'similar',q:id,matches}:{kind:'none',q:id};
   }
  }catch(e){console.error('NowPay transaction ID search failed:',e);nowPayFind={kind:'msg',msg:'The search could not be completed. Check your connection and try again.'}}
@@ -500,3 +503,81 @@ async function nowPayBootSync(){
  try{const s=await db.collection('nowPayJourneys').get();await nowPayReconcile(s.docs.map(d=>({id:d.id,...d.data()})))}
  catch(e){console.warn('NowPay sync skipped:',e&&e.code||e)}
 }
+
+/* ===== PAYMENT JOURNEY (member): approved payments only =====
+   Only payments the CFO has approved are part of the journey. Pending payments are summarised in a strip; rejected payments are
+   never listed here - the member is sent a notice with the CFO's reason (see rv() in shared.js and nowPayRejectBody below). */
+const NPJ_ICON={subscription:'<path d="M3.5 7.5h17v9h-17zM3.5 11h17M7 14.5h3"/>',saving:'<path d="M4 18.5h16M6 15l4-4 3 3 5-6"/><path d="M15 8h3.5v3.5"/>',fine:'<path d="M12 4l8 14H4z"/><path d="M12 10v4M12 16.8v.1"/>'};
+const npjIcon=k=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${NPJ_ICON[k]||NPJ_ICON.saving}</svg>`;
+const npjMs=v=>v&&v.toMillis?v.toMillis():0;
+const npjDay=ms=>ms?new Date(ms).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'—';
+function nowPayRejectBody(q,reason){
+ const label=(NOWPAY_TYPES[q.type]&&NOWPAY_TYPES[q.type].label)||LB[q.type]||'Payment',tail=' This payment will not appear in your Payment Journey. If you did pay, contact the CFO with your Transaction ID.';
+ const head='Your NowPay '+label+' payment of '+NF(q.amount)+' could not be confirmed. Reason: ';
+ const room=Math.max(20,390-head.length-tail.length);
+ return head+String(reason||'').slice(0,room)+'.'+tail;
+}
+function nowPayJourneyData(){
+ nowPayIndex();
+ const mineE=nowPayRows.filter(r=>r.uid===U.uid).map(r=>({r,e:nowPayEntries[nowPayEntryId(r.id)]})).filter(x=>x.e&&x.e.uid===U.uid||x.e&&!x.e.uid);
+ const ok=mineE.filter(x=>x.e.status==='approved').map(x=>({r:x.r,e:x.e,when:npjMs(x.e.reviewedAt)||npjMs(x.r.createdAt)})).sort((a,b)=>b.when-a.when);
+ const pend=mineE.filter(x=>x.e.status==='pending');
+ const cut=Date.now()-14*864e5;
+ const rej=(typeof notes!=='undefined'&&Array.isArray(notes)?notes:[]).filter(n=>n&&n.title==='NowPay payment not confirmed'&&npjMs(n.createdAt)>cut);
+ return {ok,pend,rej};
+}
+function nowPayJourneyHtml(){
+ const {ok,pend,rej}=nowPayJourneyData(),head=(count)=>`<div class="npj-head"><div><span class="npj-eyebrow">PAYMENT JOURNEY</span><h3>Confirmed payments</h3><p>Only payments the CFO has confirmed in the Ezervest bank account appear here.</p></div>${count}</div>`;
+ const total=ok.reduce((a,x)=>a+(Number(x.r.amount)||0),0),yr=new Date().getFullYear();
+ const yTotal=ok.filter(x=>new Date(x.when).getFullYear()===yr).reduce((a,x)=>a+(Number(x.r.amount)||0),0);
+ const attn=rej.length?`<div class="npj-attn" role="alert">${rej.map(n=>`<div><b>Payment not confirmed · ${npjDay(npjMs(n.createdAt))}</b><p>${esc(n.body||'')}</p></div>`).join('')}</div>`:'';
+ const pendTotal=pend.reduce((a,x)=>a+(Number(x.r.amount)||0),0);
+ const pendHtml=pend.length?`<div class="npj-pend" role="status"><span class="npj-dot"></span><div><b>${pend.length} payment${pend.length===1?'':'s'} awaiting CFO confirmation · ${NF(pendTotal)}</b><small>They join your journey once the CFO sees the money in the bank.</small></div></div>`:'';
+ if(!ok.length)return `<section class="npj">${head('')}${attn}${pendHtml}<div class="npj-empty"><b>No confirmed payments yet</b><p>After you pay and the CFO confirms it, the payment appears here with its date and Transaction ID.</p></div></section>`;
+ const cats=['subscription','saving','fine'],by=cats.map(k=>{const l=ok.filter(x=>x.r.category===k);return {k,n:l.length,sum:l.reduce((a,x)=>a+(Number(x.r.amount)||0),0)}});
+ const tiles=by.map(c=>`<div class="npj-tile npj-${c.k}"><span class="npj-ico">${npjIcon(c.k)}</span><small>${esc(NOWPAY_TYPES[c.k].label==='Save'?'Savings':NOWPAY_TYPES[c.k].label==='Subscribe'?'Subscriptions':'Fines')}</small><b>${NF(c.sum)}</b><span class="npj-bar"><i style="width:${total?Math.round(c.sum*100/total):0}%"></i></span><em>${c.n} payment${c.n===1?'':'s'}</em></div>`).join('');
+ const groups={};ok.forEach(x=>{const d=new Date(x.when),k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');(groups[k]=groups[k]||[]).push(x)});
+ const tl=Object.keys(groups).sort().reverse().map(k=>{const l=groups[k],m=new Date(l[0].when).toLocaleDateString('en-GB',{month:'long',year:'numeric'}),sub=l.reduce((a,x)=>a+(Number(x.r.amount)||0),0);
+  return `<div class="npj-month"><div class="npj-mh"><b>${m}</b><span>${NF(sub)}</span></div>${l.map(x=>`<article class="npj-row"><span class="npj-ico npj-${esc(x.r.category)}">${npjIcon(x.r.category)}</span><div class="npj-main"><b>${esc((NOWPAY_TYPES[x.r.category]||{}).hint||'Payment')}</b><small>Confirmed ${npjDay(x.when)}${x.r.transactionId?' · ID <span class="np-tid">'+esc(x.r.transactionId)+'</span>':''}</small></div><div class="npj-amt"><b>${NF(x.r.amount)}</b><span class="npj-ok">✓ Confirmed</span></div></article>`).join('')}</div>`}).join('');
+ return `<section class="npj">${head(`<span class="npj-count">${ok.length} confirmed</span>`)}${attn}<div class="npj-kpis"><div class="npj-kpi main"><small>TOTAL CONFIRMED</small><b>${NF(total)}</b><span>Last payment ${npjDay(ok[0].when)}</span></div><div class="npj-kpi"><small>THIS YEAR (${yr})</small><b>${NF(yTotal)}</b><span>${ok.filter(x=>new Date(x.when).getFullYear()===yr).length} payment(s)</span></div></div><div class="npj-tiles">${tiles}</div>${pendHtml}<div class="npj-list">${tl}</div></section>`;
+}
+(function(){if(document.getElementById('np-journey-style'))return;const st=document.createElement('style');st.id='np-journey-style';st.textContent=`
+.npj{margin:14px 0 28px;border:1px solid #dde6f6;border-radius:22px;background:#fff;box-shadow:0 1px 2px rgba(6,43,114,.05),0 12px 32px rgba(6,43,114,.08);overflow:hidden}
+.npj-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:22px 22px 18px;background:linear-gradient(135deg,#041a4a,#0D3990);border-bottom:3px solid #C89021}
+.npj-eyebrow{font-size:10.5px;font-weight:700;letter-spacing:.12em;color:rgba(255,255,255,.7)}
+.npj-head h3{margin:4px 0 4px;font-size:21px;font-weight:800;letter-spacing:-.02em;color:#EDBB4A}
+.npj-head p{margin:0;font-size:12.5px;line-height:1.5;color:rgba(255,255,255,.8)}
+.npj-count{flex:none;padding:6px 12px;border-radius:30px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2);color:#fff;font-size:12px;font-weight:700}
+.npj-kpis{display:grid;grid-template-columns:1.4fr 1fr;gap:12px;padding:18px 18px 6px}
+.npj-kpi{padding:16px;border:1px solid #e3eaf8;border-radius:16px;background:#f8faff}
+.npj-kpi.main{background:linear-gradient(145deg,#062B72,#0D3990);border-color:#062B72;color:#fff}
+.npj-kpi small{display:block;font-size:10px;font-weight:700;letter-spacing:.1em;color:#6b7a92}
+.npj-kpi.main small{color:rgba(255,255,255,.72)}
+.npj-kpi b{display:block;margin:6px 0 4px;font-size:clamp(19px,5vw,26px);font-weight:800;letter-spacing:-.02em;color:#062B72}
+.npj-kpi.main b{color:#EDBB4A}
+.npj-kpi span{font-size:12px;color:#6b7a92}.npj-kpi.main span{color:rgba(255,255,255,.8)}
+.npj-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:6px 18px 12px}
+.npj-tile{padding:12px;border:1px solid #e3eaf8;border-radius:14px;background:#fff}
+.npj-tile small{display:block;margin-top:8px;font-size:11px;font-weight:600;color:#5d6b82}
+.npj-tile b{display:block;margin:2px 0 8px;font-size:14px;font-weight:800;color:#062B72;word-break:break-word}
+.npj-tile em{display:block;margin-top:6px;font-style:normal;font-size:11px;color:#6b7a92}
+.npj-bar{display:block;height:6px;border-radius:6px;background:#e8effc;overflow:hidden}.npj-bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#0D3990,#C89021)}
+.npj-ico{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:#e8effc;color:#0D3990}
+.npj-ico.npj-saving,.npj-saving>.npj-ico{background:#e6f6ee;color:#157347}.npj-ico.npj-fine,.npj-fine>.npj-ico{background:#fdeeee;color:#b42318}.npj-ico.npj-subscription,.npj-subscription>.npj-ico{background:#fff5df;color:#9a6a0a}
+.npj-attn{margin:16px 18px 0;padding:14px 16px;border:1px solid #f3c7c3;border-radius:14px;background:#fff5f4}
+.npj-attn div+div{margin-top:10px;padding-top:10px;border-top:1px solid #f3c7c3}
+.npj-attn b{display:block;font-size:13.5px;color:#b42318}.npj-attn p{margin:4px 0 0;font-size:12.5px;line-height:1.5;color:#5d3a37}
+.npj-pend{display:flex;align-items:center;gap:12px;margin:0 18px 12px;padding:12px 14px;border:1px solid #f1deb0;border-radius:14px;background:#fffaf0}
+.npj-pend b{display:block;font-size:13px;color:#7a5200}.npj-pend small{font-size:12px;color:#8a6a1f}
+.npj-dot{flex:none;width:10px;height:10px;border-radius:50%;background:#C89021;box-shadow:0 0 0 4px #f6e7bd}
+.npj-list{padding:0 18px 18px}
+.npj-mh{display:flex;justify-content:space-between;align-items:baseline;margin:14px 0 8px;padding-bottom:6px;border-bottom:1px solid #e3eaf8;font-size:12px;color:#6b7a92}
+.npj-mh b{font-size:13px;letter-spacing:.02em;color:#062B72}
+.npj-row{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid #f0f4fb}.npj-row:last-child{border-bottom:0}
+.npj-main{flex:1;min-width:0}.npj-main b{display:block;font-size:14px;color:#1d2b45}.npj-main small{display:block;margin-top:2px;font-size:12px;color:#6b7a92;word-break:break-word}
+.npj-amt{text-align:right}.npj-amt b{display:block;font-size:14.5px;font-weight:800;color:#062B72;white-space:nowrap}
+.npj-ok{display:inline-block;margin-top:3px;padding:2px 8px;border-radius:20px;background:#e6f6ee;color:#157347;font-size:10.5px;font-weight:700}
+.npj-empty{margin:18px;padding:30px 18px;border:1.5px dashed #cdd9ee;border-radius:16px;background:#f8faff;text-align:center;color:#6b7a92}
+.npj-empty b{display:block;margin-bottom:4px;color:#062B72;font-size:15px}.npj-empty p{margin:0;font-size:13px;line-height:1.5}
+@media(max-width:560px){.npj-kpis{grid-template-columns:1fr}.npj-tiles{gap:8px}.npj-tile{padding:10px}.npj-tile b{font-size:12.5px}.npj-head{padding:18px}}
+`;document.head.appendChild(st)})();
