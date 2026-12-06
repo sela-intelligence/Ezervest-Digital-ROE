@@ -129,7 +129,6 @@ const pq=q=>{const p=q.split('|');return{t:p[0].trim(),o:p[1]?p[1].split(',').ma
 const tally=mo=>{const pres=checks.filter(c=>c.session===mo.session).length,reg=Object.values(members).filter(m=>m.status==='active').length,bs=ballots.filter(b=>b.motion===mo.id),f=bs.filter(b=>b.choice==='for').length,a=bs.filter(b=>b.choice==='against').length,ab=bs.filter(b=>b.choice==='abstain').length,v=f+a,q=pres*2>reg;return{f,a,ab,pres,reg,q,pass:q&&v>0&&(mo.threshold==='twothirds'?f*3>=v*2:f*2>v)}};
 const csvl=v=>String(v||'').split(',').map(x=>x.trim().slice(0,40)).filter(Boolean).slice(0,8);
 const ovl=(a,b)=>(a||[]).filter(x=>(b||[]).some(y=>y.toLowerCase()===x.toLowerCase())).length;
-const pcard=p=>`<div class="row" style="display:block"><b>${esc(p.name)}</b> ${p.mentor?'<span class="bd approved">Mentor</span>':''} ${p.seek?'<span class="bd">Seeking mentor</span>':''}<div class="s">${esc((p.skills||[]).join(', '))}</div><div>${esc(p.bio)}</div>${p.id!==U.uid&&me.role!=='admin'?`<button style="margin-top:6px" onclick="askIntro('${p.id}','${esc(p.name).replace(/'/g,'')}')">Request introduction</button>`:''}</div>`;
 
 const AI={saving:'💰',subscription:'🧾',share:'📈',fine:'⚠️',dividend:'🎁'},byName=(a,b)=>a.name.localeCompare(b.name),today=()=>new Date().toISOString().slice(0,10);
 const reqFor=(j,d)=>{if(!j)return 0;const mo=(d.getFullYear()-j.getFullYear())*12+d.getMonth()-j.getMonth();return mo<0?0:10000*(Math.floor(mo/6)+1)};
