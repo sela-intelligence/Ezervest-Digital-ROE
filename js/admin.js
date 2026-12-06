@@ -50,7 +50,7 @@ function mem(){if(membersLoadError)setTimeout(()=>{try{runMemDiag()}catch(e){}},
 /* Search: every typed word must appear somewhere in the member's name, greeting name, email or membership number (any order, any case). */
 const memHay=m=>((m.name||'')+' '+(m.greetName||'')+' '+(m.email||'')+' '+(m.membershipNumber||m.memberNumber||m.memberNo||'')).toLowerCase();
 function memRefresh(){const box=document.getElementById('memberList');if(box)box.innerHTML=memList()}
-function memList(){const terms=memberQuery.trim().toLowerCase().split(/\s+/).filter(Boolean),hay=memHay,list=Object.values(members).filter(m=>(memberStatus==='all'||m.status===memberStatus)&&(!terms.length||terms.every(t=>hay(m).includes(t)))).sort((a,b)=>(a.name||'').localeCompare(b.name||''));return list.map(m=>`<article class="member-admin-card"><div class="member-admin-title"><div><b>${esc(m.name||'Unnamed member')}</b><div class="s">${esc(m.email||'No email recorded')} · ${esc(m.id)}</div></div><span class="bd ${m.status==='active'?'approved':m.status==='suspended'?'rejected':''}">${esc(m.status||'unknown')}</span></div><div class="admin-edit-grid"><label>Membership status<select id="s${m.id}">${['pending','active','suspended'].map(x=>`<option value="${x}" ${m.status===x?'selected':''}>${x[0].toUpperCase()+x.slice(1)}</option>`).join('')}</select></label><label>Assigned role<select id="r${m.id}">${['member','cfo','secretary','auditor','cio','committee'].map(x=>`<option value="${x}" ${m.role===x?'selected':''}>${x.toUpperCase()}</option>`).join('')}${!['member','cfo','secretary','auditor','cio','committee'].includes(m.role)?`<option selected value="${esc(m.role)}">${esc(m.role)}</option>`:''}</select></label><label>Greeting name (English name)<input id="g${m.id}" maxlength="60" placeholder="e.g. Judith Praise" value="${esc(m.greetName||'')}" autocomplete="off"></label><label>Membership commencement<input id="j${m.id}" type="date" value="${m.joinedAt&&m.joinedAt.toDate?m.joinedAt.toDate().toISOString().slice(0,10):''}"></label></div><div class="admin-member-actions"><button class="p" onclick="sv('${m.id}')">Save changes</button><button onclick="roeView('${m.id}')">View signed ROE</button><button onclick="roeView('${m.id}',1)">Download ROE</button><button onclick="kinView('${m.id}')">Next-of-kin record</button>${memberDeletable(m)?`<button class="danger" onclick="adminDeleteMember('${m.id}')">Delete member…</button>`:''}</div></article>`).join('')||'<p class="s">No members match these filters.</p>'}
+function memList(){const terms=memberQuery.trim().toLowerCase().split(/\s+/).filter(Boolean),hay=memHay,list=Object.values(members).filter(m=>(memberStatus==='all'||m.status===memberStatus)&&(!terms.length||terms.every(t=>hay(m).includes(t)))).sort((a,b)=>(a.name||'').localeCompare(b.name||''));return list.map(m=>`<article class="member-admin-card"><div class="member-admin-title"><div><b>${esc(m.name||'Unnamed member')}</b><div class="s">${esc(m.email||'No email recorded')} · ${esc(m.id)}</div></div><span class="bd ${m.status==='active'?'approved':m.status==='suspended'?'rejected':''}">${esc(m.status||'unknown')}</span></div><div class="admin-edit-grid"><label>Membership status<select id="s${m.id}">${['pending','active','suspended'].map(x=>`<option value="${x}" ${m.status===x?'selected':''}>${x[0].toUpperCase()+x.slice(1)}</option>`).join('')}</select></label><label>Assigned role<select id="r${m.id}">${['member','cfo','secretary','auditor','cio','committee'].map(x=>`<option value="${x}" ${m.role===x?'selected':''}>${x.toUpperCase()}</option>`).join('')}${!['member','cfo','secretary','auditor','cio','committee'].includes(m.role)?`<option selected value="${esc(m.role)}">${esc(m.role)}</option>`:''}</select></label><label>Greeting name (English name)<input id="g${m.id}" maxlength="60" placeholder="e.g. Judith Praise" value="${esc(m.greetName||'')}" autocomplete="off"></label><label>Membership commencement<input id="j${m.id}" type="date" value="${m.joinedAt&&m.joinedAt.toDate?m.joinedAt.toDate().toISOString().slice(0,10):''}"></label></div><div class="admin-member-actions"><button class="p" onclick="sv('${m.id}')">Save changes</button><button onclick="roeView('${m.id}')">View signed ROE</button><button onclick="roeView('${m.id}',1)">Download ROE</button><button onclick="kinView('${m.id}')">Next-of-kin record</button>${me&&me.role==='admin'?`<button onclick="adminMoveRecords('${m.id}')">Move records here…</button>`:''}${memberDeletable(m)?`<button class="danger" onclick="adminDeleteMember('${m.id}')">Delete member…</button>`:''}</div></article>`).join('')||'<p class="s">No members match these filters.</p>'}
 function normaliseOfficialName(v){return String(v||'').trim().replace(/\s+/g,' ').toLocaleUpperCase('en');}
 async function getSignedOfficialRoe(member,title){
  if(!member||member.status!=='active')throw new Error(title+' must have an active member record.');
@@ -144,4 +144,45 @@ async function adminDeleteMember(id){
   await refresh();render();
   alert((m.name||'The member')+' and '+plan.refs.length+' related record(s) were deleted.');
  }catch(e){console.error('Member deletion failed:',e);alert('Deletion did not finish: '+(e.message||e)+'\n\nThe member still exists if the last step did not run. You can repeat the action safely.')}
+}
+
+
+/* ===== Administrator: move a member's records from an old registration to the new one =====
+   For a person who re-registered under a new account/number: their savings, shares, subscriptions, fines, dividends and other
+   entries, share transfers and share-conversion balance still belong to the OLD account id. This re-points them to the NEW one,
+   stamps each entry (movedFrom / movedBy / movedAt) and writes an append-only memberMerges log. Nothing is deleted except the
+   old share-conversion balance after it is combined into the new one. The old registration is left as it is (delete it separately). */
+async function adminMoveRecords(toId){
+ try{
+  if(me.role!=='admin'||(U.email||'').toLowerCase()!==ADMIN||!U.emailVerified)return alert('Only the verified administrative email can move member records.');
+  const to=members[toId];if(!to)return alert('Member not found.');
+  const q=prompt('Move records INTO '+(to.name||'this member')+' ('+(to.membershipNumber||toId)+').\n\nType the name, email or membership number of the OLD registration to move records FROM:');
+  if(q===null)return;const terms=q.trim().toLowerCase().split(/\s+/).filter(Boolean);if(!terms.length)return;
+  const hits=Object.values(members).filter(m=>m.id!==toId&&terms.every(t=>memHay(m).includes(t)));
+  if(!hits.length)return alert('No other member matches "'+q+'".');
+  let from=hits[0];
+  if(hits.length>1){const pick=prompt('Several members match. Type the number of the OLD registration:\n\n'+hits.slice(0,15).map((m,i)=>(i+1)+'. '+(m.name||'')+' · '+(m.membershipNumber||'no number')+' · '+(m.email||'')+' · '+(m.status||'')).join('\n'));if(pick===null)return;from=hits[parseInt(pick,10)-1];if(!from)return alert('Not a valid choice. Nothing was moved.')}
+  const fid=from.id;
+  const rd=async(label,qq)=>{try{return await qq.get()}catch(e){throw new Error('Could not read '+label+' ('+(e.code||e.message)+'). Nothing was moved.')}};
+  const ents=await rd('financial records',db.collection('entries').where('uid','==',fid)),
+   ta=await rd('share transfers',db.collection('transfers').where('sellerUid','==',fid)),tb=await rd('share transfers',db.collection('transfers').where('buyerUid','==',fid)),
+   fb=await rd('share-conversion balance',db.collection('shareConversionBalances').doc(fid)),tbal=await rd('share-conversion balance',db.collection('shareConversionBalances').doc(toId));
+  const seen=new Set(),trs=[...ta.docs,...tb.docs].filter(d=>!seen.has(d.id)&&seen.add(d.id)),
+   fin={saving:0,subscription:0,share:0,fine:0,dividend:0},cnt={};
+  ents.docs.forEach(d=>{const e=d.data();cnt[e.type]=(cnt[e.type]||0)+1;if(e.status==='approved'&&e.type in fin)fin[e.type]+=e.type==='share'?(Number(e.shares)||0):(Number(e.amount)||0)});
+  if(!ents.size&&!trs.length&&!fb.exists)return alert((from.name||'That member')+' has no records to move.');
+  const lines=Object.entries(cnt).map(([t,n])=>'  • '+(LB[t]||t)+': '+n+' record(s)').join('\n');
+  const msg='Move ALL records\nFROM: '+(from.name||'')+' · '+(from.membershipNumber||'no number')+' · '+(from.email||'')+'\nTO:   '+(to.name||'')+' · '+(to.membershipNumber||'no number')+' · '+(to.email||'')+'\n\n'+(lines||'  • no entries')+'\n  • Share transfers: '+trs.length+'\n\nApproved totals moving: savings '+NF(fin.saving)+', subscriptions '+NF(fin.subscription)+', shares '+fin.share+', fines '+NF(fin.fine)+', dividends '+NF(fin.dividend)+'.\n\nCheck that these are the SAME person. The move is logged. The old registration is not deleted.';
+  if(!confirm(msg))return;
+  const reason=prompt('Reason (at least 5 characters), e.g. "Re-registered under new number":');if(reason===null)return;if(reason.trim().length<5)return alert('Please give a reason of at least 5 characters.');
+  await db.collection('memberMerges').add({fromUid:fid,toUid:toId,fromName:String(from.name||'').slice(0,120),toName:String(to.name||'').slice(0,120),fromNumber:String(from.membershipNumber||''),toNumber:String(to.membershipNumber||''),counts:{...cnt,transfers:trs.length},financial:fin,reason:reason.trim().slice(0,300),movedBy:U.uid,movedAt:TS()});
+  const ops=[];
+  ents.docs.forEach(d=>ops.push(b=>b.update(d.ref,{uid:toId,movedFrom:fid,movedBy:U.uid,movedAt:TS()})));
+  trs.forEach(d=>{const t=d.data(),u={};if(t.sellerUid===fid){u.sellerUid=toId;u.sellerName=String(to.name||'').slice(0,120)}if(t.buyerUid===fid){u.buyerUid=toId;u.buyerName=String(to.name||'').slice(0,120)}ops.push(b=>b.update(d.ref,u))});
+  if(fb.exists){const a=fb.data(),c=tbal.exists?tbal.data():{balance:0,totalShares:0};ops.push(b=>b.set(db.collection('shareConversionBalances').doc(toId),{uid:toId,balance:(Number(a.balance)||0)+(Number(c.balance)||0),totalShares:(Number(a.totalShares)||0)+(Number(c.totalShares)||0),updatedBy:U.uid,updatedAt:TS()}));ops.push(b=>b.delete(fb.ref))}
+  ops.push(b=>b.set(db.collection('notices').doc(),{uid:toId,title:'Your earlier records were linked to your account',body:('Your records from your previous registration'+(from.membershipNumber?' ('+from.membershipNumber+')':'')+' have been moved to this account. Your totals and statements now include them.').slice(0,390),read:false,createdAt:TS()}));
+  for(let i=0;i<ops.length;i+=400){const b=db.batch();ops.slice(i,i+400).forEach(f=>f(b));await b.commit()}
+  await refresh();render();
+  alert('Moved '+ents.size+' record(s) and '+trs.length+' transfer(s) from '+(from.name||'the old registration')+' to '+(to.name||'this member')+'.');
+ }catch(e){console.error('Move records failed:',e);alert('Move did not finish: '+(e.message||e)+'\n\nIt is safe to run it again: records already moved are skipped.')}
 }

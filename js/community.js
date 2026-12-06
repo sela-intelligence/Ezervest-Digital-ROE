@@ -48,7 +48,7 @@ function cmHome(D,need){
  const nextEv=D.ev?esc(D.ev.title||'Next event'):'';
  const twinIc=CM_TI.twin;
  return `<div class="cx-hero"><h2>Community</h2><p><span class="cx-dot${need?' n':''}" aria-hidden="true">${need||'✓'}</span>${need?`${vcPlural(need,'thing')} waiting for you today.`:'You are up to date.'}</p></div>
-<div class="cx-grid">${cmTile(soc?'':'wide','feat',CM_TI.today,'Today',need?`${need} waiting${nextEv?' · next: '+nextEv:''}`:(nextEv?'Next: '+nextEv:'Surveys, votes and events'),need,"cmSet('today')")}${soc?cmTile('','navy',CM_TI.biz,'Business Proposal','Pitch an idea for investment',0,"cmSet('biz')"):''}</div>
+<div class="cx-grid">${cmTile(soc?'':'wide','navy',CM_TI.today,'Today',need?`${need} waiting${nextEv?' · next: '+nextEv:''}`:(nextEv?'Next: '+nextEv:'Surveys, votes and events'),need,"cmSet('today')")}${soc?cmTile('','navy',CM_TI.biz,'Business Proposal','Pitch an idea for investment',0,"cmSet('biz')"):''}</div>
 <h3 class="cx-grp">Learn</h3><div class="cx-grid">${cmTile('','navy',CM_TI.book,'Book club',D.win?'Reading: '+esc(D.win.p.title):D.my?'You have voted ✓':D.rank.length?vcPlural(D.rank.length,'book')+' to vote on':'Suggest a book',0,"cmSet('book')")}${cmTile('','navy',CM_TI.refl,'Reflections',D.al.refl?[D.al.likes&&vcPlural(D.al.likes,'new like'),D.al.comments&&vcPlural(D.al.comments,'new comment')].filter(Boolean).join(' · '):D.refl.length?D.refl.length+' shared':'Share what you learn',D.al.refl,"cmSet('refl')")}</div>
 <h3 class="cx-grp">Connect</h3><div class="cx-grid">${cmTile('','gold',CM_TI.circ,'Study circles',D.al.circ?'New in your circles':cs?vcPlural(cs,'circle'):'Start the first one',D.al.circ,"cmSet('circ')")}${cmTile('','gold',CM_TI.msg,'Messages',!soc?'Members only':D.al.msg?D.al.msg+' new':ms?vcPlural(ms,'chat'):'Talk privately',D.al.msg,"cmSet('msg')")}${cmTile('wide','gold',CM_TI.dir,'Member directory','Find and meet fellow members',0,"goTab('ppl')")}</div>
 <h3 class="cx-grp">Growth</h3><div class="cx-grid">${cmTile('wide','blue',CM_TI.me,'My activity',D.bd.length?vcPlural(D.bd.length,'badge'):'Earn your first badge',0,"cmSet('me')")}</div>`;
@@ -226,33 +226,33 @@ function cmStat(id,A,c,k){
   rd:['Reading',vcPlural(c.rd,'month'),CM_MS.rd,c.rd,n=>n+' months','t-blue'],
   at:['Meetings',String(c.att),CM_MS.at,c.att,n=>n+' attended','t-navy']
  }[id],nx=cmNext(P[2],P[3]),pc=nx?Math.max(3,Math.round(P[3]*100/nx)):100;
- return `<div class="tw-stat ${P[5]}"><span class="tw-si" aria-hidden="true">${CM_SVG(CM_STI[id])}</span><small>${P[0]}</small><b>${esc(P[1])}</b><div class="tw-prog" aria-hidden="true"><i style="width:${pc}%"></i></div><em>${nx?'Next: '+esc(P[4](nx)):'All milestones reached'}</em></div>`;
+ return `<div class="tz-stat ${P[5]}"><div class="tz-ring" style="--p:${pc}" role="img" aria-label="${pc}% of the way to the next milestone"><span>${CM_SVG(CM_STI[id])}</span></div><div class="tz-sb"><small>${P[0]}</small><b>${esc(P[1])}</b><em>${nx?'Next: '+esc(P[4](nx)):'All milestones reached'}</em></div></div>`;
 }
 function cmSpark(A,ms,i){
  if(ms.length<2)return '';
- const vals=ms.map(m=>cmCum(A,m).savings),mx=Math.max(1,...vals),pts=vals.map((v,j)=>[(j*296/(ms.length-1)+2).toFixed(1),(64-v*58/mx).toFixed(1)]);
- return `<section class="tw-card"><h4>Savings over time</h4><svg viewBox="0 0 300 70" class="cj-spark" aria-hidden="true"><polygon points="2,66 ${pts.map(p=>p.join(',')).join(' ')} 298,66" fill="#0D3990" opacity=".08"/><polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#0D3990" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><line x1="${pts[i][0]}" x2="${pts[i][0]}" y1="4" y2="66" stroke="#C89021" stroke-width="1.5" stroke-dasharray="3 3"/><circle cx="${pts[i][0]}" cy="${pts[i][1]}" r="5" fill="#E0A830" stroke="#fff" stroke-width="2"/></svg><p><span>${cmMon(ms[0])}</span><span>${cmMon(ms[ms.length-1])}</span></p></section>`;
+ const vals=ms.map(m=>cmCum(A,m).savings),mx=Math.max(1,...vals),pts=vals.map((v,j)=>[(j*296/(ms.length-1)+2).toFixed(1),(70-v*60/mx).toFixed(1)]),line=pts.map(p=>p.join(',')).join(' ');
+ return `<section class="tz-card"><div class="tz-ch"><div><small>SAVINGS OVER TIME</small><b>${NF(vals[i])}</b></div><span class="tz-pill">${esc(cmMon(ms[i]))}</span></div><div class="tz-plot"><svg viewBox="0 0 300 78" class="tz-spark" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="tzA" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#0D3990" stop-opacity=".28"/><stop offset="1" stop-color="#0D3990" stop-opacity="0"/></linearGradient></defs><polygon points="2,74 ${line} 298,74" fill="url(#tzA)"/><polyline points="${line}" fill="none" stroke="#0D3990" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg><div class="tz-mark" style="left:${(pts[i][0]/3).toFixed(1)}%;top:${(pts[i][1]/78*100).toFixed(1)}%"><i></i></div></div><p class="tz-ax"><span>${cmMon(ms[0])}</span><span>${cmMon(ms[ms.length-1])}</span></p></section>`;
 }
 function cmJView(A){
  const ms=cmMonths(A),i=cmJi<0?ms.length-1:Math.min(cmJi,ms.length-1),k=ms[i],c=cmCum(A,k),st=cmStage(c.gp),nxs=CM_ST[st+1],
   pc=nxs?Math.round((c.gp-CM_ST[st][0])*100/(nxs[0]-CM_ST[st][0])):100;
- return `<div class="tw-top"><span class="tw-chip">${esc(cmMon(k))}</span><span class="tw-chip g">Stage ${st+1} of ${CM_ST.length}</span></div>
-<div class="tw-tree">${cmTree(st,c.shares)}</div>
-${c.shares?`<p class="tw-legend"><i></i>Each gold fruit is one of your shares</p>`:''}
-<h3 class="tw-name">${CM_ST[st][1]}</h3><p class="tw-desc">${esc(CM_ST[st][2])}</p>
-<div class="tw-prog big" aria-hidden="true"><i style="width:${Math.max(3,pc)}%"></i></div><p class="tw-pt">${nxs?`${nxs[0]-c.gp} more growth points to become a ${nxs[1].toLowerCase()}`:'Fully grown'}</p>
-<ol class="tw-road" aria-label="Growth stages">${CM_ST.map((x,j)=>`<li class="${j<st?'done':j===st?'now':''}"><i aria-hidden="true"></i><span>${x[1].split(' ')[0]}</span></li>`).join('')}</ol>`;
+ return `<div class="tz-top"><span class="tz-chip">${esc(cmMon(k))}</span><span class="tz-chip g">Stage ${st+1} of ${CM_ST.length}</span></div>
+<div class="tz-grid"><div class="tz-tree">${cmTree(st,c.shares)}${c.shares?`<p class="tz-legend"><i></i>Each gold fruit is one of your shares</p>`:''}</div>
+<div class="tz-info"><span class="tz-eye">YOUR DIGITAL TWIN</span><p class="tz-name">${CM_ST[st][1]}</p><p class="tz-desc">${esc(CM_ST[st][2])}</p>
+<div class="tz-gp"><div class="tz-gpt"><b>${pc}%</b><span>${nxs?`${nxs[0]-c.gp} more growth points to become a ${nxs[1].toLowerCase()}`:'Fully grown'}</span></div><div class="tz-bar" aria-hidden="true"><i style="width:${Math.max(3,pc)}%"></i></div></div>
+<div class="tz-kpis"><div><small>Savings</small><b>${esc(NF(c.savings))}</b></div><div><small>Shares</small><b>${c.shares}</b></div><div><small>Growth points</small><b>${c.gp}</b></div></div></div></div>
+<ol class="tz-road" aria-label="Growth stages">${CM_ST.map((x,j)=>`<li class="${j<st?'done':j===st?'now':''}"><i aria-hidden="true"></i><span>${x[1].split(' ')[0]}</span></li>`).join('')}</ol>`;
 }
-function cmJStats(A,ms,i){const k=ms[i],c=cmCum(A,k);return `<div class="tw-stats">${['sv','sh','rd','at'].map(id=>cmStat(id,A,c,k)).join('')}</div>${cmSpark(A,ms,i)}`}
+function cmJStats(A,ms,i){const k=ms[i],c=cmCum(A,k);return `<div class="tz-stats">${['sv','sh','rd','at'].map(id=>cmStat(id,A,c,k)).join('')}</div>${cmSpark(A,ms,i)}`}
 function cmJourney(D){
  const A=D.A,ms=cmMonths(A),i=cmJi<0?ms.length-1:Math.min(cmJi,ms.length-1),k=ms[i],c=cmCum(A,k),pend=mine.filter(e=>e.status==='pending').length;
- if(!A.length)return `<section class="tw-scene"><div class="tw-top"><span class="tw-chip g">Stage 1 of ${CM_ST.length}</span></div><div class="tw-tree">${cmTree(0,0)}</div><h3 class="tw-name">Your journey starts here</h3><p class="tw-desc">Your Twin grows from approved savings, shares, reading and attendance.</p><p class="tw-pt">Nothing has been approved yet. ${pend?`${vcPlural(pend,'entry')} waiting for approval will plant your Twin.`:'Once your first entry is approved, your Twin will appear here.'}</p></section>`;
+ if(!A.length)return `<section class="tz-hero"><div class="tz-top"><span class="tz-chip g">Stage 1 of ${CM_ST.length}</span></div><div class="tz-grid"><div class="tz-tree">${cmTree(0,0)}</div><div class="tz-info"><span class="tz-eye">YOUR DIGITAL TWIN</span><p class="tz-name">Your journey starts here</p><p class="tz-desc">Your Twin grows from approved savings, shares, reading and attendance.</p><p class="tz-empty">Nothing has been approved yet. ${pend?`${vcPlural(pend,'entry')} waiting for approval will plant your Twin.`:'Once your first entry is approved, your Twin will appear here.'}</p></div></div></section>`;
  const mom=cmMoments(A).reverse(),cand=[['sv',c.savings,CM_MS.sv],['sh',c.shares,CM_MS.sh],['rd',c.rd,CM_MS.rd],['at',c.att,CM_MS.at]].map(x=>({id:x[0],f:cmNext(x[2],x[1])?x[1]/cmNext(x[2],x[1]):1,nx:cmNext(x[2],x[1])})).filter(x=>x.nx).sort((a,b)=>b.f-a.f)[0];
  const hint={sv:'Your next saving moves your Twin toward its next savings milestone.',sh:'Your next share will add fruit to your Twin.',rd:'Record this month’s reading to extend your reading streak.',at:'Attending the next meeting brings you closer to your next attendance milestone.'};
- return `<section class="tw-scene"><div id="cmjv">${cmJView(A)}</div>${ms.length>1?`<label class="tw-time"><span>Go back in time <b>${cmMon(ms[0])} – today</b></span><input type="range" min="0" max="${ms.length-1}" value="${i}" aria-label="Month" aria-valuetext="${cmMon(k)}" oninput="cmJ(this.value)"></label>`:''}</section>
-${cand?`<div class="tw-next"><span aria-hidden="true">${CM_SVG('<path d="M12 3l2.2 5.3 5.8.5-4.4 3.8 1.4 5.6L12 15l-5 3.2 1.4-5.6L4 8.8l5.8-.5z"/>')}</span><div><b>Your Twin’s next step</b><p>${esc(hint[cand.id])}</p></div></div>`:''}
-<h3 class="cx-sec">Growth so far</h3><div id="cmjc">${cmJStats(A,ms,i)}</div>${pend?`<p class="vc-help">${vcPlural(pend,'entry')} awaiting approval will grow your Twin once approved.</p>`:''}
-<h3 class="cx-sec">Your story so far</h3>${mom.length?`<ol class="cj-story">${mom.map(m=>`<li><button type="button" onclick="cmJGo('${m.k}')"><span aria-hidden="true">${m.ic}</span><b>${esc(m.t)}</b><small>${cmMon(m.k)}</small></button></li>`).join('')}</ol>`:'<p class="vc-empty">Your first milestone is close.</p>'}`;
+ return `<section class="tz-hero"><div id="cmjv">${cmJView(A)}</div>${ms.length>1?`<label class="tz-time"><span>Go back in time <b>${cmMon(ms[0])} – today</b></span><input type="range" min="0" max="${ms.length-1}" value="${i}" aria-label="Month" aria-valuetext="${cmMon(k)}" oninput="cmJ(this.value)"></label>`:''}</section>
+${cand?`<div class="tz-next"><span aria-hidden="true">${CM_SVG('<path d="M12 3l2.2 5.3 5.8.5-4.4 3.8 1.4 5.6L12 15l-5 3.2 1.4-5.6L4 8.8l5.8-.5z"/>')}</span><div><b>Your Twin’s next step</b><p>${esc(hint[cand.id])}</p></div></div>`:''}
+<p class="tz-sec">Growth so far</p><div id="cmjc">${cmJStats(A,ms,i)}</div>${pend?`<p class="tz-note">${vcPlural(pend,'entry')} awaiting approval will grow your Twin once approved.</p>`:''}
+<p class="tz-sec">Your story so far</p>${mom.length?`<ol class="tz-story">${mom.map(m=>`<li><button type="button" onclick="cmJGo('${m.k}')"><span class="tz-ic" aria-hidden="true">${m.ic}</span><span class="tz-st"><b>${esc(m.t)}</b><small>${cmMon(m.k)}</small></span><i aria-hidden="true">›</i></button></li>`).join('')}</ol>`:'<p class="tz-note">Your first milestone is close.</p>'}`;
 }
 function cmJ(v){cmJi=Number(v);const A=cmData().A,ms=cmMonths(A),i=Math.min(cmJi,ms.length-1),e=$('cmjv');if(e)e.innerHTML=cmJView(A);const ch=$('cmjc');if(ch)ch.innerHTML=cmJStats(A,ms,i);const r=document.querySelector('.tw-time input');if(r)r.setAttribute('aria-valuetext',cmMon(ms[i]))}
 function cmJGo(k){const ms=cmMonths(cmData().A),i=ms.indexOf(k);if(i<0)return;cmJi=i;cmRe();jumpTop()}
@@ -260,7 +260,7 @@ function cmJcSet(id){cmJc=cmJc===id?'':id;cmRe()}
 /* My Twin lives on the portal Home page (route twin), no longer inside Community. */
 function twinPage(){
  const D=cmData();
- return `<div class="vc cm cx cx-page"><button type="button" class="cx-back" onclick="goTab('home')" aria-label="Back to Overview"><span aria-hidden="true">‹</span>Overview</button><div class="cm-head t"><span>MY TWIN</span><b>Your Digital Twin</b><small>It grows with your savings, shares, reading and attendance.</small></div><div role="region" aria-label="My Twin">${cmJourney(D)}</div></div>`;
+ return `<div class="vc cm cx cx-page tz"><button type="button" class="cx-back" onclick="goTab('home')" aria-label="Back to Overview"><span aria-hidden="true">‹</span>Overview</button><div role="region" aria-label="My Twin">${cmJourney(D)}</div></div>`;
 }
 function cmTwinCard(D){
  if(!D.A.length)return `<button type="button" class="cj-mini" onclick="goTab('twin')"><span class="cj-mt">${cmTree(0,0)}</span><span><b>Your Digital Twin</b><small>Starts growing once your first entry is approved</small></span><i aria-hidden="true">›</i></button>`;
