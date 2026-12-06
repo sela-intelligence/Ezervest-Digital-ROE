@@ -67,3 +67,29 @@
 #app .cc-b p{margin:0;font-size:14.5px;line-height:1.4;overflow-wrap:anywhere;white-space:pre-wrap}
 #app .cc-b small{display:block;margin-top:3px;font-size:11px;opacity:.7}
 @media (prefers-reduced-motion:no-preference){#app .cj-tree{transition:transform .25s ease}#app .cj-tree:active{transform:scale(1.03)}}
+
+/* ===== Community navigation v2: four sections + a sub-menu (replaces the 7 scrolling tabs) ===== */
+#app .cx .cx-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 12px;padding:6px;background:#fff;border:1px solid var(--mv-line,#E3E9F4);border-radius:20px;box-shadow:0 1px 2px rgba(15,31,61,.04),0 6px 18px rgba(15,31,61,.05)}
+#app .cx .cx-nav button{appearance:none;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:60px;padding:8px 4px;border:0;border-radius:15px;background:transparent;color:#5b6a85;font:700 12px/1.1 -apple-system,"Segoe UI",Inter,Arial,sans-serif;cursor:pointer;transition:background .15s,color .15s}
+#app .cx .cx-nav button:hover{background:#F2F6FD}
+#app .cx .cx-nav button.is-on{background:#0D3990;color:#fff;box-shadow:0 6px 14px rgba(13,57,144,.28)}
+#app .cx .cx-nav button:focus-visible,#app .cx .cx-sub button:focus-visible{outline:2px solid #EDBB4A;outline-offset:2px}
+#app .cx .cx-nav-ic{display:grid;place-items:center;line-height:0}
+#app .cx .cx-nav-lb{letter-spacing:.01em}
+#app .cx .cx-nav button em{position:absolute;top:4px;right:calc(50% - 25px);min-width:18px;padding:2px 5px;border-radius:99px;background:#EDBB4A;color:#062B72;font-style:normal;font-size:10.5px;font-weight:800;line-height:1.1;text-align:center;box-shadow:0 0 0 2px #fff}
+#app .cx .cx-nav button.is-on em{box-shadow:0 0 0 2px #0D3990}
+#app .cx .cx-sub{display:flex;gap:8px;margin:0 0 14px;padding:0 2px;overflow-x:auto;scrollbar-width:none}
+#app .cx .cx-sub::-webkit-scrollbar{display:none}
+#app .cx .cx-sub button{appearance:none;flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:8px 16px;border:1px solid #D5E0F5;border-radius:99px;background:#fff;color:#0D3990;font:700 13px/1 -apple-system,"Segoe UI",Inter,Arial,sans-serif;cursor:pointer;transition:background .15s,color .15s,border-color .15s}
+#app .cx .cx-sub button:hover{background:#EEF3FD}
+#app .cx .cx-sub button.is-on{background:#EAF1FF;border-color:#0D3990;color:#0D3990;box-shadow:inset 0 0 0 1px #0D3990}
+#app .cx .cx-sub button em{min-width:18px;padding:2px 6px;border-radius:99px;background:#0D3990;color:#fff;font-style:normal;font-size:11px;font-weight:800;text-align:center}
+@media(min-width:760px){#app .cx .cx-nav{max-width:560px}}
+/* specificity guard: the global "#app .portal-content > :not(.mv) button" rule must not repaint the new navigation */
+#app .portal-content .vc.cx.cx.cx.cx.cx.cx.cx.cx.cx.cx.cx.cx .cx-nav button{background:transparent!important;color:#5b6a85!important;border:0!important;box-shadow:none!important}
+#app .portal-content .vc.cx.cx.cx.cx.cx.cx.cx.cx.cx.cx.cx.cx .cx-nav button:hover{background:#F2F6FD!important}
+#app .portal-content .vc.cx.cx.cx.cx.cx.cx.cx.cx.cx.cx.cx.cx .cx-nav button.is-on{background:#0D3990!important;color:#fff!important;box-shadow:0 6px 14px rgba(13,57,144,.28)!important}
+#app .portal-content .vc.cx.cx.cx.cx.cx.cx.cx.cx.cx.cx.cx.cx .cx-nav button em{background:#EDBB4A!important;color:#062B72!important}
+#app .portal-content .vc.cx.cx.cx.cx.cx.cx.cx.cx.cx.cx.cx.cx .cx-sub button{background:#fff!important;color:#0D3990!important;border:1px solid #D5E0F5!important}
+#app .portal-content .vc.cx.cx.cx.cx.cx.cx.cx.cx.cx.cx.cx.cx .cx-sub button.is-on{background:#EAF1FF!important;border-color:#0D3990!important;box-shadow:inset 0 0 0 1px #0D3990!important}
+#app .portal-content .vc.cx.cx.cx.cx.cx.cx.cx.cx.cx.cx.cx.cx .cx-sub button em{background:#0D3990!important;color:#fff!important}
