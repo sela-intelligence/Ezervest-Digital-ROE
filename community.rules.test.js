@@ -75,4 +75,12 @@ describe('Community rules', () => {
     await assertFails(setDoc(doc(db('aud'), 'circles', 'c4'), C('aud')));
     await assertFails(deleteDoc(doc(db('eve'), 'circleMembers', 'c1_bob')));
   });
+
+  it('member can list themselves in the roster but not someone else; all active members can read it', async () => {
+    await assertSucceeds(setDoc(doc(db('ann'), 'roster', 'ann'), { name: 'ANN', updatedAt: serverTimestamp() }));
+    await assertFails(setDoc(doc(db('ann'), 'roster', 'bob'), { name: 'BOB', updatedAt: serverTimestamp() }));
+    await assertFails(setDoc(doc(db('ann'), 'roster', 'ann'), { name: 'Other', updatedAt: serverTimestamp() }));
+    await assertFails(setDoc(doc(db('aud'), 'roster', 'aud'), { name: 'AUD', updatedAt: serverTimestamp() }));
+    await assertSucceeds(getDoc(doc(db('bob'), 'roster', 'ann')));
+  });
 });

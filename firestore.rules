@@ -1110,6 +1110,17 @@ service cloud.firestore {
       allow delete: if activeNonAuditor() && resource.data.uid == request.auth.uid;
     }
 
+    // Roster: a minimal list of member names so members can find each other to message. Each member writes only their own entry.
+    match /roster/{uid} {
+      allow read: if active() || isAdmin();
+      allow create, update: if activeNonAuditor() && role() != 'admin' && uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['name', 'updatedAt'])
+        && request.resource.data.keys().hasAll(['name', 'updatedAt'])
+        && request.resource.data.name == mname()
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if false;
+    }
+
     // Private messages: only the sender and the recipient can read a message. Messages cannot be edited or deleted.
     match /messages/{id} {
       allow read: if signedIn() && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
