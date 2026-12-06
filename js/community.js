@@ -19,6 +19,15 @@ function cmSave(){
 }
 ['input','change'].forEach(t=>document.addEventListener(t,e=>{if(e.target.closest&&e.target.closest('.cm'))cmSave()}));
 function cmSet(t){cmTab=t;cmFilter='all';cmThread='';cmNew=false;cmCircle='';cmCNew=false;render();jumpTop()}
+/* Community navigation: four clear sections; sections with several pages show a second row. Page ids are unchanged (cmSet). */
+const CM_SVG=p=>`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const CM_GROUPS=[
+ ['Today',CM_SVG('<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M9 15l2 2 4-4"/>'),['today']],
+ ['Learn',CM_SVG('<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19a2 2 0 0 1 2-2h13"/>'),['book','refl']],
+ ['Connect',CM_SVG('<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M16 5.5a3 3 0 0 1 0 5.5M18 14.3c1.8.8 3 2.7 3 5.7"/>'),['circ','msg']],
+ ['Growth',CM_SVG('<path d="M3.5 17l6-6 4 4 7-8"/><path d="M15.5 7h5v5"/>'),['jr','me']]
+],CM_LABEL={today:'Today',book:'Book club',refl:'Reflections',circ:'Circles',msg:'Messages',jr:'Journey',me:'My activity'};
+function cmGo(i){const g=CM_GROUPS[i];if(g[2].includes(cmTab))return;cmSet(g[2][0])}
 function cmFilt(f){cmFilter=f;render()}
 function cmRing(p,val,lab,c){const r=26,L=2*Math.PI*r,d=Math.max(0,Math.min(1,p))*L;return `<div class="cm-ring"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="${r}" class="bg"/><circle cx="32" cy="32" r="${r}" class="fg" style="stroke:${c};stroke-dasharray:${d.toFixed(1)} ${L.toFixed(1)}${d<=0?';stroke-opacity:0':''}"/></svg><b>${val}</b><span>${lab}</span></div>`}
 function cmData(){
@@ -35,9 +44,10 @@ function com(){
  if(cmUid!==U.uid){cmUid=U.uid;cmTab='today';cmFilter='all';cmFlash='';cmD={bt:'',ba:'',rt:'',rb:'',x:{}};cmOpen='';cmReply='';cmCircle='';cmCNew=false;cmThread='';cmNew=false;cmJi=-1;cmJc=''}else if(!cmNoSave)cmSave();
  cmNoSave=false;const D=cmData(),fl=cmFlash;cmFlash='';
  const need=D.sv+D.vt+(D.canV&&!D.my&&D.rank.length?1:0)+D.unread;
- const tabs=[['today','Today',need],['jr','Journey',0],['refl','Reflections',0],['circ','Circles',0],['msg','Messages',D.unread],['book','Book club',0],['me','Activity',0]];
+ const gi=Math.max(0,CM_GROUPS.findIndex(g=>g[2].includes(cmTab))),grp=CM_GROUPS[gi],gb=i=>i===0?need:i===2?D.unread:0;
  return `<div class="vc cm cx"><div class="cx-hero"><h2>Community and shared learning</h2><p><span class="cx-dot${need?' n':''}" aria-hidden="true">${need||'✓'}</span>${need?`${vcPlural(need,'thing')} waiting for you today.`:'You are up to date.'}</p></div>
-<nav class="cx-tabs" role="tablist" aria-label="Community sections">${tabs.map(t=>`<button type="button" role="tab" aria-selected="${cmTab===t[0]}" class="${cmTab===t[0]?'is-on':''}" onclick="cmSet('${t[0]}')">${t[1]}${t[2]?`<em>${t[2]}</em>`:''}</button>`).join('')}</nav>
+<nav class="cx-nav" role="tablist" aria-label="Community sections">${CM_GROUPS.map((g,i)=>`<button type="button" role="tab" aria-selected="${i===gi}" class="${i===gi?'is-on':''}" onclick="cmGo(${i})"><span class="cx-nav-ic">${g[1]}</span><span class="cx-nav-lb">${g[0]}</span>${gb(i)?`<em aria-label="${gb(i)} waiting">${gb(i)}</em>`:''}</button>`).join('')}</nav>
+${grp[2].length>1?`<div class="cx-sub" role="tablist" aria-label="${grp[0]} pages">${grp[2].map(t=>`<button type="button" role="tab" aria-selected="${cmTab===t}" class="${cmTab===t?'is-on':''}" onclick="cmSet('${t}')">${CM_LABEL[t]}${t==='msg'&&D.unread?`<em aria-label="${D.unread} unread">${D.unread}</em>`:''}</button>`).join('')}</div>`:''}
 <div role="tabpanel">${fl?`<div class="vc-flash" role="status">${esc(fl)}</div>`:''}${cmTab==='book'?cmBook(D):cmTab==='refl'?cmRefl(D):cmTab==='me'?cmMe(D):cmTab==='jr'?cmJourney(D):cmTab==='circ'?cmCirc(D):cmTab==='msg'?cmMsg(D):cmToday(D)}</div></div>`;
 }
 function cmToday(D){
