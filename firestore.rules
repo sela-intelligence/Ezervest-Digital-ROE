@@ -1089,6 +1089,89 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // ---- Community: reactions, private messages, study circles ----
+    // Reactions: one per member per reflection (document id = post + '_' + uid). Members may change or remove their own.
+    match /reactions/{id} {
+      allow read: if active() || isAdmin();
+      allow create: if activeNonAuditor() && role() != 'admin'
+        && request.resource.data.keys().hasOnly(['post', 'uid', 'kind', 'createdAt'])
+        && request.resource.data.keys().hasAll(['post', 'uid', 'kind', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.post is string && request.resource.data.post.size() > 0 && request.resource.data.post.size() <= 60
+        && id == request.resource.data.post + '_' + request.auth.uid
+        && request.resource.data.kind in ['like', 'inspiring', 'helpful']
+        && exists(/databases/$(database)/documents/posts/$(request.resource.data.post))
+        && get(/databases/$(database)/documents/posts/$(request.resource.data.post)).data.kind == 'reflection';
+      allow update: if activeNonAuditor() && resource.data.uid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['kind', 'createdAt'])
+        && request.resource.data.kind in ['like', 'inspiring', 'helpful']
+        && request.resource.data.createdAt == request.time;
+      allow delete: if activeNonAuditor() && resource.data.uid == request.auth.uid;
+    }
+
+    // Private messages: only the sender and the recipient can read a message. Messages cannot be edited or deleted.
+    match /messages/{id} {
+      allow read: if signedIn() && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
+      allow create: if activeNonAuditor()
+        && request.resource.data.keys().hasOnly(['from', 'fromName', 'to', 'toName', 'body', 'createdAt'])
+        && request.resource.data.keys().hasAll(['from', 'fromName', 'to', 'toName', 'body', 'createdAt'])
+        && request.resource.data.from == request.auth.uid
+        && request.resource.data.fromName == mname()
+        && request.resource.data.to is string && request.resource.data.to != request.auth.uid
+        && exists(/databases/$(database)/documents/members/$(request.resource.data.to))
+        && get(/databases/$(database)/documents/members/$(request.resource.data.to)).data.status == 'active'
+        && get(/databases/$(database)/documents/members/$(request.resource.data.to)).data.role != 'auditor'
+        && request.resource.data.toName == get(/databases/$(database)/documents/members/$(request.resource.data.to)).data.name
+        && request.resource.data.body is string && request.resource.data.body.size() >= 1 && request.resource.data.body.size() <= 500
+        && request.resource.data.createdAt == request.time;
+      allow update, delete: if false;
+    }
+
+    // Study circles: any member starts one, joins or leaves; only circle members post in its discussion.
+    match /circles/{id} {
+      allow read: if active() || isAdmin();
+      allow create: if activeNonAuditor()
+        && request.resource.data.keys().hasOnly(['book', 'about', 'month', 'uid', 'name', 'createdAt'])
+        && request.resource.data.keys().hasAll(['book', 'about', 'month', 'uid', 'name', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.name == mname()
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.book is string && request.resource.data.book.size() > 0 && request.resource.data.book.size() <= 150
+        && request.resource.data.about is string && request.resource.data.about.size() <= 300
+        && request.resource.data.month is string && request.resource.data.month.size() == 7;
+      allow update: if false;
+      allow delete: if isAdmin();
+    }
+    match /circleMembers/{id} {
+      allow read: if active() || isAdmin();
+      allow create: if activeNonAuditor()
+        && request.resource.data.keys().hasOnly(['circle', 'uid', 'name', 'createdAt'])
+        && request.resource.data.keys().hasAll(['circle', 'uid', 'name', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.name == mname()
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.circle is string && request.resource.data.circle.size() > 0 && request.resource.data.circle.size() <= 60
+        && id == request.resource.data.circle + '_' + request.auth.uid
+        && exists(/databases/$(database)/documents/circles/$(request.resource.data.circle));
+      allow update: if false;
+      allow delete: if (activeNonAuditor() && resource.data.uid == request.auth.uid) || isAdmin();
+    }
+    match /circlePosts/{id} {
+      allow read: if active() || isAdmin();
+      allow create: if activeNonAuditor()
+        && request.resource.data.keys().hasOnly(['circle', 'body', 'uid', 'name', 'createdAt'])
+        && request.resource.data.keys().hasAll(['circle', 'body', 'uid', 'name', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.name == mname()
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.body is string && request.resource.data.body.size() >= 1 && request.resource.data.body.size() <= 600
+        && request.resource.data.circle is string && request.resource.data.circle.size() > 0 && request.resource.data.circle.size() <= 60
+        && exists(/databases/$(database)/documents/circleMembers/$(request.resource.data.circle + '_' + request.auth.uid));
+      allow update: if false;
+      allow delete: if isAdmin();
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }

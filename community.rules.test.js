@@ -1,0 +1,78 @@
+// Community rules tests (reactions, messages, study circles). NOT executed in the authoring environment.
+// Run: npm test   (starts the Firestore + Storage emulators)
+const fs = require('fs');
+const { initializeTestEnvironment, assertFails, assertSucceeds } = require('@firebase/rules-unit-testing');
+const { doc, getDoc, setDoc, updateDoc, deleteDoc, addDoc, collection, serverTimestamp } = require('firebase/firestore');
+
+describe('Community rules', () => {
+  let env;
+  before(async () => {
+    env = await initializeTestEnvironment({ projectId: 'ezervest-community-test', firestore: { rules: fs.readFileSync('firestore.rules', 'utf8') } });
+    await env.withSecurityRulesDisabled(async ctx => {
+      const d = ctx.firestore();
+      for (const [uid, role, status] of [['ann', 'member', 'active'], ['bob', 'member', 'active'], ['eve', 'member', 'active'], ['pen', 'member', 'pending'], ['aud', 'auditor', 'active']])
+        await setDoc(doc(d, 'members', uid), { name: uid.toUpperCase(), email: uid + '@x.org', role, status, lockPeriod: '2 years', createdAt: new Date() });
+      await setDoc(doc(d, 'posts', 'refl1'), { kind: 'reflection', title: 'Book', body: 'x', uid: 'bob', name: 'BOB', createdAt: new Date() });
+      await setDoc(doc(d, 'posts', 'sugg1'), { kind: 'suggestion', title: 'Book', body: '', uid: 'bob', name: 'BOB', createdAt: new Date() });
+      await setDoc(doc(d, 'circles', 'c1'), { book: 'Book', about: '', month: '2026-12', uid: 'bob', name: 'BOB', createdAt: new Date() });
+      await setDoc(doc(d, 'circleMembers', 'c1_bob'), { circle: 'c1', uid: 'bob', name: 'BOB', createdAt: new Date() });
+      await setDoc(doc(d, 'messages', 'm1'), { from: 'bob', fromName: 'BOB', to: 'ann', toName: 'ANN', body: 'hi', createdAt: new Date() });
+    });
+  });
+  after(() => env.cleanup());
+  const db = uid => env.authenticatedContext(uid, { email: uid + '@x.org', email_verified: true }).firestore();
+  const R = (uid, post, kind) => ({ post, uid, kind, createdAt: serverTimestamp() });
+
+  it('member can react to a reflection, change the reaction, and remove it', async () => {
+    await assertSucceeds(setDoc(doc(db('ann'), 'reactions', 'refl1_ann'), R('ann', 'refl1', 'like')));
+    await assertSucceeds(updateDoc(doc(db('ann'), 'reactions', 'refl1_ann'), { kind: 'helpful', createdAt: serverTimestamp() }));
+    await assertSucceeds(deleteDoc(doc(db('ann'), 'reactions', 'refl1_ann')));
+  });
+  it('rejects reactions on non-reflections, unknown kinds, other members, auditors and pending members', async () => {
+    await assertFails(setDoc(doc(db('ann'), 'reactions', 'sugg1_ann'), R('ann', 'sugg1', 'like')));
+    await assertFails(setDoc(doc(db('ann'), 'reactions', 'refl1_ann'), R('ann', 'refl1', 'love')));
+    await assertFails(setDoc(doc(db('ann'), 'reactions', 'refl1_bob'), R('bob', 'refl1', 'like')));
+    await assertFails(setDoc(doc(db('aud'), 'reactions', 'refl1_aud'), R('aud', 'refl1', 'like')));
+    await assertFails(setDoc(doc(db('pen'), 'reactions', 'refl1_pen'), R('pen', 'refl1', 'like')));
+  });
+  it('a member cannot change or delete another member reaction', async () => {
+    await assertSucceeds(setDoc(doc(db('eve'), 'reactions', 'refl1_eve'), R('eve', 'refl1', 'like')));
+    await assertFails(updateDoc(doc(db('ann'), 'reactions', 'refl1_eve'), { kind: 'helpful', createdAt: serverTimestamp() }));
+    await assertFails(deleteDoc(doc(db('ann'), 'reactions', 'refl1_eve')));
+  });
+
+  const M = (from, to, body, extra) => ({ from, fromName: from.toUpperCase(), to, toName: to.toUpperCase(), body, createdAt: serverTimestamp(), ...extra });
+  it('member can send a private message to an active member', async () => assertSucceeds(addDoc(collection(db('ann'), 'messages'), M('ann', 'bob', 'hello'))));
+  it('rejects messages to self, to pending members or auditors, as someone else, empty or too long', async () => {
+    await assertFails(addDoc(collection(db('ann'), 'messages'), M('ann', 'ann', 'hello')));
+    await assertFails(addDoc(collection(db('ann'), 'messages'), M('ann', 'pen', 'hello')));
+    await assertFails(addDoc(collection(db('ann'), 'messages'), M('ann', 'aud', 'hello')));
+    await assertFails(addDoc(collection(db('ann'), 'messages'), M('bob', 'ann', 'hello')));
+    await assertFails(addDoc(collection(db('ann'), 'messages'), M('ann', 'bob', '')));
+    await assertFails(addDoc(collection(db('ann'), 'messages'), M('ann', 'bob', 'x'.repeat(501))));
+    await assertFails(addDoc(collection(db('ann'), 'messages'), M('ann', 'bob', 'hi', { toName: 'WRONG' })));
+  });
+  it('only the sender and recipient can read a message; nobody can edit or delete', async () => {
+    await assertSucceeds(getDoc(doc(db('ann'), 'messages', 'm1')));
+    await assertSucceeds(getDoc(doc(db('bob'), 'messages', 'm1')));
+    await assertFails(getDoc(doc(db('eve'), 'messages', 'm1')));
+    await assertFails(updateDoc(doc(db('bob'), 'messages', 'm1'), { body: 'edited' }));
+    await assertFails(deleteDoc(doc(db('bob'), 'messages', 'm1')));
+  });
+
+  const C = (uid, extra) => ({ book: 'Atomic Habits', about: 'Habits', month: '2026-12', uid, name: uid.toUpperCase(), createdAt: serverTimestamp(), ...extra });
+  it('member can start, join, post in and leave a study circle', async () => {
+    await assertSucceeds(setDoc(doc(db('ann'), 'circles', 'c2'), C('ann')));
+    await assertSucceeds(setDoc(doc(db('ann'), 'circleMembers', 'c2_ann'), { circle: 'c2', uid: 'ann', name: 'ANN', createdAt: serverTimestamp() }));
+    await assertSucceeds(addDoc(collection(db('ann'), 'circlePosts'), { circle: 'c2', body: 'Chapter 1', uid: 'ann', name: 'ANN', createdAt: serverTimestamp() }));
+    await assertSucceeds(deleteDoc(doc(db('ann'), 'circleMembers', 'c2_ann')));
+  });
+  it('rejects circle posts from non-members, joins for others, bad circles and auditors', async () => {
+    await assertFails(addDoc(collection(db('eve'), 'circlePosts'), { circle: 'c1', body: 'hi', uid: 'eve', name: 'EVE', createdAt: serverTimestamp() }));
+    await assertFails(setDoc(doc(db('eve'), 'circleMembers', 'c1_ann'), { circle: 'c1', uid: 'ann', name: 'ANN', createdAt: serverTimestamp() }));
+    await assertFails(setDoc(doc(db('eve'), 'circleMembers', 'nope_eve'), { circle: 'nope', uid: 'eve', name: 'EVE', createdAt: serverTimestamp() }));
+    await assertFails(setDoc(doc(db('eve'), 'circles', 'c3'), C('eve', { book: '' })));
+    await assertFails(setDoc(doc(db('aud'), 'circles', 'c4'), C('aud')));
+    await assertFails(deleteDoc(doc(db('eve'), 'circleMembers', 'c1_bob')));
+  });
+});
