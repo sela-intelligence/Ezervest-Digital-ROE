@@ -1,5 +1,11 @@
 # Changelog
 
+## v17 (2026-12-06) - NowPay Transaction ID: members submit it, the CFO searches it and records the payment
+- **Member (js/nowpay.js):** a reminder dialog appears when Pay is tapped ("come back, copy the Transaction ID from your phone message and paste it below the Pay button"). A new step 4 under the Pay button has a Transaction ID box, a Paste button and Submit. Returning from the dialer scrolls to the box. A banner and an "Add ID" button in the payment history cover members who left before pasting. The ID can be saved once and not edited (the member confirms it before saving).
+- **CFO (js/nowpay.js):** a "Find who made a payment" card at the top of the NowPay page and in Review approvals. Paste the ID, Search, and it shows the member, payment type, amount, date and status. **Record this payment** approves that member's pending NowPay entry through the normal approval path (same audit trail, member notice, savings-to-shares conversion). The recording note stores the ID. No exact match shows similar IDs, so a typo can be traced.
+- **`firestore.rules` changed (deploy it):** `nowPayJourneys` may now be updated once by its owner, only to add `transactionId`/`transactionIdAt`. New `nowPayTxnIds` collection (create-only, document id = the ID) makes each ID unique, so the same ID cannot be claimed twice.
+- `js/shared.js` `rv()`: two small hooks (`__npSkipConfirm`, `__npApproveNote`) so Record does not ask twice and stores the ID in the approval note. Asset versions: nowpay 16, shared 13. Checked: syntax only. **Not run:** live Firebase, a real phone, the rules tests.
+
 ## v16 (2026-12-06) - Wider hamburger menu, larger text on phones
 - Menu drawer width: **75% of the screen on phones** (up to 640px wide), **50% on desktop** (the old 560px cap is removed). Was 50% on phones.
 - Phone text enlarged: menu items 10px to 15px, section labels 8px to 11px, name 11px to 15px, role 9px to 12px, brand 11px to 14px, icons 22px to 30px, close button 32px to 38px, footer 8px to 11px; more padding so items stay easy to tap.

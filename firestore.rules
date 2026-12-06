@@ -121,6 +121,35 @@ service cloud.firestore {
         && request.resource.data.createdAt == request.time
         && request.resource.data.bankDetailsSnapshot is map
         && request.resource.data.bankDetailsSnapshot.keys().hasOnly(['bankName', 'accountName', 'accountNumber', 'branch', 'instructions']);
+      // The owning member may attach the mobile-money Transaction ID exactly once; it can never be edited afterwards.
+      // The ID is claimed in nowPayTxnIds in the same batch (getAfter), which keeps every ID unique.
+      allow update: if active()
+        && resource.data.uid == request.auth.uid
+        && !('transactionId' in resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['transactionId', 'transactionIdAt'])
+        && request.resource.data.transactionId is string
+        && request.resource.data.transactionId.matches('^[A-Z0-9._-]{6,40}$')
+        && request.resource.data.transactionId.matches('.*[A-Z0-9].*')
+        && request.resource.data.transactionIdAt == request.time
+        && getAfter(/databases/$(database)/documents/nowPayTxnIds/$(request.resource.data.transactionId)).data.journeyId == journeyId
+        && getAfter(/databases/$(database)/documents/nowPayTxnIds/$(request.resource.data.transactionId)).data.uid == request.auth.uid;
+      allow delete: if false;
+    }
+
+    // NOWPAY transaction IDs: one document per ID (document id = the ID), create-only, so an ID can be claimed once.
+    // Clients never read it; the CFO searches nowPayJourneys.
+    match /nowPayTxnIds/{txnId} {
+      allow read: if false;
+      allow create: if active()
+        && request.resource.data.keys().hasAll(['uid', 'journeyId', 'transactionId', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['uid', 'journeyId', 'transactionId', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.transactionId == txnId
+        && txnId.matches('^[A-Z0-9._-]{6,40}$')
+        && txnId.matches('.*[A-Z0-9].*')
+        && request.resource.data.journeyId is string
+        && get(/databases/$(database)/documents/nowPayJourneys/$(request.resource.data.journeyId)).data.uid == request.auth.uid
+        && request.resource.data.createdAt == request.time;
       allow update, delete: if false;
     }
 
