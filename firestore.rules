@@ -228,6 +228,14 @@ service cloud.firestore {
           && request.resource.data.recordedBy == request.auth.uid
           && request.resource.data.recordedAt == request.time)
       );
+      // Administrator: move a member's records to the member's new registration (js/admin.js adminMoveRecords).
+      // Only the owner changes; where it came from, who moved it and when are stamped on the record.
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['uid', 'movedFrom', 'movedBy', 'movedAt'])
+        && request.resource.data.uid is string
+        && request.resource.data.movedFrom == resource.data.uid
+        && request.resource.data.movedBy == request.auth.uid
+        && request.resource.data.movedAt == request.time;
       // The CFO may delete savings, share and subscription records of members. The delete must be
       // accompanied by an append-only audit record (financialAudit/delete_<id>) in the same batch.
       allow delete: if isAdmin()   // Administrator: removal of a member and all their records (memberDeletions)
@@ -464,6 +472,9 @@ service cloud.firestore {
 
     match /transfers/{id} {
       allow read: if active() || isAdmin();
+      // Administrator: re-point a transfer to a member's new registration.
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['sellerUid', 'sellerName', 'buyerUid', 'buyerName']);
       allow create: if active() && role() == 'cfo'
         && request.resource.data.keys().hasOnly(['sellerUid', 'sellerName', 'buyerUid', 'buyerName', 'shares', 'status', 'createdAt', 'reviewedBy'])
         && request.resource.data.keys().hasAll(['sellerUid', 'sellerName', 'buyerUid', 'buyerName', 'shares', 'status', 'createdAt'])
@@ -1231,6 +1242,15 @@ service cloud.firestore {
     // The balance is updated atomically with the CFO's savings approval and share entry.
     match /shareConversionBalances/{uid} {
       allow read: if signedIn() && (uid == request.auth.uid || isAdmin() || isCfo() || role() == 'auditor');
+      // Administrator: combine balances when records are moved between registrations of the same person.
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['uid', 'balance', 'totalShares', 'updatedBy', 'updatedAt'])
+        && request.resource.data.keys().hasAll(['uid', 'balance', 'totalShares', 'updatedBy', 'updatedAt'])
+        && request.resource.data.uid == uid
+        && request.resource.data.balance is number
+        && request.resource.data.totalShares is int && request.resource.data.totalShares >= 0
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.updatedAt == request.time;
       allow create: if isCfo()
         && request.resource.data.keys().hasOnly(['uid', 'balance', 'totalShares', 'updatedBy', 'updatedAt'])
         && request.resource.data.keys().hasAll(['uid', 'balance', 'totalShares', 'updatedBy', 'updatedAt'])
@@ -1372,6 +1392,19 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/circleMembers/$(request.resource.data.circle + '_' + request.auth.uid));
       allow update: if false;
       allow delete: if isAdmin();
+    }
+
+    // RECORD MOVE LOG: one append-only document per move of records between two registrations of the same person.
+    match /memberMerges/{id} {
+      allow read: if isAdmin() || (active() && role() in ['cfo', 'auditor']);
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(['fromUid', 'toUid', 'fromName', 'toName', 'fromNumber', 'toNumber', 'counts', 'financial', 'reason', 'movedBy', 'movedAt'])
+        && request.resource.data.keys().hasAll(['fromUid', 'toUid', 'counts', 'reason', 'movedBy', 'movedAt'])
+        && request.resource.data.fromUid != request.resource.data.toUid
+        && request.resource.data.reason is string && request.resource.data.reason.size() >= 5 && request.resource.data.reason.size() <= 300
+        && request.resource.data.movedBy == request.auth.uid
+        && request.resource.data.movedAt == request.time;
+      allow update, delete: if false;
     }
 
     // MEMBER REMOVAL LOG: written by the Administrator when a member and all their records are deleted
