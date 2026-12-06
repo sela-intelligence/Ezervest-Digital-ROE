@@ -28,6 +28,7 @@
       "CONTRIBUTING.md",
       "*.zip",
       "*.test.js",
+      "**/*.test.js",
       "*.github-CODEOWNERS"
     ],
     "cleanUrls": true,

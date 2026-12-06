@@ -4,7 +4,7 @@
 
 </head><body>
 <header><img src="logo.jpg" alt="Ezervest"><div><b>EZERVEST</b><small>DIGITAL TWIN</small></div><div id="who"></div></header>
-<div id="toast" style="display:none;position:fixed;top:8px;left:8px;right:8px;z-index:9;background:#0D3990;color:#fff;border-radius:12px;padding:14px;box-shadow:0 6px 20px #0005"></div><main id="app"><div style="min-height:100vh;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:24px"><img src="logo.jpg" alt="Ezervest" style="width:140px;max-width:60vw;height:auto;border-radius:12px"></div></main><script>
+<div id="toast" style="display:none;position:fixed;top:8px;left:8px;right:8px;z-index:9;background:#0D3990;color:#fff;border-radius:12px;padding:14px;box-shadow:0 6px 20px #0005"></div><main id="app"><div style="min-height:100vh;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:24px"><div role="status" aria-label="Loading" style="width:34px;height:34px;border:3px solid #dfe6f3;border-top-color:#062B72;border-radius:50%;animation:ezspin .8s linear infinite"></div></div></main><style>@keyframes ezspin{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){[role=status]{animation-duration:2.4s!important}}</style><script>
 window.__ezervestStartupError = function (message) {
   var app = document.getElementById('app'); if (!app) return;
   var safe = String(message || 'Startup did not complete').replace(/[&<>"']/g, function (c) { return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]); });
@@ -20,7 +20,7 @@ window.addEventListener('unhandledrejection', function(e) { var r=e&&e.reason; w
 <script async src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
 <script src="js/core.js?v=24"></script>
 <script src="js/shared.js?v=19"></script>
-<script src="js/member.js?v=31"></script>
+<script src="js/member.js?v=32"></script>
 <script src="js/admin.js?v=10"></script>
 <script src="js/secretary.js?v=8"></script>
 <script src="js/auditor.js?v=6"></script>
@@ -36,7 +36,7 @@ window.addEventListener('unhandledrejection', function(e) { var r=e&&e.reason; w
 <script src="js/mailer.js?v=1"></script>
 <script src="js/hub.js?v=5"></script>
 <script src="js/checkin.js?v=2"></script>
-<script src="js/state.js?v=14"></script>
+<script src="js/state.js?v=15"></script>
 
 <script src="js/history.js?v=8"></script>
 <script src="js/nowpay.js?v=20"></script>
