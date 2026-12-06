@@ -1,3 +1,5 @@
+/* Jump (never glide) to the top when a new page opens; the site CSS has smooth scrolling, which made pages slide upwards. */
+function jumpTop(){const h=document.documentElement,b=document.body,p=h.style.scrollBehavior,q=b.style.scrollBehavior;h.style.scrollBehavior='auto';b.style.scrollBehavior='auto';window.scrollTo(0,0);h.scrollTop=0;b.scrollTop=0;h.style.scrollBehavior=p;b.style.scrollBehavior=q}
 /* CORE: login/boot view, data refresh, navigation, page routing (render), menu and bottom bar.
    DANGER ZONE: every role uses these functions. Edit only when you really mean to change ALL workspaces. */
 
@@ -51,6 +53,7 @@ function watchEntryUpdates(){
  if(entryLiveKey===key&&entryLiveUnsub)return;
  if(entryLiveUnsub){try{entryLiveUnsub()}catch(e){}entryLiveUnsub=null;}
  entryLiveKey=key;
+ if(typeof watchNoticeUpdates==='function')watchNoticeUpdates();
  const query=officer?db.collection('entries'):db.collection('entries').where('uid','==',U.uid);
  entryLiveUnsub=query.onSnapshot(snapshot=>{
   if(!U||U.uid!==uid||!me)return;
@@ -89,6 +92,26 @@ function watchEntryUpdates(){
  }
 }
 
+/* Live messages: an approval or rejection notice reaches the member's open portal at once (inbox, unread count, Overview tasks) and shows a pop-up.
+   Entries, transfers and NowPay status were already live (watchEntryUpdates); notices were only read at sign-in. */
+let noticeLiveUnsub=null,noticeLiveKey='',noticeSeeded=false;
+function watchNoticeUpdates(){
+ if(!U||!me)return;
+ const uid=U.uid;
+ if(noticeLiveKey===uid&&noticeLiveUnsub)return;
+ if(noticeLiveUnsub){try{noticeLiveUnsub()}catch(e){}noticeLiveUnsub=null}
+ noticeLiveKey=uid;noticeSeeded=false;
+ noticeLiveUnsub=db.collection('notices').where('uid','==',uid).onSnapshot(snap=>{
+  if(!U||U.uid!==uid)return;
+  const fresh=[];
+  if(noticeSeeded)snap.docChanges().forEach(c=>{if(c.type==='added'&&!c.doc.metadata.hasPendingWrites){const d=c.doc.data();if(d&&d.read===false)fresh.push(d)}});
+  noticeSeeded=true;
+  notes=snap.docs.map(d=>({id:d.id,...d.data()}));
+  if(fresh.length&&typeof popup==='function'){try{popup(fresh[0].title||'New message',fresh[0].body||'')}catch(e){}}
+  if(typeof render==='function')render();
+ },err=>console.warn('Live messages unavailable:',err&&err.code||err));
+}
+
 function toggleWorkspaceDrawer(force){
  workspaceDrawerOpen=typeof force==='boolean'?force:!workspaceDrawerOpen;
  const side=$('workspaceSidebar'),back=$('workspaceBackdrop'),trigger=$('workspaceMenuTrigger');
@@ -114,15 +137,15 @@ function goTab(next){
  if(next==='menu'&&tab!=='menu'){
   menuReturnTab=tab;
   history.pushState({ezervest:true,tab:'menu',returnTab:menuReturnTab},'',base+'#menu');
-  tab='menu';toggleWorkspaceDrawer(false);render();window.scrollTo(0,0);return;
+  tab='menu';toggleWorkspaceDrawer(false);render();jumpTop();return;
  }
  if(tab==='menu'&&next!=='menu'){
   history.replaceState({ezervest:true,tab:next},'',base+'#'+next);
-  tab=next;toggleWorkspaceDrawer(false);render();window.scrollTo(0,0);return;
+  tab=next;toggleWorkspaceDrawer(false);render();jumpTop();return;
  }
  if(tab===next){toggleWorkspaceDrawer(false);return;}
  history.pushState({ezervest:true,tab:next},'',base+'#'+next);
- tab=next;toggleWorkspaceDrawer(false);render();window.scrollTo(0,0);
+ tab=next;toggleWorkspaceDrawer(false);render();jumpTop();
 }
 
 function roleWorkspaceGroups(){

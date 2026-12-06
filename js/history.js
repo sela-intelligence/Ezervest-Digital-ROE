@@ -47,6 +47,6 @@
     if(t!=='menu')menuReturnTab=t;
     toggleWorkspaceDrawer(false);
     if(typeof render==='function')render();
-    window.scrollTo(0,0);
+    jumpTop();
   });
 })();

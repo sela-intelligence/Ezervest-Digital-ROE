@@ -169,7 +169,7 @@ function govOpenEditor(k){
  if(!govDocOf(k))return;
  if(govDraft&&govDraft.key!==k&&govDraft.dirty&&!confirm('You have unsaved changes to another document. Discard them?'))return;
  if(!govDraft||govDraft.key!==k)govDraft={key:k,html:govCurrentHtml(k),dirty:false};
- govEditKey=k;govClose();goTab('govEdit');window.scrollTo(0,0);
+ govEditKey=k;govClose();goTab('govEdit');jumpTop();
  if(govRev(k)&&govHist[k]===undefined)govLoadHist(k);
 }
 function govBack(){

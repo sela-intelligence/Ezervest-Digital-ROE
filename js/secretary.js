@@ -181,7 +181,7 @@ ${last?`<section class="workspace-section"><h3>Share: ${esc(last.title)}</h3><p 
 <div class="g2"><label>Starting month<input id="mgStart" type="month" value="${nm}"></label><label>How many months<select id="mgCount">${[1,2,3,4,6,12].map(n=>`<option value="${n}" ${n===6?'selected':''}>${n}</option>`).join('')}</select></label></div>
 <label>Venue or meeting link<input id="mgLoc" maxlength="300"></label><button class="p w" onclick="planMonthly()">Create monthly meetings</button><div id="mgMsg" class="msg"></div></section></div>`;
 }
-function schedEdit(id){schedEditId=id;lastSharedId='';render();window.scrollTo(0,0)}
+function schedEdit(id){schedEditId=id;lastSharedId='';render();jumpTop()}
 function schedCancelEdit(){schedEditId='';render()}
 async function saveMeeting(){
  try{

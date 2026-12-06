@@ -246,10 +246,10 @@ const nowPayLoad=async()=>{
  finally{nowPayBusy=false;if(tab==='nowpay')render();}
 };
 function nowPayHomeCard(){return `<button type="button" class="np-home-card" onclick="goTab('nowpay')" aria-label="Open NowPay"><span>NowPay</span></button>`}
-function nowPaySelectNetwork(network){if(!['mtn','airtel'].includes(network))return;nowPayNetwork=network;nowPayCopied=false;nowPayJourney=null;nowPayStage='instructions';render();window.scrollTo(0,0)}
+function nowPaySelectNetwork(network){if(!['mtn','airtel'].includes(network))return;nowPayNetwork=network;nowPayCopied=false;nowPayJourney=null;nowPayStage='instructions';render();jumpTop()}
 function nowPayCopyAccount(){const account=String(nowPayBank?.accountNumber||'').trim();if(!account){alert('The bank account number has not been configured by the CFO or Administrator.');return;}const markCopied=()=>{nowPayCopied=true;render();};if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(account).then(markCopied).catch(()=>{const box=$('npAccountCopyValue');if(box){box.focus();box.select();}alert('Your browser blocked automatic copying. Please press and hold the highlighted account number to copy it, then continue.');nowPayCopied=true;render();setTimeout(()=>{const b=$('npAccountCopyValue');if(b){b.focus();b.select();}},0);});}else{const box=$('npAccountCopyValue');if(box){box.focus();box.select();}alert('Your browser blocked automatic copying. Please press and hold the highlighted account number to copy it, then continue.');nowPayCopied=true;render();setTimeout(()=>{const b=$('npAccountCopyValue');if(b){b.focus();b.select();}},0);}}
 function nowPayConfirmCopied(){if(!nowPayBank?.accountNumber)return;nowPayCopied=true;render()}
-function nowPayBack(){nowPayNetwork='';nowPayCopied=false;nowPayJourney=null;nowPayWelcomeBack=false;nowPayTxnMsg='';nowPayStage='network';render();window.scrollTo(0,0)}
+function nowPayBack(){nowPayNetwork='';nowPayCopied=false;nowPayJourney=null;nowPayWelcomeBack=false;nowPayTxnMsg='';nowPayStage='network';render();jumpTop()}
 function nowPaySetKind(k){if(!NOWPAY_TYPES[k])return;const i=$('nowPayAmount');if(i)nowPayAmount=i.value;nowPayKind=k;render()}
 function nowPayPage(){
  if(!nowPayLoaded&&!nowPayBusy)setTimeout(nowPayLoad,0);
@@ -341,7 +341,7 @@ async function nowPaySaveTxn(){
 }
 function nowPayAddId(id){
  const r=nowPayRows.find(x=>x.id===id&&x.uid===U.uid);if(!r||r.transactionId)return;
- nowPayJourney=r;nowPayKind=r.category;nowPayAmount=String(r.amount);nowPayTxnDraft='';nowPayTxnMsg='';nowPayWelcomeBack=false;nowPayStage='txn';render();window.scrollTo(0,0);
+ nowPayJourney=r;nowPayKind=r.category;nowPayAmount=String(r.amount);nowPayTxnDraft='';nowPayTxnMsg='';nowPayWelcomeBack=false;nowPayStage='txn';render();jumpTop();
 }
 function nowPayOpenRows(){
  return nowPayRows.filter(r=>r.uid===U.uid&&!r.transactionId&&(()=>{const e=nowPayEntries[nowPayEntryId(r.id)];return !e||e.status==='pending'})());
@@ -545,7 +545,7 @@ function nowPayJourneyHtml(){
 .npj{margin:14px 0 28px;border:1px solid #dde6f6;border-radius:22px;background:#fff;box-shadow:0 1px 2px rgba(6,43,114,.05),0 12px 32px rgba(6,43,114,.08);overflow:hidden}
 .npj-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:22px 22px 18px;background:linear-gradient(135deg,#041a4a,#0D3990);border-bottom:3px solid #C89021}
 .npj-eyebrow{font-size:10.5px;font-weight:700;letter-spacing:.12em;color:rgba(255,255,255,.7)}
-.npj-head h3{margin:4px 0 4px;font-size:21px;font-weight:800;letter-spacing:-.02em;color:#EDBB4A}
+#app .npj .npj-head h3{margin:4px 0 4px!important;font-size:21px;font-weight:800;letter-spacing:-.02em;color:#EDBB4A!important;-webkit-text-fill-color:#EDBB4A!important;background:none!important}
 .npj-head p{margin:0;font-size:12.5px;line-height:1.5;color:rgba(255,255,255,.8)}
 .npj-count{flex:none;padding:6px 12px;border-radius:30px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2);color:#fff;font-size:12px;font-weight:700}
 .npj-kpis{display:grid;grid-template-columns:1.4fr 1fr;gap:12px;padding:18px 18px 6px}

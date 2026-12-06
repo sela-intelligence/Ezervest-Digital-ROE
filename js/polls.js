@@ -109,7 +109,7 @@ function ptEdit(id){
  const am=p.type==='amendment';
  ptForm={id,type:p.type,title:p.title||'',description:p.description||'',docKey:p.docKey||'constitution',threshold:p.threshold||'majority',office:p.office||'',cands:am?['','']:(p.labels||[]).slice(),closes:p.closesAt&&p.closesAt.toMillis?new Date(p.closesAt.toMillis()+3*3600e3).toISOString().slice(0,16):''};
  while(ptForm.cands.length<2)ptForm.cands.push('');
- render();window.scrollTo(0,0)}
+ render();jumpTop()}
 function ptCancelEdit(){ptForm=null;render()}
 function ptPreview(){
  const e=ptReady();if(e){alert(e);return}

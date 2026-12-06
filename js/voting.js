@@ -3,7 +3,7 @@ let vtView='open',vtFilter='all',vtBusy=false;
 const VT_LABEL={for:'FOR',against:'AGAINST',abstain:'ABSTAIN'};
 const vtCanVote=()=>!['admin','auditor'].includes(me.role),vtOff=()=>['secretary','admin'].includes(me.role),vtSee=()=>vtOff()||me.role==='auditor';
 function vtD(s){if(!s)return '';const d=s.toDate?s.toDate():new Date(String(s).length===10?s+'T00:00:00':s);return isNaN(d)?'':d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}
-function vtSet(v){vtView=v;if(tab!=='vote'){goTab('vote');return}render();window.scrollTo(0,0)}
+function vtSet(v){vtView=v;if(tab!=='vote'){goTab('vote');return}render();jumpTop()}
 function vtFilt(f){vtFilter=f;render()}
 const vtReg=()=>Object.values(members).filter(m=>m.status==='active').length;
 const vtCheck=sid=>checks.some(c=>c.id===sid+'_'+U.uid);
