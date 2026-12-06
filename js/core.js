@@ -19,7 +19,7 @@ async function refresh(){
   anns:safe(g('announcements').orderBy('createdAt','desc').limit(5)),govDocs:safe(g('governingDocs')),
   mine:safe(g('entries').where('uid','==',U.uid)),
   posts:safe(g('posts').orderBy('createdAt','desc').limit(500)),votes:safe(g('votes')),
-  reacts:safe(g('reactions')),circles:safe(g('circles').orderBy('createdAt','desc').limit(100)),circMem:safe(g('circleMembers')),circPosts:safe(g('circlePosts').orderBy('createdAt','desc').limit(300)),msgTo:safe(g('messages').where('to','==',U.uid)),msgFrom:safe(g('messages').where('from','==',U.uid)),
+  roster:safe(g('roster')),reacts:safe(g('reactions')),circles:safe(g('circles').orderBy('createdAt','desc').limit(100)),circMem:safe(g('circleMembers')),circPosts:safe(g('circlePosts').orderBy('createdAt','desc').limit(300)),msgTo:safe(g('messages').where('to','==',U.uid)),msgFrom:safe(g('messages').where('from','==',U.uid)),
   events:safe(g('events').orderBy('start')),notes:safe(g('notices').where('uid','==',U.uid)),
   transfers:safe(g('transfers')),acks:safe(own('acks')),reviews:safe(own('reviews')),
   certs:safe((['cfo','admin'].includes(me.role)?g('certs'):g('certs').where('uid','==',U.uid))),
@@ -40,7 +40,7 @@ async function refresh(){
  if(OFF()){jobs.agendas=safe(g('agendas').orderBy('createdAt','desc').limit(100));jobs.resolutions=safe(g('resolutions').orderBy('date','desc').limit(200));jobs.actionLog=safe(g('actionLog').orderBy('createdAt','desc').limit(300));jobs.members=g('members').get().catch(e=>{membersLoadError=(e&&e.code)||'error';console.warn('Member list read denied:',e&&e.code||e);return {docs:[]}});jobs.queue=safe(g('entries').where('status','==','pending'));jobs.allA=safe(g('entries').where('status','==','approved'))}
  const r=await Promise.all(Object.values(jobs)),v=Object.fromEntries(Object.keys(jobs).map((k,i)=>[k,r[i]]));
  anns=m(v.anns);polls=m(v.polls);pollBallots=m(v.pbal);govDocs=Object.fromEntries(m(v.govDocs).map(x=>[x.id,x]));mine=m(v.mine);posts=m(v.posts);votes=m(v.votes);events=m(v.events);notes=m(v.notes);transfers=m(v.transfers);acks=m(v.acks);reviews=m(v.reviews);certs=m(v.certs);sugs=m(v.sugs);svs=m(v.svs);resp=m(v.resp);sessions=m(v.sessions);motions=m(v.motions);checks=m(v.checks);ballots=m(v.ballots);profs=m(v.profs);apos=m(v.apos);minutes=m(v.minutes);investments=m(v.investments);auditQs=m(v.auditQs);cashPositions=m(v.cashPositions);budgets=m(v.budgets);dividendRuns=m(v.dividendRuns);financialPeriods=m(v.financialPeriods);reconciliations=m(v.reconciliations);
- reacts=m(v.reacts);circles=m(v.circles);circMem=m(v.circMem);circPosts=m(v.circPosts);msgs=[...m(v.msgTo),...m(v.msgFrom)];
+ roster=m(v.roster);reacts=m(v.reacts);circles=m(v.circles);circMem=m(v.circMem);circPosts=m(v.circPosts);msgs=[...m(v.msgTo),...m(v.msgFrom)];
  myProf=v.myProf&&v.myProf.exists?v.myProf.data():null;intros=[...m(v.toIntros),...m(v.fromIntros)];kin=v.kin&&v.kin.exists?v.kin.data():null;
  if(OFF()){agendas=m(v.agendas);resolutions=m(v.resolutions);actionLog=m(v.actionLog);members={};v.members.forEach(d=>members[d.id]={id:d.id,...d.data()});queue=m(v.queue);allA=m(v.allA)}
  // Keep financial records live across member and officer sessions. A CFO approval
