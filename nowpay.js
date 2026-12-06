@@ -163,9 +163,71 @@
 #app .np-page .np-ins .np-amount-input span{font-weight:800;color:#062B72}
 #app .np-page .np-ins .np-amount-input input{flex:1;min-width:0;border:0;outline:0;background:transparent;padding:8px 0;font-size:20px}
 `;document.head.appendChild(st)})();
+/* NowPay transaction ID: member field, reminder dialog, CFO lookup (self-injected) */
+(function(){if(document.getElementById('np-txn-style'))return;const st=document.createElement('style');st.id='np-txn-style';st.textContent=`
+.np-txn{display:grid;gap:10px;padding:16px;border:1px solid #dde6f6;border-radius:16px;background:#f8faff}
+.np-txn>small{font-size:10.5px;font-weight:700;letter-spacing:.06em;color:#64748B}
+.np-txn-row{display:flex;gap:8px}
+.np-txn-row input{flex:1;min-width:0;padding:13px 14px;border:1px solid #cbd8ee;border-radius:12px;background:#fff;color:#062B72;font:inherit;font-size:17px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.np-paste-btn{flex:none;min-height:48px;padding:0 16px;border:1.5px solid #cbdaf3;border-radius:12px;background:#fff;color:#0D3990;font-size:13px;font-weight:750;cursor:pointer}
+.np-txn-save{width:100%;min-height:50px;border:0;border-radius:12px;background:linear-gradient(135deg,#062B72,#0D3990);color:#fff;font-size:14.5px;font-weight:750;cursor:pointer;box-shadow:0 6px 14px rgba(6,43,114,.22)}
+.np-txn-save:disabled,.np-paste-btn:disabled,.np-txn-row input:disabled{opacity:.55;cursor:not-allowed}
+.np-txn-hint{margin:0;font-size:12.5px;line-height:1.5;color:#64748B}
+.np-txn-alert{border-color:#EDBB4A;background:#fffaf0;box-shadow:0 0 0 4px rgba(237,187,74,.22)}
+.np-txn-back{margin:0;font-size:13px;font-weight:700;line-height:1.45;color:#8a5a00}
+.np-txn-saved{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border:1px solid #bfe3cd;border-radius:12px;background:#E5F6EA;color:#14532D}
+.np-txn-saved b{font-size:17px;letter-spacing:.04em;word-break:break-all}
+.np-txn-saved span{flex:none;font-size:12px;font-weight:800}
+.np-txn-msg{margin:0;font-size:12.5px;line-height:1.45;color:#a8431f}
+.np-tid{font-variant-numeric:tabular-nums;letter-spacing:.03em;font-weight:700;color:#062B72}
+.np-addid{padding:6px 11px;border:1.5px solid #C89021;border-radius:20px;background:#fffaf0;color:#8a5a00;font-size:11px;font-weight:750;cursor:pointer}
+.np-open-banner{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:6px 0 18px;padding:16px 18px;border:1px solid #EDBB4A;border-radius:16px;background:#fffaf0}
+.np-open-banner b{display:block;font-size:14px;color:#062B72}
+.np-open-banner p{margin:4px 0 0;font-size:12.5px;line-height:1.45;color:#6b5a2a}
+.np-open-banner button{flex:none;min-height:42px;padding:0 16px;border:0;border-radius:12px;background:#062B72;color:#EDBB4A;font-size:13px;font-weight:750;cursor:pointer}
+@media(max-width:560px){.np-open-banner{flex-direction:column;align-items:stretch}}
+.np-remind{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:20px;background:rgba(4,26,74,.55)}
+.np-remind-box{width:100%;max-width:420px;padding:26px 22px 18px;border-radius:22px;background:#fff;text-align:center;box-shadow:0 24px 60px rgba(4,26,74,.35)}
+.np-remind-icon{display:grid;place-items:center;width:44px;height:44px;margin:0 auto 10px;border-radius:50%;background:#EDBB4A;color:#062B72;font-size:22px;font-weight:900}
+.np-remind-box h3{margin:0 0 10px;font-size:22px;letter-spacing:-.02em;color:#062B72}
+.np-remind-box p{margin:0 0 10px;font-size:14.5px;line-height:1.55;color:#33435f}
+.np-remind-go{width:100%;min-height:52px;margin-top:6px;border:0;border-radius:13px;background:linear-gradient(135deg,#062B72,#0D3990);color:#fff;font-size:15px;font-weight:750;cursor:pointer}
+.np-remind-cancel{width:100%;min-height:44px;margin-top:4px;border:0;background:transparent;color:#64748B;font-size:13.5px;font-weight:700;cursor:pointer}
+.np-find{margin:6px 0 22px;padding:22px;border:1px solid #dde6f6;border-radius:22px;background:#fff;box-shadow:0 1px 2px rgba(6,43,114,.05),0 14px 34px rgba(6,43,114,.10)}
+.np-find-head .np-eyebrow{display:inline-block}
+.np-find-head h3{margin:6px 0 6px;font-size:22px;font-weight:800;letter-spacing:-.02em;color:#062B72}
+.np-find-head p{margin:0 0 16px;font-size:13.5px;line-height:1.55;color:#5d6b82}
+.np-find-row{display:flex;gap:8px}
+.np-find-row input{flex:1;min-width:0;padding:13px 14px;border:1px solid #cbd8ee;border-radius:12px;background:#fbfcff;color:#062B72;font:inherit;font-size:16px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.np-find-btn{flex:none;min-height:48px;padding:0 20px;border:0;border-radius:12px;background:linear-gradient(135deg,#062B72,#0D3990);color:#fff;font-size:14px;font-weight:750;cursor:pointer}
+.np-find-btn:disabled{opacity:.6;cursor:progress}
+#npFindOut{margin-top:14px}
+.np-find-none{padding:16px;border:1px solid #f0d3c9;border-radius:14px;background:#fff7f4;color:#963f24;font-size:13px;line-height:1.5}
+.np-find-none b{display:block;margin-bottom:4px}
+.np-find-none p{margin:0 0 8px}
+.np-find-sim{display:flex;width:100%;justify-content:space-between;gap:10px;margin-top:6px;padding:11px 13px;border:1px solid #e3c7bd;border-radius:11px;background:#fff;color:#33435f;font-size:12.5px;text-align:left;cursor:pointer}
+.np-find-card{padding:18px;border:1px solid #dde6f6;border-radius:16px;background:#f8faff;margin-bottom:10px}
+.np-find-who{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.np-find-avatar{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:linear-gradient(145deg,#062B72,#0D3990);color:#EDBB4A;font-size:17px;font-weight:800}
+.np-find-who>div{flex:1;min-width:0}
+.np-find-who b{display:block;font-size:16px;color:#062B72}
+.np-find-who small{display:block;font-size:12px;color:#64748B;word-break:break-all}
+.np-find-pill{flex:none;padding:5px 10px;border-radius:20px;background:#fff5df;color:#91610b;font-size:10.5px;font-weight:800}
+.np-find-pill.ok{background:#E5F6EA;color:#14532D}
+.np-find-pill.no{background:#fde8e6;color:#963f24}
+.np-find-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0 4px}
+.np-find-grid small{display:block;font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#64748B}
+.np-find-grid b{display:block;margin-top:2px;font-size:14px;color:#062B72;word-break:break-all}
+.np-find-record{width:100%;min-height:52px;margin-top:14px;border:0;border-radius:13px;background:linear-gradient(135deg,#C89021,#EDBB4A);color:#062B72;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 8px 18px rgba(200,144,33,.3)}
+.np-find-record:disabled{opacity:.6;cursor:progress}
+.np-find-help{margin:8px 0 0;font-size:12px;line-height:1.45;color:#64748B}
+.np-find-done{margin:14px 0 0;padding:11px 13px;border-radius:12px;background:#E5F6EA;color:#14532D;font-size:13px;line-height:1.5}
+.np-find-warn{margin:14px 0 0;padding:11px 13px;border-radius:12px;background:#fff5df;color:#7a4f00;font-size:13px;line-height:1.5}
+@media(max-width:560px){.np-find{padding:18px 16px;border-radius:18px}.np-find-grid{grid-template-columns:1fr}}
+`;document.head.appendChild(st)})();
 /* NOWPAY — member payment instructions and auditable payment journey submissions.
    This module records a member's declared payment intent; it does not process or verify a bank transfer. */
-let nowPayKind='',nowPayAmount='',nowPayJourney=null,nowPayBank=null,nowPayRows=[],nowPayBusy=false,nowPayLoaded=false,nowPayError='',nowPayNetwork='',nowPayCopied=false,nowPayStage='network';
+let nowPayKind='',nowPayAmount='',nowPayJourney=null,nowPayBank=null,nowPayRows=[],nowPayBusy=false,nowPayLoaded=false,nowPayError='',nowPayNetwork='',nowPayCopied=false,nowPayStage='network',nowPayTxnDraft='',nowPayTxnBusy=false,nowPayTxnMsg='',nowPayWelcomeBack=false,nowPayFindQuery='',nowPayFind=null,nowPayFindBusy=false;
 const NOWPAY_TYPES={subscription:{label:'Subscribe',type:'subscription',hint:'Annual membership subscription'},saving:{label:'Save',type:'saving',hint:'Your savings contribution'},fine:{label:'Pay Fine',type:'fine',hint:'Payment of an Ezervest fine'}};
 const nowPayOfficer=()=>!!(me&&((me.role==='cfo'&&me.status==='active')||(me.role==='admin'&&U&&(U.email||'').toLowerCase()===ADMIN&&U.emailVerified===true)));
 const nowPayDate=v=>v&&v.toDate?v.toDate().toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'}):'Just submitted';
@@ -187,19 +249,21 @@ function nowPayHomeCard(){return `<button type="button" class="np-home-card" onc
 function nowPaySelectNetwork(network){if(!['mtn','airtel'].includes(network))return;nowPayNetwork=network;nowPayCopied=false;nowPayJourney=null;nowPayStage='instructions';render();window.scrollTo(0,0)}
 function nowPayCopyAccount(){const account=String(nowPayBank?.accountNumber||'').trim();if(!account){alert('The bank account number has not been configured by the CFO or Administrator.');return;}const markCopied=()=>{nowPayCopied=true;render();};if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(account).then(markCopied).catch(()=>{const box=$('npAccountCopyValue');if(box){box.focus();box.select();}alert('Your browser blocked automatic copying. Please press and hold the highlighted account number to copy it, then continue.');nowPayCopied=true;render();setTimeout(()=>{const b=$('npAccountCopyValue');if(b){b.focus();b.select();}},0);});}else{const box=$('npAccountCopyValue');if(box){box.focus();box.select();}alert('Your browser blocked automatic copying. Please press and hold the highlighted account number to copy it, then continue.');nowPayCopied=true;render();setTimeout(()=>{const b=$('npAccountCopyValue');if(b){b.focus();b.select();}},0);}}
 function nowPayConfirmCopied(){if(!nowPayBank?.accountNumber)return;nowPayCopied=true;render()}
-function nowPayBack(){nowPayNetwork='';nowPayCopied=false;nowPayJourney=null;nowPayStage='network';render();window.scrollTo(0,0)}
+function nowPayBack(){nowPayNetwork='';nowPayCopied=false;nowPayJourney=null;nowPayWelcomeBack=false;nowPayTxnMsg='';nowPayStage='network';render();window.scrollTo(0,0)}
 function nowPaySetKind(k){if(!NOWPAY_TYPES[k])return;const i=$('nowPayAmount');if(i)nowPayAmount=i.value;nowPayKind=k;render()}
 function nowPayPage(){
  if(!nowPayLoaded&&!nowPayBusy)setTimeout(nowPayLoad,0);
  const officer=nowPayOfficer(),items=Object.entries(NOWPAY_TYPES),
  bank=nowPayBank,
  bankHtml=bank?`<section class="np-bank-card"><div class="np-section-head"><div><span class="np-eyebrow">PAYMENT DESTINATION</span><h3>Bank Account</h3></div><span class="np-secure">Bank details</span></div><div class="np-bank-grid"><div><small>Bank</small><b>${esc(bank.bankName||'—')}</b></div><div><small>Account name</small><b>${esc(bank.accountName||'—')}</b></div><div><small>Account number</small><b>${esc(bank.accountNumber||'—')}</b></div><div><small>Branch</small><b>${esc(bank.branch||'—')}</b></div></div>${bank.instructions?`<p class="np-instructions">${esc(bank.instructions)}</p>`:''}<p class="np-reminder">Use your member name and payment category as the transfer reference. Keep your bank confirmation for your records. Your payment remains pending until it is checked and recorded by Ezervest.</p></section>`:`<section class="np-empty"><b>Bank details are not available yet.</b><p>The CFO or Administrator must add the approved bank account before members can proceed.</p></section>`,
- myRows=nowPayRows.filter(r=>r.uid===U.uid),history=myRows.length?`<section class="np-history"><div class="np-section-head"><div><span class="np-eyebrow">ACTIVITY</span><h3>Your payment journey</h3></div><span class="np-count">${myRows.length} record${myRows.length===1?'':'s'}</span></div><div class="np-table-wrap"><table><thead><tr><th>Payment</th><th>Amount</th><th>Submitted</th><th>Status</th></tr></thead><tbody>${myRows.map(r=>`<tr><td>${esc(NOWPAY_TYPES[r.category]?.label||r.category||'Payment')}</td><td><b>${NF(r.amount)}</b></td><td>${nowPayDate(r.createdAt)}</td><td>${nowPayStatusCell(r)}</td></tr>`).join('')}</tbody></table></div></section>`:`<section class="np-history"><div class="np-section-head"><div><span class="np-eyebrow">ACTIVITY</span><h3>Your payment journey</h3></div></div><p class="np-empty-copy">No payment journeys have been submitted yet.</p></section>`;
+ myRows=nowPayRows.filter(r=>r.uid===U.uid),history=myRows.length?`<section class="np-history"><div class="np-section-head"><div><span class="np-eyebrow">ACTIVITY</span><h3>Your payment journey</h3></div><span class="np-count">${myRows.length} record${myRows.length===1?'':'s'}</span></div><div class="np-table-wrap"><table><thead><tr><th>Payment</th><th>Amount</th><th>Submitted</th><th>Transaction ID</th><th>Status</th></tr></thead><tbody>${myRows.map(r=>`<tr><td>${esc(NOWPAY_TYPES[r.category]?.label||r.category||'Payment')}</td><td><b>${NF(r.amount)}</b></td><td>${nowPayDate(r.createdAt)}</td><td>${nowPayIdCell(r)}</td><td>${nowPayStatusCell(r)}</td></tr>`).join('')}</tbody></table></div></section>`:`<section class="np-history"><div class="np-section-head"><div><span class="np-eyebrow">ACTIVITY</span><h3>Your payment journey</h3></div></div><p class="np-empty-copy">No payment journeys have been submitted yet.</p></section>`;
  const npLogo={mtn:`<svg viewBox="0 0 72 72" width="44" height="44" role="img" aria-label="MTN logo"><ellipse cx="36" cy="36" rx="33" ry="21" fill="#FFCC00"/><text x="36" y="43.5" text-anchor="middle" font-family="Arial Black,Arial,Helvetica,sans-serif" font-weight="900" font-size="21" fill="#0b0b0b" letter-spacing="-.5">MTN</text></svg>`,airtel:`<svg viewBox="0 0 72 72" width="44" height="44" role="img" aria-label="Airtel logo"><rect x="3" y="14" width="66" height="44" rx="12" fill="#E40000"/><text x="36" y="43" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="21" fill="#fff" letter-spacing="-.6">airtel</text></svg>`},
  networkScreen=`<section class="np-intro np-intro-net"><span class="np-eyebrow">EZERVEST · NOWPAY</span><span class="np-step">Step 1 of 2</span><div class="np-progress" aria-hidden="true"><i class="on"></i><i></i></div><h1>Choose your network</h1><p>Select the mobile money network you will use to make your bank transfer.</p></section><div class="np-network-grid np-net-grid np-net-row"><button type="button" class="np-network-card np-network-mtn np-net" onclick="nowPaySelectNetwork('mtn')" aria-label="Pay using MTN Mobile Money"><span class="np-net-logo">${npLogo.mtn}</span></button><button type="button" class="np-network-card np-network-airtel np-net" onclick="nowPaySelectNetwork('airtel')" aria-label="Pay using Airtel Money"><span class="np-net-logo">${npLogo.airtel}</span></button></div>`;
- const instructionScreen=nowPayStage==='instructions'?`<section class="np-instruction-card np-ins"><button type="button" class="np-back" onclick="nowPayBack()">← Choose network</button><span class="np-ins-logo">${npLogo[nowPayNetwork]||''}</span><div class="np-ins-head"><div><span class="np-eyebrow">${nowPayNetwork==='mtn'?'MTN MOBILE MONEY':'AIRTEL MONEY'}</span><span class="np-step">Step 2 of 2</span><div class="np-progress" aria-hidden="true"><i class="on"></i><i class="on"></i></div><h2>${nowPayNetwork==='mtn'?'MTN bank transfer menu':'Airtel bank transfer menu'}</h2></div></div><p class="np-ins-lead">Choose what you are paying for and the amount, then use the menu sequence on your phone to reach the Stanbic bank transfer option.</p><div class="np-ins-block"><span class="np-ins-num">1</span><div class="np-ins-body"><div class="np-copy-account"><div><small>HOW MUCH ARE YOU PAYING?</small></div><div class="np-cat-row" role="group" aria-label="Payment category">${Object.entries(NOWPAY_TYPES).map(([k,v])=>`<button type="button" class="np-cat${nowPayKind===k?' on':''}" aria-pressed="${nowPayKind===k}" onclick="nowPaySetKind('${k}')"><b>${v.label}</b><small>${v.hint}</small></button>`).join('')}</div><div class="np-amount-input"><span>UGX</span><input id="nowPayAmount" type="number" min="1" max="1000000000" step="1" inputmode="numeric" placeholder="Amount in UGX" value="${esc(nowPayAmount)}" oninput="nowPayAmount=this.value" aria-label="Amount in UGX"></div></div></div></div><div class="np-ins-block"><span class="np-ins-num">2</span><div class="np-ins-body"><div class="np-copy-warning"><span class="np-warning-icon" aria-hidden="true">!</span><div><b>COPY THE BANK ACCOUNT NUMBER FIRST</b><p>Copy and keep the account number before leaving this screen to open your mobile money menu.</p></div></div>${bank?`<div class="np-copy-account"><div><small>STANBIC BANK ACCOUNT NUMBER</small><input id="npAccountCopyValue" value="${esc(bank.accountNumber||'')}" readonly aria-label="Bank account number"></div><button type="button" class="np-copy-button" onclick="nowPayCopyAccount()">Copy number</button></div>${nowPayCopied?`<p class="np-copied-note" role="status">✓ Account number copied</p>`:''}`:`<div class="np-empty"><b>Bank account not configured</b><p>The CFO or Administrator must add the approved bank account before members can continue.</p></div>`}</div></div><div class="np-ins-block"><span class="np-ins-num">3</span><div class="np-ins-body"><a class="np-ussd-code np-ussd-dial np-pay-dial" href="tel:${(nowPayNetwork==='mtn'?'*165*6*1*2*2#':'*185*7*1*7*2#').replace('#','%23')}" onclick="nowPayPay(event,this)" aria-label="Pay: record this payment and open the USSD menu sequence in your phone dialer"><strong>Pay</strong></a><p id="npPayError" class="np-inline-note" role="alert" style="display:none"></p>${nowPayJourney?`<p class="np-success-note" role="status">✓ Recorded as <b>${esc(NOWPAY_TYPES[nowPayJourney.category]?.label||nowPayJourney.category)}</b> · ${NF(nowPayJourney.amount)}. It stays <b>pending</b> until the CFO sees the money in the bank and confirms it. Only then will it show as confirmed in your statement.</p>`:''}</div></div><div class="np-ins-actions"><p class="np-usdd-note">The code is a menu sequence for guidance. Your mobile network may require you to select each menu option manually.</p></div></section>`:'';
+ const instructionScreen=nowPayStage==='instructions'?`<section class="np-instruction-card np-ins"><button type="button" class="np-back" onclick="nowPayBack()">← Choose network</button><span class="np-ins-logo">${npLogo[nowPayNetwork]||''}</span><div class="np-ins-head"><div><span class="np-eyebrow">${nowPayNetwork==='mtn'?'MTN MOBILE MONEY':'AIRTEL MONEY'}</span><span class="np-step">Step 2 of 2</span><div class="np-progress" aria-hidden="true"><i class="on"></i><i class="on"></i></div><h2>${nowPayNetwork==='mtn'?'MTN bank transfer menu':'Airtel bank transfer menu'}</h2></div></div><p class="np-ins-lead">Choose what you are paying for and the amount, then use the menu sequence on your phone to reach the Stanbic bank transfer option.</p><div class="np-ins-block"><span class="np-ins-num">1</span><div class="np-ins-body"><div class="np-copy-account"><div><small>HOW MUCH ARE YOU PAYING?</small></div><div class="np-cat-row" role="group" aria-label="Payment category">${Object.entries(NOWPAY_TYPES).map(([k,v])=>`<button type="button" class="np-cat${nowPayKind===k?' on':''}" aria-pressed="${nowPayKind===k}" onclick="nowPaySetKind('${k}')"><b>${v.label}</b><small>${v.hint}</small></button>`).join('')}</div><div class="np-amount-input"><span>UGX</span><input id="nowPayAmount" type="number" min="1" max="1000000000" step="1" inputmode="numeric" placeholder="Amount in UGX" value="${esc(nowPayAmount)}" oninput="nowPayAmount=this.value" aria-label="Amount in UGX"></div></div></div></div><div class="np-ins-block"><span class="np-ins-num">2</span><div class="np-ins-body"><div class="np-copy-warning"><span class="np-warning-icon" aria-hidden="true">!</span><div><b>COPY THE BANK ACCOUNT NUMBER FIRST</b><p>Copy and keep the account number before leaving this screen to open your mobile money menu.</p></div></div>${bank?`<div class="np-copy-account"><div><small>STANBIC BANK ACCOUNT NUMBER</small><input id="npAccountCopyValue" value="${esc(bank.accountNumber||'')}" readonly aria-label="Bank account number"></div><button type="button" class="np-copy-button" onclick="nowPayCopyAccount()">Copy number</button></div>${nowPayCopied?`<p class="np-copied-note" role="status">✓ Account number copied</p>`:''}`:`<div class="np-empty"><b>Bank account not configured</b><p>The CFO or Administrator must add the approved bank account before members can continue.</p></div>`}</div></div><div class="np-ins-block"><span class="np-ins-num">3</span><div class="np-ins-body"><a class="np-ussd-code np-ussd-dial np-pay-dial" href="tel:${(nowPayNetwork==='mtn'?'*165*6*1*2*2#':'*185*7*1*7*2#').replace('#','%23')}" onclick="nowPayPay(event,this)" aria-label="Pay: record this payment and open the USSD menu sequence in your phone dialer"><strong>Pay</strong></a><p id="npPayError" class="np-inline-note" role="alert" style="display:none"></p>${nowPayJourney?`<p class="np-success-note" role="status">✓ Recorded as <b>${esc(NOWPAY_TYPES[nowPayJourney.category]?.label||nowPayJourney.category)}</b> · ${NF(nowPayJourney.amount)}. It stays <b>pending</b> until the CFO sees the money in the bank and confirms it. Only then will it show as confirmed in your statement. After you pay, paste the Transaction ID from your phone message in step 4.</p>`:''}</div></div>${nowPayTxnBlock(4)}<div class="np-ins-actions"><p class="np-usdd-note">The code is a menu sequence for guidance. Your mobile network may require you to select each menu option manually.</p></div></section>`:'';
  const bankAdmin=officer?`<section class="np-admin-card"><div class="np-section-head"><div><span class="np-eyebrow">FINANCE CONTROL</span><h3>Bank account details</h3><p>Manage the account members see when they tap Pay.</p></div><span class="np-admin-badge">${me.role==='cfo'?'CFO':'Administrator'}</span></div><form class="np-bank-form" onsubmit="nowPaySaveBank(event)"><label>Bank name<input id="npBankName" maxlength="100" required value="${esc(bank?.bankName||'')}"></label><label>Account name<input id="npAccountName" maxlength="120" required value="${esc(bank?.accountName||'')}"></label><label>Account number<input id="npAccountNumber" maxlength="50" required value="${esc(bank?.accountNumber||'')}"></label><label>Branch (optional)<input id="npBranch" maxlength="100" value="${esc(bank?.branch||'')}"></label><label class="np-full">Payment instructions (optional)<textarea id="npInstructions" maxlength="500" rows="3">${esc(bank?.instructions||'')}</textarea></label><div class="np-full np-form-actions"><button type="submit" class="np-save-button" ${nowPayBusy?'disabled':''}>Save bank details</button><span id="npBankMessage" role="status"></span></div></form></section>`:'';
- return `<div class="np-page">${nowPayError?`<div class="np-alert">${esc(nowPayError)} <button type="button" onclick="nowPayLoaded=false;nowPayLoad()">Retry</button></div>`:''}${nowPayBusy&&!nowPayLoaded?'<div class="np-loading">Loading NowPay…</div>':''}${nowPayStage==='instructions'?instructionScreen:networkScreen}${bankAdmin}${history}</div>`;
+ nowPayIndex();
+ const onNet=!(nowPayStage==='instructions')&&!(nowPayStage==='txn'&&nowPayJourney);
+ return `<div class="np-page">${nowPaySearchCard()}${nowPayError?`<div class="np-alert">${esc(nowPayError)} <button type="button" onclick="nowPayLoaded=false;nowPayLoad()">Retry</button></div>`:''}${nowPayBusy&&!nowPayLoaded?'<div class="np-loading">Loading NowPay…</div>':''}${onNet?nowPayOpenBanner():''}${(nowPayStage==='txn'&&nowPayJourney)?nowPayTxnScreen():(nowPayStage==='instructions'?instructionScreen:networkScreen)}${bankAdmin}${history}</div>`;
 }
 function nowPayShowError(m){const e=$('npPayError');if(e){e.textContent=m;e.style.display=m?'block':'none'}else if(m)alert(m)}
 /* Pay button: records the member's declared payment as PENDING (never confirmed), then opens the phone dialer.
@@ -211,13 +275,172 @@ async function nowPayPay(ev,el){
  if(!NOWPAY_TYPES[nowPayKind]){nowPayShowError('Choose Subscribe, Save or Pay Fine first.');return;}
  if(!Number.isSafeInteger(amount)||amount<=0||amount>1000000000){nowPayShowError('Enter the amount you are paying, in whole UGX.');if(input)input.focus();return;}
  if(!nowPayBank){nowPayShowError('The approved bank account has not been configured yet.');return;}
- if(nowPayJourney&&nowPayJourney.category===nowPayKind&&nowPayJourney.amount===amount){window.location.href=dial;return;}
+ /* Reminder first: the member must know to come back and paste the Transaction ID before leaving for the dialer. */
+ nowPayRemind(()=>nowPayProceed(dial,amount));
+}
+function nowPayRemind(onOk){
+ if(document.getElementById('npRemind'))return;
+ const o=document.createElement('div');o.id='npRemind';o.className='np-remind';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-labelledby','npRemindTitle');
+ o.innerHTML='<div class="np-remind-box"><span class="np-remind-icon" aria-hidden="true">!</span><h3 id="npRemindTitle">Before you pay</h3><p>When your payment goes through, your phone will send you a message that contains a <b>Transaction ID</b>.</p><p><b>Come back to this page</b>, copy that ID and paste it in the <b>Transaction ID</b> box just below the Pay button. The CFO cannot match your payment to you without it.</p><button type="button" class="np-remind-go" id="npRemindGo">I understand, continue to pay</button><button type="button" class="np-remind-cancel" id="npRemindNo">Cancel</button></div>';
+ document.body.appendChild(o);
+ const close=()=>{document.removeEventListener('keydown',esc2);o.remove()},esc2=e=>{if(e.key==='Escape')close()};
+ document.addEventListener('keydown',esc2);
+ $('npRemindGo').onclick=()=>{close();onOk()};
+ $('npRemindNo').onclick=close;
+ o.addEventListener('click',e=>{if(e.target===o)close()});
+ $('npRemindGo').focus();
+}
+/* Records the declared payment as PENDING (never confirmed), then opens the phone dialer. */
+async function nowPayProceed(dial,amount){
+ if(nowPayJourney&&!nowPayJourney.transactionId&&nowPayJourney.category===nowPayKind&&nowPayJourney.amount===amount){window.location.href=dial;return;}
  if(nowPayBusy)return;nowPayBusy=true;
  try{
   const record={uid:U.uid,memberName:me.name||'Ezervest Member',memberEmail:U.email||'',category:nowPayKind,amount,currency:'UGX',status:'awaiting_bank_payment',createdAt:TS(),bankDetailsSnapshot:{bankName:nowPayBank.bankName||'',accountName:nowPayBank.accountName||'',accountNumber:nowPayBank.accountNumber||'',branch:nowPayBank.branch||'',instructions:nowPayBank.instructions||''}};
-  const ref=await db.collection('nowPayJourneys').add(record);nowPayJourney={id:ref.id,...record};nowPayAmount=String(amount);nowPayRows.unshift(nowPayJourney);nowPayBusy=false;render();
+  const ref=await db.collection('nowPayJourneys').add(record);nowPayJourney={id:ref.id,...record};nowPayAmount=String(amount);nowPayTxnDraft='';nowPayTxnMsg='';nowPayWelcomeBack=false;nowPayRows.unshift(nowPayJourney);nowPayBusy=false;render();
   window.location.href=dial;
  }catch(e){console.error('NowPay journey submission failed:',e);nowPayBusy=false;nowPayShowError(e.code==='permission-denied'?'Your account is not authorised to record this payment.':'Could not record your payment. Check your connection and tap Pay again.');}
+}
+
+/* ---- MEMBER: transaction ID from the mobile money / mobile banking message ---- */
+/* Takes whatever the member pasted (a bare ID, "Transaction ID: XYZ", or a whole message) and returns the ID in capitals with no spaces. */
+const nowPayNormTxn=v=>{const raw=String(v||'').trim(),m=raw.match(/(?:financial\s*transaction\s*id|transaction\s*id|trans\.?\s*id|txn\s*id|tid|ref(?:erence)?(?:\s*(?:no|number|id))?)\s*[:#=\-]?\s*([A-Za-z0-9][A-Za-z0-9._-]{4,39})/i);return (m?m[1]:raw).replace(/\s+/g,'').replace(/[._-]+$/,'').toUpperCase()};
+const nowPayTxnValid=t=>/^[A-Z0-9._-]{6,40}$/.test(t)&&/[A-Z0-9]/.test(t);
+const nowPayCatName=c=>LB[c]||c||'Payment';
+function nowPayTxnShow(m){nowPayTxnMsg=m||'';const e=$('npTxnMsg');if(e){e.textContent=nowPayTxnMsg;e.style.display=nowPayTxnMsg?'block':'none'}}
+function nowPayTxnBlock(num){
+ const j=nowPayJourney,saved=!!(j&&j.transactionId),locked=!j,alert1=nowPayWelcomeBack&&!saved;
+ return `<div class="np-ins-block" id="npTxnBlock"><span class="np-ins-num">${num}</span><div class="np-ins-body"><div class="np-txn${alert1?' np-txn-alert':''}"><small>TRANSACTION ID FROM YOUR PHONE MESSAGE</small>${alert1?'<p class="np-txn-back" role="status">Welcome back. Copy the Transaction ID from your payment message and paste it below.</p>':''}${saved?`<div class="np-txn-saved"><b>${esc(j.transactionId)}</b><span>✓ Saved</span></div><p class="np-success-note" role="status">Your Transaction ID is saved. The CFO will use it to match the money in the bank to your payment.</p>`:`<div class="np-txn-row"><input id="nowPayTxn" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Paste Transaction ID" value="${esc(nowPayTxnDraft)}" oninput="nowPayTxnDraft=this.value" onkeydown="if(event.key==='Enter'){event.preventDefault();nowPaySaveTxn()}" ${locked?'disabled':''} aria-label="Transaction ID"><button type="button" class="np-paste-btn" onclick="nowPayPasteTxn()" ${locked?'disabled':''}>Paste</button></div><button type="button" class="np-txn-save" onclick="nowPaySaveTxn()" ${locked||nowPayTxnBusy?'disabled':''}>${nowPayTxnBusy?'Saving…':'Submit Transaction ID'}</button>`}${locked?'<p class="np-txn-hint">Tap <b>Pay</b> first. When you have paid, come back here and paste the ID from your phone message.</p>':''}<p id="npTxnMsg" class="np-txn-msg" role="alert" style="display:${nowPayTxnMsg?'block':'none'}">${esc(nowPayTxnMsg)}</p></div></div></div>`;
+}
+function nowPayTxnScreen(){
+ const j=nowPayJourney;if(!j)return '';
+ return `<section class="np-instruction-card np-ins"><button type="button" class="np-back" onclick="nowPayBack()">← Back to NowPay</button><div class="np-ins-head"><div><span class="np-eyebrow">TRANSACTION ID</span><h2>Add your Transaction ID</h2></div></div><p class="np-ins-lead">${esc(nowPayCatName(j.category))} payment of <b>${NF(j.amount)}</b>, submitted ${nowPayDate(j.createdAt)}. Copy the Transaction ID from the message your phone sent after you paid, then paste it below.</p>${nowPayTxnBlock(1)}</section>`;
+}
+async function nowPayPasteTxn(){
+ try{const t=await navigator.clipboard.readText(),i=$('nowPayTxn');if(i){i.value=String(t||'').trim();nowPayTxnDraft=i.value;i.focus()}nowPayTxnShow('')}
+ catch(e){nowPayTxnShow('Your browser did not allow automatic pasting. Press and hold inside the box, then choose Paste.');const i=$('nowPayTxn');if(i)i.focus()}
+}
+async function nowPaySaveTxn(){
+ const j=nowPayJourney;if(!j||j.transactionId||nowPayTxnBusy)return;
+ const i=$('nowPayTxn'),id=nowPayNormTxn(i?i.value:nowPayTxnDraft);
+ if(!id){nowPayTxnShow('Paste the Transaction ID from your payment message.');return}
+ if(!nowPayTxnValid(id)){nowPayTxnShow('That does not look like a Transaction ID. Use 6 to 40 letters or numbers, exactly as written in your payment message.');return}
+ if(!confirm('Submit this Transaction ID?\n\n'+id+'\n\nCheck that it matches your payment message exactly. You will not be able to change it afterwards.'))return;
+ nowPayTxnBusy=true;nowPayTxnShow('');
+ try{
+  const b=db.batch();
+  b.set(db.collection('nowPayTxnIds').doc(id),{uid:U.uid,journeyId:j.id,transactionId:id,createdAt:TS()});
+  b.update(db.collection('nowPayJourneys').doc(j.id),{transactionId:id,transactionIdAt:TS()});
+  await b.commit();
+  j.transactionId=id;const row=nowPayRows.find(r=>r.id===j.id);if(row)row.transactionId=id;
+  nowPayTxnDraft='';nowPayTxnMsg='';nowPayWelcomeBack=false;nowPayTxnBusy=false;render();
+ }catch(e){
+  console.error('NowPay transaction ID save failed:',e);nowPayTxnBusy=false;
+  nowPayTxnMsg=e&&e.code==='permission-denied'?'This Transaction ID was not accepted. It may already have been submitted for another payment. Check the ID in your message, and contact the CFO if it is correct.':'Could not save the Transaction ID. Check your connection and try again.';
+  render();
+ }
+}
+function nowPayAddId(id){
+ const r=nowPayRows.find(x=>x.id===id&&x.uid===U.uid);if(!r||r.transactionId)return;
+ nowPayJourney=r;nowPayKind=r.category;nowPayAmount=String(r.amount);nowPayTxnDraft='';nowPayTxnMsg='';nowPayWelcomeBack=false;nowPayStage='txn';render();window.scrollTo(0,0);
+}
+function nowPayOpenRows(){
+ return nowPayRows.filter(r=>r.uid===U.uid&&!r.transactionId&&(()=>{const e=nowPayEntries[nowPayEntryId(r.id)];return !e||e.status==='pending'})());
+}
+function nowPayOpenBanner(){
+ const o=nowPayOpenRows();if(!o.length)return '';
+ return `<section class="np-open-banner" role="status"><div><b>${o.length===1?'A payment is waiting for its Transaction ID':o.length+' payments are waiting for their Transaction IDs'}</b><p>Paste the ID from your payment message so the CFO can match your money to you.</p></div><button type="button" onclick="nowPayAddId('${esc(o[0].id)}')">Add ID${o.length>1?' (latest)':''}</button></section>`;
+}
+function nowPayIdCell(r){
+ if(r.transactionId)return `<span class="np-tid">${esc(r.transactionId)}</span>`;
+ const e=nowPayEntries[nowPayEntryId(r.id)];
+ if(e&&e.status!=='pending')return '—';
+ return r.uid===U.uid?`<button type="button" class="np-addid" onclick="nowPayAddId('${esc(r.id)}')">Add ID</button>`:'—';
+}
+/* When the member returns from the phone dialer / messages, take them straight to the ID box. */
+if(!window.__npVis){window.__npVis=1;document.addEventListener('visibilitychange',()=>{
+ try{
+  if(document.visibilityState!=='visible'||tab!=='nowpay'||!nowPayJourney||nowPayJourney.transactionId||nowPayStage!=='instructions')return;
+  nowPayWelcomeBack=true;render();
+  setTimeout(()=>{const i=$('nowPayTxn');if(i){i.scrollIntoView({behavior:'smooth',block:'center'});i.focus()}},60);
+ }catch(_){}
+})}
+
+/* ---- CFO: find the owner of a payment from its transaction ID, then record it ---- */
+function nowPaySearchCard(){
+ if(!isCfo())return '';
+ return `<section class="np-find" id="npFind"><div class="np-find-head"><span class="np-eyebrow">PAYMENT MESSAGE LOOKUP</span><h3>Find who made a payment</h3><p>Paste the Transaction ID from the payment message you received. The portal shows the member who submitted it, so you can record the payment.</p></div><div class="np-find-row"><input id="npFindInput" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Paste Transaction ID" value="${esc(nowPayFindQuery)}" oninput="nowPayFindQuery=this.value" onkeydown="if(event.key==='Enter'){event.preventDefault();nowPayFindRun()}" aria-label="Transaction ID to search"><button type="button" class="np-paste-btn" onclick="nowPayFindPaste()">Paste</button><button type="button" id="npFindBtn" class="np-find-btn" onclick="nowPayFindRun()" ${nowPayFindBusy?'disabled':''}>${nowPayFindBusy?'Searching…':'Search'}</button></div><div id="npFindOut" role="status">${nowPayFindResultHtml()}</div></section>`;
+}
+function nowPayFindResultHtml(){
+ const f=nowPayFind;if(!f)return '';
+ if(f.kind==='msg')return `<div class="np-find-none"><p>${esc(f.msg)}</p></div>`;
+ if(f.kind==='none')return `<div class="np-find-none"><b>No payment found with ID ${esc(f.q)}</b><p>The member may not have submitted the ID yet, or typed it differently. Do not record this payment until its owner is identified.</p></div>`;
+ if(f.kind==='similar')return `<div class="np-find-none"><b>No exact match for ${esc(f.q)}</b><p>These submitted IDs look similar. Compare the spelling with your message:</p>${f.matches.map(j=>`<button type="button" class="np-find-sim" onclick="nowPayFindPick('${esc(j.id)}')"><span class="np-tid">${esc(j.transactionId)}</span><span>${esc(((members[j.uid]||{}).name)||j.memberName||'Member')} · ${NF(j.amount)}</span></button>`).join('')}</div>`;
+ if(f.kind==='found')return f.journeys.map(j=>nowPayFoundCard(j,f.entries||{})).join('');
+ return '';
+}
+function nowPayFoundCard(j,entries){
+ const e=entries[nowPayEntryId(j.id)],m=members[j.uid]||{},name=m.name||j.memberName||'Member',email=m.email||j.memberEmail||'';
+ let pill='Awaiting recording',cls='',action;
+ if(e&&e.status==='approved'){pill='Recorded';cls=' ok';action=`<p class="np-find-done">✓ Already recorded in ${esc(name)}'s statement. Nothing more to do.</p>`}
+ else if(e&&e.status==='rejected'){pill='Not confirmed';cls=' no';action=`<p class="np-find-warn">This payment was earlier marked as not confirmed${e.reviewNote?': '+esc(e.reviewNote):''}. If the money has since arrived, record it from Record transactions.</p>`}
+ else action=`<button type="button" class="np-find-record" onclick="nowPayFindRecord('${esc(j.id)}')">Record this payment</button><p class="np-find-help">Record it only after your payment message shows this same Transaction ID and amount.</p>`;
+ return `<article class="np-find-card"><div class="np-find-who"><span class="np-find-avatar" aria-hidden="true">${esc((name.trim()[0]||'?').toUpperCase())}</span><div><b>${esc(name)}</b><small>${esc(email)}</small></div><span class="np-find-pill${cls}">${pill}</span></div><div class="np-find-grid"><div><small>Payment</small><b>${esc(nowPayCatName(j.category))}</b></div><div><small>Amount</small><b>${NF(j.amount)}</b></div><div><small>Transaction ID</small><b class="np-tid">${esc(j.transactionId||'')}</b></div><div><small>Submitted</small><b>${nowPayDate(j.createdAt)}</b></div></div>${action}</article>`;
+}
+function nowPayFindRefresh(){
+ const o=$('npFindOut');if(o)o.innerHTML=nowPayFindResultHtml();
+ const b=$('npFindBtn');if(b){b.disabled=nowPayFindBusy;b.textContent=nowPayFindBusy?'Searching…':'Search'}
+}
+async function nowPayFindPaste(){
+ try{const t=await navigator.clipboard.readText(),i=$('npFindInput');if(i){i.value=String(t||'').trim();nowPayFindQuery=i.value;i.focus()}}
+ catch(e){nowPayFind={kind:'msg',msg:'Your browser did not allow automatic pasting. Press and hold inside the box, then choose Paste.'};nowPayFindRefresh()}
+}
+/* Makes sure the pending ledger line exists for each payment found, and reads its current status. */
+async function nowPayFindShow(rows,q){
+ await nowPayReconcile(rows);
+ const entries={};
+ for(const j of rows){const s=await db.collection('entries').doc(nowPayEntryId(j.id)).get();if(s.exists)entries[s.id]={id:s.id,...s.data()}}
+ nowPayFind={kind:'found',journeys:rows,entries,q};
+}
+async function nowPayFindRun(){
+ if(!isCfo()||nowPayFindBusy)return;
+ const i=$('npFindInput');if(i)nowPayFindQuery=i.value;
+ const id=nowPayNormTxn(nowPayFindQuery);
+ if(!id){nowPayFind={kind:'msg',msg:'Paste the Transaction ID from the payment message first.'};nowPayFindRefresh();return}
+ nowPayFindQuery=id;if(i)i.value=id;nowPayFindBusy=true;nowPayFind=null;nowPayFindRefresh();
+ try{
+  const s=await db.collection('nowPayJourneys').where('transactionId','==',id).limit(5).get();
+  if(s.docs.length)await nowPayFindShow(s.docs.map(d=>({id:d.id,...d.data()})),id);
+  else{
+   let matches=[];
+   if(id.length>=4){const all=await db.collection('nowPayJourneys').get();matches=all.docs.map(d=>({id:d.id,...d.data()})).filter(j=>j.transactionId&&(j.transactionId.includes(id)||id.includes(j.transactionId))).slice(0,5)}
+   nowPayFind=matches.length?{kind:'similar',q:id,matches}:{kind:'none',q:id};
+  }
+ }catch(e){console.error('NowPay transaction ID search failed:',e);nowPayFind={kind:'msg',msg:'The search could not be completed. Check your connection and try again.'}}
+ finally{nowPayFindBusy=false;nowPayFindRefresh()}
+}
+async function nowPayFindPick(journeyId){
+ const f=nowPayFind;const j=f&&f.matches&&f.matches.find(x=>x.id===journeyId);if(!j)return;
+ nowPayFindBusy=true;nowPayFindRefresh();
+ try{await nowPayFindShow([j],j.transactionId);nowPayFindQuery=j.transactionId;const i=$('npFindInput');if(i)i.value=j.transactionId}
+ catch(e){nowPayFind={kind:'msg',msg:'That payment could not be opened. Try again.'}}
+ finally{nowPayFindBusy=false;nowPayFindRefresh()}
+}
+/* Record = confirm the money arrived and approve the member's pending NowPay entry (same approval and audit trail as Review approvals). */
+async function nowPayFindRecord(journeyId){
+ if(!isCfo())return;
+ const f=nowPayFind,j=f&&f.journeys&&f.journeys.find(x=>x.id===journeyId);if(!j)return;
+ const eid=nowPayEntryId(j.id),e=f.entries&&f.entries[eid];
+ if(!e){alert('This payment could not be prepared for recording. Open Review approvals and try again.');return}
+ if(e.status!=='pending'){nowPayFindRefresh();return}
+ const name=((members[j.uid]||{}).name)||j.memberName||'this member';
+ if(!confirm('Record this payment?\n\nMember: '+name+'\nPayment: '+nowPayCatName(j.category)+'\nAmount: '+NF(j.amount)+'\nTransaction ID: '+j.transactionId+'\n\nRecord it only if your payment message shows this Transaction ID and amount, and the money has reached the company account.'))return;
+ try{
+  if(!queue.some(x=>x.id===eid))await refresh();
+  window.__npSkipConfirm=true;window.__npApproveNote='Recorded using transaction ID '+j.transactionId;
+  await rv(eid,'approved');
+ }finally{window.__npSkipConfirm=false;window.__npApproveNote=''}
+ try{const s=await db.collection('entries').doc(eid).get();if(s.exists)f.entries[eid]={id:s.id,...s.data()}}catch(_){}
+ nowPayFindRefresh();
 }
 async function nowPaySaveBank(e){
  e.preventDefault();if(!nowPayOfficer())return alert('Only the CFO or Administrator can manage bank details.');
@@ -241,7 +464,7 @@ function nowPayPendingEntries(){return queue.filter(e=>nowPayIsEntry(e)&&e.statu
 function nowPayStatusCell(r){
  const e=nowPayEntries[nowPayEntryId(r.id)];
  let label='Awaiting bank payment',cls='';
- if(e&&e.status==='pending'){label='Recorded · awaiting CFO bank confirmation'}
+ if(e&&e.status==='pending'){label=r.transactionId?'Recorded · awaiting CFO bank confirmation':'Recorded · add your Transaction ID'}
  else if(e&&e.status==='approved'){label='Confirmed in bank · approved';cls=' approved'}
  else if(e&&e.status==='rejected'){label='Not confirmed'+(e.reviewNote?': '+e.reviewNote:'');cls=' rejected'}
  return `<span class="np-status${cls}">${esc(label)}</span>`;
@@ -249,9 +472,9 @@ function nowPayStatusCell(r){
 function nowPayApprovalCard(){
  if(typeof nowPayIndex==='function')nowPayIndex();
  if(!isCfo())return '';
- const p=nowPayPendingEntries();if(!p.length)return '';
+ const search=nowPaySearchCard(),p=nowPayPendingEntries();if(!p.length)return search;
  const total=p.reduce((a,e)=>a+(Number(e.amount)||0),0);
- return `<section class="workspace-section"><h3>NowPay payments awaiting your bank confirmation (${p.length})</h3><p class="s">${NF(total)} declared by members through NowPay. Check the company bank account first. Approve only what has actually arrived, and reject anything that has not. Approved payments are reconciled to the member's statement.</p><button type="button" class="p" onclick="goTab('off')">Review &amp; approve</button></section>`;
+ return search+`<section class="workspace-section"><h3>NowPay payments awaiting your bank confirmation (${p.length})</h3><p class="s">${NF(total)} declared by members through NowPay. Check the company bank account first. Approve only what has actually arrived, and reject anything that has not. Approved payments are reconciled to the member's statement.</p><button type="button" class="p" onclick="goTab('off')">Review &amp; approve</button></section>`;
 }
 async function nowPayReconcile(rows){
  nowPayIndex();

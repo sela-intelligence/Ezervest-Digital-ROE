@@ -22,6 +22,7 @@ const SAVING_SHARE_PRICE=30000,AUTO_SAVING_SHARE_PREFIX='AUTO-SAVINGS-SHARE:';
 async function approveSavingAndConvert(q,n){
  if(!isCfo())throw new Error('Only the CFO can approve savings and convert them into shares.');
  const entryRef=db.collection('entries').doc(q.id),balanceRef=db.collection('shareConversionBalances').doc(q.uid);
+ const historySnap=await db.collection('entries').where('uid','==',q.uid).where('status','==','approved').get();
  const conversion=await db.runTransaction(async tx=>{
   const entrySnap=await tx.get(entryRef);if(!entrySnap.exists)throw new Error('The savings record no longer exists.');
   const entry=entrySnap.data();if(entry.status!=='pending')throw new Error('This record has already been reviewed. Refresh the page.');
@@ -31,7 +32,7 @@ async function approveSavingAndConvert(q,n){
   else{
    // One-time opening balance: include all historic approved savings and only
    // shares previously created by this automatic conversion mechanism.
-   const history=await tx.get(db.collection('entries').where('uid','==',q.uid).where('status','==','approved'));
+   const history=historySnap;/* queries cannot run inside a transaction (the SDK only accepts document references), so it is read before it starts */
    let historicSavings=0,convertedShares=0;
    history.docs.forEach(d=>{const x=d.data();if(x.type==='saving')historicSavings+=Number(x.amount)||0;if(x.type==='share'&&String(x.detail||'').startsWith(AUTO_SAVING_SHARE_PREFIX))convertedShares+=Number(x.shares)||0;});
    available=historicSavings-convertedShares*SAVING_SHARE_PRICE;totalShares=convertedShares;
@@ -54,7 +55,7 @@ async function approveSavingAndConvert(q,n){
  const body='Your savings of '+NF(latest)+' dated '+q.date+' was approved.'+(issued?' Automatic conversion has issued '+issued+' share(s).':'')+' Your eligible savings balance carried towards the next share is '+NF(Math.max(0,remaining))+'.';
  await db.collection('notices').add({uid:q.uid,title:'Savings approved and share balance updated',body:body.slice(0,390),read:false,createdAt:TS()}).catch(e=>console.warn('Savings approved; member notice could not be sent:',e));
 }
-async function rv(id,status){const q0=queue.find(x=>x.id===id);if(status==='approved'&&q0&&String(q0.id).startsWith('np')&&!confirm('Approve this NowPay payment?\n\nApprove only after you have confirmed in the company bank account that '+NF(q0.amount)+' from '+((members[q0.uid]||{}).name||'this member')+' was received.'))return;const n=status==='rejected'?prompt('Reason for rejecting:')||'':'';try{const q=queue.find(x=>x.id===id);if(q&&MONEY.includes(q.type)&&!isCfo())throw new Error('Only the CFO can approve financial records.');if(q&&q.type==='saving'&&status==='approved'){await approveSavingAndConvert(q,n);}else{const b=db.batch();b.update(db.collection('entries').doc(id),{status,reviewedBy:U.uid,reviewedAt:TS(),reviewNote:n.slice(0,300)});if(q&&MONEY.includes(q.type))auditSet(b,status==='approved'?'approve':'reject',status==='approved'?'approve':'reject','entries',id,(LB[q.type]||q.type)+' dated '+q.date+(n?': '+n:''));if(q)b.set(db.collection('notices').doc(),{uid:q.uid,title:'Record '+status,body:LB[q.type]+' '+(q.amount?NF(q.amount):q.shares?q.shares+' share(s)':'')+' dated '+q.date+' was '+status+(n?': '+n:''),read:false,createdAt:TS()});await b.commit();}await refresh();render()}catch(e){alert('Not allowed: '+e.message)}}
+async function rv(id,status){const q0=queue.find(x=>x.id===id);if(status==='approved'&&q0&&String(q0.id).startsWith('np')&&!window.__npSkipConfirm&&!confirm('Approve this NowPay payment?\n\nApprove only after you have confirmed in the company bank account that '+NF(q0.amount)+' from '+((members[q0.uid]||{}).name||'this member')+' was received.'))return;const n=status==='rejected'?prompt('Reason for rejecting:')||'':(window.__npApproveNote||'');try{const q=queue.find(x=>x.id===id);if(q&&MONEY.includes(q.type)&&!isCfo())throw new Error('Only the CFO can approve financial records.');if(q&&q.type==='saving'&&status==='approved'){await approveSavingAndConvert(q,n);}else{const b=db.batch();b.update(db.collection('entries').doc(id),{status,reviewedBy:U.uid,reviewedAt:TS(),reviewNote:n.slice(0,300)});if(q&&MONEY.includes(q.type))auditSet(b,status==='approved'?'approve':'reject',status==='approved'?'approve':'reject','entries',id,(LB[q.type]||q.type)+' dated '+q.date+(n?': '+n:''));if(q)b.set(db.collection('notices').doc(),{uid:q.uid,title:'Record '+status,body:LB[q.type]+' '+(q.amount?NF(q.amount):q.shares?q.shares+' share(s)':'')+' dated '+q.date+' was '+status+(n?': '+n:''),read:false,createdAt:TS()});await b.commit();}await refresh();render()}catch(e){alert('Not allowed: '+e.message)}}
 async function sv(id){
  if(me.role!=='admin'||(U.email||'').toLowerCase()!==ADMIN||!U.emailVerified){alert('Only the verified administrative email can approve or edit member records.');return;}
  const u={status:$('s'+id).value,role:$('r'+id).value},j=$('j'+id).value;if($('g'+id))u.greetName=$('g'+id).value.trim().replace(/\s+/g,' ').slice(0,60);if(j)u.joinedAt=firebase.firestore.Timestamp.fromDate(new Date(j));
