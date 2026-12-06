@@ -1,5 +1,9 @@
 # Changelog
 
+## v19 (2026-12-06) - About Ezervest redesigned
+- **js/member.js (Money page):** the About Ezervest block is rebuilt as a modern layout: gold-and-navy hero with the house-of-brands statement and the "Building Generational Wealth" tag; a numbered card "What we give our members" with Knowledge, Skillset, Connections, Assets and Liabilities as icon chips (and "Terms and Conditions apply"); a "Our vision" card; a "Ready to start a business?" bar with an Email us button (same mailto); and the closing line. Wording is unchanged, only reorganised; nothing new was claimed.
+- **css/portal.css:** new SECTION 40 (scoped to `.ab`); the old SECTION 39 is left in place, unused. Two columns from 760px wide, one column on phones. Asset versions: portal.css 24, member 27. Checked: syntax, screenshots at 390px and 1100px. **Not run:** the real Money page on a phone, dark mode.
+
 ## v18f (2026-12-06) - Approvals reach every open screen at once, including messages
 - **Checked:** every money screen (member Overview, My money, Shares, Transactions, My journey, NowPay journey; CFO, Secretary, Auditor, Administrator, CIO pages) is drawn from the live `entries` listener, so an approved, rejected or newly converted share record already redraws them without a refresh. Approving savings also creates the approved share entry, which arrives the same way.
 - **Gap fixed (js/core.js `watchNoticeUpdates`):** notices (the approval/rejection messages) were read only at sign-in, so the inbox, unread count and Overview tasks stayed stale until a reload. They are now live, and a new message shows the pop-up immediately. No rules change. Asset version core 18. Checked: syntax. **Not run:** live Firebase.
