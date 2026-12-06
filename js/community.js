@@ -263,9 +263,12 @@ function twinPage(){
  return `<div class="vc cm cx cx-page tz"><button type="button" class="cx-back" onclick="goTab('home')" aria-label="Back to Overview"><span aria-hidden="true">‹</span>Overview</button><div role="region" aria-label="My Twin">${cmJourney(D)}</div></div>`;
 }
 function cmTwinCard(D){
- if(!D.A.length)return `<button type="button" class="cj-mini" onclick="goTab('twin')"><span class="cj-mt">${cmTree(0,0)}</span><span><b>Your Digital Twin</b><small>Starts growing once your first entry is approved</small></span><i aria-hidden="true">›</i></button>`;
- const c=cmCum(D.A,ym(new Date())),st=cmStage(c.gp),nx=CM_ST[st+1],pc=nx?Math.round((c.gp-CM_ST[st][0])*100/(nx[0]-CM_ST[st][0])):100;
- return `<button type="button" class="cj-mini" onclick="goTab('twin')"><span class="cj-mt">${cmTree(st,c.shares)}</span><span><b>Your Twin is a ${CM_ST[st][1].toLowerCase()}</b><small>${nx?`${nx[0]-c.gp} points to ${nx[1].toLowerCase()}`:'Fully grown'} · Open my journey</small><span class="vc-prog" aria-hidden="true"><i style="width:${pc}%"></i></span></span><i aria-hidden="true">›</i></button>`;
+ /* Homescreen My Twin card: one calm card - picture, stage, progress, one line of guidance. */
+ const empty=!D.A.length,c=empty?null:cmCum(D.A,ym(new Date())),st=empty?0:cmStage(c.gp),nx=CM_ST[st+1],
+  pc=empty?0:nx?Math.round((c.gp-CM_ST[st][0])*100/(nx[0]-CM_ST[st][0])):100,
+  name=empty?'Your journey starts here':CM_ST[st][1],
+  cap=empty?'Your Twin starts growing once your first entry is approved.':nx?`${nx[0]-c.gp} more points to become a ${nx[1].toLowerCase()}`:'Fully grown';
+ return `<button type="button" class="tm" onclick="goTab('twin')" aria-label="My Twin: ${esc(name)}. ${esc(cap)} Open my journey"><span class="tm-pic">${cmTree(st,empty?0:c.shares)}</span><span class="tm-body"><small class="tm-eye">MY TWIN</small><b class="tm-name${empty?' sm':''}">${esc(name)}</b>${empty?'':`<span class="tm-bar" aria-hidden="true"><i style="width:${Math.max(4,pc)}%"></i></span>`}<span class="tm-cap">${esc(cap)}</span></span><span class="tm-go" aria-hidden="true">›</span></button>`;
 }
 
 /* ---------- Reflections: reactions, comments, replies ---------- */
