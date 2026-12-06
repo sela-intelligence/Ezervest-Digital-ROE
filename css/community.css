@@ -215,3 +215,48 @@
 #app .portal-content .vc.cx .cx-note{margin:22px 4px 6px;font-size:12.5px;line-height:1.5;color:#56688A}#app .portal-content .vc.cx .cx-note b{color:#062B72}
 @media(prefers-color-scheme:dark){#app .portal-content .vc.cx .cx-fig{background:#0b2a63;border-color:#1b3c82}#app .portal-content .vc.cx .cx-fig-v{color:#F3F6FD}#app .portal-content .vc.cx .cx-fig-n,#app .portal-content .vc.cx .cx-fig-v small,#app .portal-content .vc.cx .cx-note{color:#9aa7bb}#app .portal-content .vc.cx .cx-note b{color:#F3F6FD}}
 @media(max-width:350px){#app .portal-content .vc.cx .cx-figs{gap:10px}#app .portal-content .vc.cx .cx-fig-v{font-size:18px}}
+
+/* ---- Business proposals (member form + CIO inbox) ---- */
+#app .bz-head{margin-bottom:14px}
+#app .bz-card{padding:20px 18px}
+#app .bz-card h3{margin:2px 0 4px;font-size:21px;color:#062B72}
+#app .bz-sub{margin:0 0 16px;color:#5B6B8C;font-size:14px}
+#app .bz-step{margin:14px 0 0;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#8A5F0E}
+#app .bz-prog{display:flex;gap:6px}
+#app .bz-prog i{flex:1;height:5px;border-radius:3px;background:#E1E9F7}
+#app .bz-prog i.done{background:#062B72}
+#app .bz-prog i.now{background:#E0A830}
+#app .bz-form{display:flex;flex-direction:column;gap:16px}
+#app .bz-l{display:block;font-size:14px;font-weight:600;color:#0B1B3F}
+#app .bz-l i{font-weight:400;font-style:normal;color:#7A88A6;font-size:12px;margin-left:4px}
+#app .bz-l input,#app .bz-l select,#app .bz-l textarea{display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:12px 13px;border:1px solid #CFDAF0;border-radius:12px;background:#fff;font:inherit;font-weight:400;color:#0B1B3F}
+#app .bz-l textarea{resize:vertical;min-height:84px}
+#app .bz-l input:focus,#app .bz-l select:focus,#app .bz-l textarea:focus{outline:3px solid #E0A83055;border-color:#E0A830}
+#app .bz-stages{display:grid;gap:8px;margin-top:8px}
+#app .bz-stage{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px 14px;border:1px solid #CFDAF0;border-radius:12px;background:#fff;text-align:left;font:inherit;color:#0B1B3F;cursor:pointer}
+#app .bz-stage small{color:#5B6B8C;font-weight:400}
+#app .bz-stage.on{border-color:#062B72;background:#EEF3FC;box-shadow:inset 3px 0 0 #E0A830}
+#app .bz-review{margin-top:18px;padding:14px;border-radius:14px;background:#F5F8FD}
+#app .bz-review h4{margin:0 0 6px;color:#062B72}
+#app .bz-r{padding:8px 0;border-top:1px solid #E1E9F7}
+#app .bz-r:first-of-type{border-top:0}
+#app .bz-r span{display:block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#8A5F0E}
+#app .bz-r p{margin:2px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;color:#0B1B3F;font-size:14px}
+#app .bz-msg{margin-top:14px;padding:11px 13px;border-radius:12px;background:#FDEDEA;color:#8A1F11;font-size:14px}
+#app .bz-actions{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:18px;flex-wrap:wrap}
+#app .bz-done{text-align:center;padding:26px 18px}
+#app .bz-tick{width:52px;height:52px;margin:0 auto 10px;border-radius:50%;background:#062B72;color:#F3CB6A;display:flex;align-items:center;justify-content:center;font-size:26px}
+#app .bz-mine .bz-m,#app .bz-prop-h{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+#app .bz-m{padding:12px 0;border-top:1px solid #E1E9F7}
+#app .bz-m:first-child{border-top:0}
+#app .bz-m small,#app .bz-prop-h small{display:block;color:#5B6B8C;font-size:12px;margin-top:2px}
+#app .bz-note{margin:6px 0 0;font-size:13px;color:#33436A}
+#app .bz-chip{flex:none;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:700;background:#EEF3FC;color:#062B72;white-space:nowrap}
+#app .bz-chip.is-new{background:#FBF0D3;color:#8A5F0E}
+#app .bz-chip.is-ok{background:#E3F4EA;color:#17613A}
+#app .bz-chip.is-no{background:#F1F2F5;color:#5B6B8C}
+#app .bz-prop{margin:0 0 12px;padding:14px;border:1px solid #E1E9F7;border-radius:16px;background:#fff}
+#app .bz-prop-h{width:100%;padding:0;border:0;background:none;text-align:left;font:inherit;color:#0B1B3F;cursor:pointer}
+#app .bz-sum{margin:8px 0 0;font-size:14px;color:#33436A}
+#app .bz-detail{margin-top:10px}
+#app .bz-review-box{margin-top:14px;padding:14px;border-radius:14px;background:#F5F8FD;display:flex;flex-direction:column;gap:12px}
