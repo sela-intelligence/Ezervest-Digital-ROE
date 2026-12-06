@@ -1,5 +1,11 @@
 # Changelog
 
+## v19c (2026-12-06) - First-year subscription counted even if paid before the join date
+- Progress (Subscription ring) and My journey counted a subscription only if its date fell inside the membership year starting on the join date. A member activated on 2 Dec who paid on an earlier date showed Subscription 0% / "Payment remains" while the Money screen showed UGX 5,000 approved. In the first membership year the lower date limit is now removed (later years unchanged). `js/member.js`, two places. Asset version member 29. Checked: syntax. **Not run:** live data.
+
+## v19b (2026-12-06) - Members can see payments that are waiting for CFO approval
+- Progress and Money count only APPROVED records (savings months, ring percentages, totals). A saving that is still pending therefore showed as 0, with no sign it had been received. Both screens now show a yellow strip: "N payment(s) awaiting CFO approval · UGX x". Approved figures are unchanged; nothing pending is counted. `js/member.js` `pendingStrip()`, css/portal.css SECTION 41. Asset versions: member 28, portal.css 25. Checked: syntax. **Not run:** live Firebase.
+
 ## v19 (2026-12-06) - About Ezervest redesigned
 - **js/member.js (Money page):** the About Ezervest block is rebuilt as a modern layout: gold-and-navy hero with the house-of-brands statement and the "Building Generational Wealth" tag; a numbered card "What we give our members" with Knowledge, Skillset, Connections, Assets and Liabilities as icon chips (and "Terms and Conditions apply"); a "Our vision" card; a "Ready to start a business?" bar with an Email us button (same mailto); and the closing line. Wording is unchanged, only reorganised; nothing new was claimed.
 - **css/portal.css:** new SECTION 40 (scoped to `.ab`); the old SECTION 39 is left in place, unused. Two columns from 760px wide, one column on phones. Asset versions: portal.css 24, member 27. Checked: syntax, screenshots at 390px and 1100px. **Not run:** the real Money page on a phone, dark mode.
