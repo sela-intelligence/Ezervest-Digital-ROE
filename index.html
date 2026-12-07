@@ -155,9 +155,11 @@ $('stepLabel').textContent='Step '+(cur+1)+' of '+pages.length+' — '+pages[cur
 $('backBtn').style.visibility=cur?'visible':'hidden';$('nextBtn').style.display=cur===pages.length-1?'none':'';$('navStatus').className='status';
 if(cur===pages.length-1)clock();window.scrollTo({top:$('form').offsetTop-10,behavior:'smooth'})}
 /* Native back/forward buttons move between the form pages */
-(function(){const base=go;let fromPop=false;history.replaceState({roe:0},'');
-go=function(i){const prev=cur;base(i);if(!fromPop&&cur!==prev){try{history.pushState({roe:cur},'')}catch(e){}}};
-window.addEventListener('popstate',function(e){if(!e.state||typeof e.state.roe!=='number')return;fromPop=true;try{base(e.state.roe)}finally{fromPop=false}});})();
+(function(){const base=go;let fromPop=false;history.replaceState({roe:0},'');try{history.scrollRestoration='manual'}catch(e){}
+const label=()=>{document.title='Step '+(cur+1)+' of '+pages.length+' - '+pages[cur].dataset.t+' | Ezervest ROE'};
+const focusStep=()=>{const h=pages[cur].querySelector('h2');if(h){h.setAttribute('tabindex','-1');try{h.focus({preventScroll:true})}catch(e){}}};
+go=function(i){const prev=cur;base(i);label();if(cur!==prev)focusStep();if(!fromPop&&cur!==prev){try{history.pushState({roe:cur},'')}catch(e){}}};
+window.addEventListener('popstate',function(e){if(!e.state||typeof e.state.roe!=='number')return;fromPop=true;try{base(e.state.roe);label();focusStep()}finally{fromPop=false}});label();})();
 $('backBtn').onclick=()=>{if(history.state&&history.state.roe>0)history.back();else go(cur-1)};
 $('nextBtn').onclick=()=>{for(const el of pages[cur].querySelectorAll('input,select')){if(!el.checkValidity()){el.reportValidity();return}}
 if(pages[cur].querySelector('[name="agreement"]')&&((_o)=>_o==null?void 0:_o.value)(document.querySelector('input[name="agreement"]:checked'))!=='YES'){msg('navStatus','You must select YES to continue. A NO response cannot be submitted as an accepted ROE.');return}go(cur+1)};

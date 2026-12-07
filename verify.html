@@ -2,6 +2,7 @@
 <style>*{box-sizing:border-box}body{margin:0}</style><link rel="stylesheet" href="brand.css"></head><body class="pg-public"><header class="site-header"><div class="head"><img class="logo" src="logo.jpg" alt="Ezervest logo" width="48" height="48"><div><div class="brand">EZERVEST</div><div class="tag">CERTIFICATE VERIFICATION</div></div></div></header>
 <main class="pg-narrow"><section class="pg-hero"><p class="pg-kicker">PUBLIC REGISTRY CHECK</p><h1>Verify an Ezervest certificate</h1><p>Enter the 12-character code printed on a membership or shareholding certificate, or scan its QR code, to confirm it is genuine and still valid.</p></section>
 <section class="card verify-card"><form id="f"><label for="c">Certificate code</label><input id="c" maxlength="12" placeholder="e.g. 4F9A1C27B3D8" autocomplete="off" spellcheck="false"><button class="primary">Verify certificate</button></form><div id="r"></div></section>
+<nav class="nf-actions" aria-label="More pages"><a class="btn-ghost" href="portal.html">Member Portal</a><a class="btn-ghost" href="index.html">Rules of Engagement</a></nav>
 <p class="pg-foot">Ezervest · Building Generational Wealth<br>READ. ATTEND. SAVE. INVEST. GROW.</p></main>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
@@ -13,5 +14,8 @@ async function check(code){code=code.trim().toUpperCase();if(!/^[0-9A-F]{12}$/.t
  if(c.status!=='valid')return show('bad',['Revoked','This certificate is no longer valid.',c.name]);
  if(c.kind==='membership'&&!c.membershipNumber)return show('bad',['Legacy certificate — reissue required','This certificate predates the current signed membership-certificate standard. Contact Ezervest administration for a replacement.',c.name]);
  show('ok',['Valid certificate',c.name,c.kind==='shares'?'Shareholding: '+c.shares+' share(s)':'Membership number: '+(c.membershipNumber||'Not recorded')+(c.since?' · admitted '+c.since:''),'Membership is recorded as active in Ezervest.','Issued '+dt])}catch(e){show('bad',['Could not check','Please try again.'])}}
-$('f').onsubmit=e=>{e.preventDefault();check($('c').value)};const q=new URLSearchParams(location.search).get('c');if(q){$('c').value=q;check(q)}
+$('f').onsubmit=e=>{e.preventDefault();const c=$('c').value.trim().toUpperCase();if(c&&new URLSearchParams(location.search).get('c')!==c){try{history.pushState({c:c},'','?c='+encodeURIComponent(c))}catch(_){}}check(c)};
+const q=new URLSearchParams(location.search).get('c');if(q){$('c').value=q;check(q)}
+/* native Back / Forward move between the certificates already checked */
+window.addEventListener('popstate',()=>{const c=new URLSearchParams(location.search).get('c')||'';$('c').value=c;if(c)check(c);else{$('r').className='';$('r').innerHTML=''}});
 </script></body></html>
