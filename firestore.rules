@@ -227,6 +227,27 @@ service cloud.firestore {
           && request.resource.data.detail is string && request.resource.data.detail.size() <= 300
           && request.resource.data.recordedBy == request.auth.uid
           && request.resource.data.recordedAt == request.time)
+        || (isCfo() && resource.data.type in money()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'amount', 'shares', 'lastEditedBy', 'lastEditedAt', 'lastEditedDevice', 'lastEditAuditId'
+          ])
+          && request.resource.data.lastEditedBy == request.auth.uid
+          && request.resource.data.lastEditedAt == request.time
+          && request.resource.data.lastEditedDevice is string
+          && request.resource.data.lastEditedDevice.size() > 0
+          && request.resource.data.lastEditedDevice.size() <= 300
+          && request.resource.data.lastEditAuditId is string
+          && request.resource.data.lastEditAuditId.matches('^edit_[A-Za-z0-9_-]+_[A-Za-z0-9]+$')
+          && (resource.data.type == 'share'
+            ? (request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+                 'shares', 'lastEditedBy', 'lastEditedAt', 'lastEditedDevice', 'lastEditAuditId'
+               ])
+               && request.resource.data.shares is number && request.resource.data.shares >= 0)
+            : (request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+                 'amount', 'lastEditedBy', 'lastEditedAt', 'lastEditedDevice', 'lastEditAuditId'
+               ])
+               && request.resource.data.amount is number && request.resource.data.amount >= 0))
+          && existsAfter(/databases/$(database)/documents/financialAudit/$(request.resource.data.lastEditAuditId)))
       );
       // Administrator: move a member's records to the member's new registration (js/admin.js adminMoveRecords).
       // Only the owner changes; where it came from, who moved it and when are stamped on the record.
@@ -244,18 +265,72 @@ service cloud.firestore {
           && auditAfter('delete', id));
     }
 
+
+    // Previous-member holding register. Only the active CFO can manage it.
+    // Resolved/transferred rows are retained; the UI excludes them from active totals.
+    match /previousMemberFunds/{id} {
+      allow read: if isAdmin() || isCfo();
+      allow create: if isCfo()
+        && request.resource.data.keys().hasAll(['memberName','savingsAmount','subscriptionAmount','recordDate','status','createdBy','createdAt','updatedBy','updatedAt'])
+        && request.resource.data.keys().hasOnly(['memberName','membershipNumber','savingsAmount','subscriptionAmount','recordDate','contact','notes','status','createdBy','createdAt','updatedBy','updatedAt','lastEditReason','transferredToUid','transferredToName','transferredAt','createdEntryIds','resolutionReason','resolvedAt'])
+        && request.resource.data.memberName is string && request.resource.data.memberName.size() >= 2 && request.resource.data.memberName.size() <= 120
+        && request.resource.data.savingsAmount is number && request.resource.data.savingsAmount >= 0
+        && request.resource.data.subscriptionAmount is number && request.resource.data.subscriptionAmount >= 0
+        && request.resource.data.savingsAmount + request.resource.data.subscriptionAmount > 0
+        && request.resource.data.recordDate is string && request.resource.data.recordDate.size() == 10
+        && request.resource.data.status == 'held'
+        && request.resource.data.createdBy == request.auth.uid && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedBy == request.auth.uid && request.resource.data.updatedAt == request.time;
+      allow update: if isCfo()
+        && resource.data.status == 'held'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['memberName','savingsAmount','subscriptionAmount','updatedBy','updatedAt','lastEditReason','status','transferredToUid','transferredToName','transferredAt','createdEntryIds','resolutionReason','resolvedAt'])
+        && request.resource.data.updatedBy == request.auth.uid && request.resource.data.updatedAt == request.time
+        && request.resource.data.memberName is string && request.resource.data.memberName.size() >= 2 && request.resource.data.memberName.size() <= 120
+        && request.resource.data.savingsAmount is number && request.resource.data.savingsAmount >= 0
+        && request.resource.data.subscriptionAmount is number && request.resource.data.subscriptionAmount >= 0
+        && request.resource.data.status in ['held','transferred','settled'];
+      allow delete: if false;
+    }
+    match /previousMemberFundsAudit/{id} {
+      allow read: if isAdmin() || isCfo();
+      allow create: if isCfo()
+        && request.resource.data.keys().hasAll(['action','recordId','actorUid','actorRole','summary','createdAt'])
+        && request.resource.data.keys().hasOnly(['action','recordId','actorUid','actorRole','summary','createdAt','before','after','device','memberUid','entryIds'])
+        && request.resource.data.action in ['create','edit','transfer','settle']
+        && request.resource.data.recordId is string && request.resource.data.recordId.size() <= 150
+        && request.resource.data.actorUid == request.auth.uid && request.resource.data.actorRole == 'cfo'
+        && request.resource.data.summary is string && request.resource.data.summary.size() <= 300
+        && request.resource.data.createdAt == request.time;
+      allow update, delete: if false;
+    }
+
     // Append-only audit trail for CFO financial actions.
     // Document id = '<create|approve|reject|delete>_<recordId>'.
     match /financialAudit/{id} {
       allow read: if isAdmin() || (active() && role() in ['cfo', 'auditor']);
       allow create: if isCfo()
         && request.resource.data.keys().hasAll(['action', 'collection', 'recordId', 'actorUid', 'actorRole', 'summary', 'createdAt'])
-        && request.resource.data.keys().hasOnly(['action', 'collection', 'recordId', 'actorUid', 'actorRole', 'summary', 'createdAt'])
-        && request.resource.data.action in ['create', 'reverse', 'delete', 'approve', 'reject', 'record_transfer', 'complete_transfer', 'decline_transfer', 'approve_dividend_run', 'close_period', 'answer_question', 'reconcile']
+        && request.resource.data.keys().hasOnly(['action', 'collection', 'recordId', 'memberUid', 'actorUid', 'actorRole', 'summary', 'beforeValue', 'afterValue', 'deviceLabel', 'deviceModel', 'browser', 'platform', 'userAgent', 'isMobile', 'createdAt'])
+        && request.resource.data.action in ['create', 'reverse', 'delete', 'approve', 'reject', 'edit', 'record_transfer', 'complete_transfer', 'decline_transfer', 'approve_dividend_run', 'close_period', 'answer_question', 'reconcile']
         && request.resource.data.collection in ['entries', 'cashPositions', 'budgets', 'dividendRuns', 'financialPeriods', 'transfers', 'auditQuestions', 'reconciliations']
         && request.resource.data.recordId is string && request.resource.data.recordId.size() > 0 && request.resource.data.recordId.size() <= 40
-        && id.matches('^(create|approve|reject|delete)_[A-Za-z0-9]+$')
-        && id.matches('^[a-z]+_' + request.resource.data.recordId + '$')
+        && (
+          (request.resource.data.action == 'edit'
+            && request.resource.data.collection == 'entries'
+            && request.resource.data.memberUid is string
+            && request.resource.data.beforeValue is string && request.resource.data.beforeValue.size() <= 100
+            && request.resource.data.afterValue is string && request.resource.data.afterValue.size() <= 100
+            && request.resource.data.deviceLabel is string && request.resource.data.deviceLabel.size() <= 100
+            && request.resource.data.deviceModel is string && request.resource.data.deviceModel.size() <= 100
+            && request.resource.data.browser is string && request.resource.data.browser.size() <= 60
+            && request.resource.data.platform is string && request.resource.data.platform.size() <= 100
+            && request.resource.data.userAgent is string && request.resource.data.userAgent.size() <= 500
+            && request.resource.data.isMobile is bool
+            && id.matches('^edit_' + request.resource.data.recordId + '_[A-Za-z0-9]+$'))
+          || (request.resource.data.action != 'edit'
+            && id.matches('^(create|approve|reject|delete)_[A-Za-z0-9]+$')
+            && id.matches('^[a-z]+_' + request.resource.data.recordId + '$'))
+        )
         && request.resource.data.actorUid == request.auth.uid
         && request.resource.data.actorRole == 'cfo'
         && request.resource.data.summary is string && request.resource.data.summary.size() <= 300

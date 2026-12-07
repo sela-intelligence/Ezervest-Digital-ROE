@@ -1,0 +1,16 @@
+EZERVEST — ONLY UPDATED FILES
+
+These files are extracted from the updated project based on the ZIP you most recently supplied.
+Replace only the matching files in your existing GitHub repository:
+
+- js/cfo.js
+- js/core.js
+- firestore.rules
+- portal.html
+
+Deploy the Firestore rules after uploading the files:
+  firebase deploy --only firestore:rules
+
+Do not replace unrelated project files. The browser/device information recorded in audit logs is what the browser exposes; it is not a unique hardware identifier.
+
+Note: JavaScript syntax was checked. Live Firebase/Firestore emulator and mobile-device end-to-end testing have not been performed.
