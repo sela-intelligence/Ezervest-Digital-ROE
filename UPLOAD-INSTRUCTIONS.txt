@@ -1,25 +1,12 @@
-EZERVEST — PREVIOUS MEMBERS' FUNDS AGGREGATE DASHBOARD UPDATE
+EZERVEST — PREVIOUS MEMBERS' FUNDS DASHBOARD CONNECTION FIX
 
-Replace these files in your GitHub repository:
-1. js/cfo.js
-2. js/core.js (retains the Previous Members' Funds navigation link from the earlier navigation fix)
+Upload/replace these three files in the root of your existing GitHub repository:
+1. portal.html
+2. js/core.js
+3. js/cfo.js
 
-What this update does:
-- Adds held previous-member savings to the CFO's total savings figure and savings trend.
-- Adds held previous-member subscriptions to the CFO's subscriptions figure.
-- Calculates legacy share units automatically using the existing UGX 30,000 per share conversion rate. Savings are grouped by membership number, or by member name where no membership number exists, before whole shares are calculated.
-- Shows the estimated share units in the Previous Members' Funds register.
-- Includes these legacy totals in the CFO financial reporting summary.
+Keep the folder paths exactly as shown. Do not delete or replace other project files.
 
-What it deliberately does NOT do:
-- Does not create Firebase Authentication users or member profiles.
-- Does not add previous members to the portal member count.
-- Does not write legacy figures into active members' entries, personal dashboards, or member statements.
-- Does not change Firestore rules or the database schema.
-- Existing explicit 'Move to member' transfer remains the only route for moving held savings/subscriptions into an activated member's portal account.
+Why portal.html is included: it increments the script cache versions for core.js and cfo.js so browsers do not keep using the older CFO dashboard code. The updated CFO dashboard code reads the held Previous Members' Funds register and includes its savings, subscriptions and calculated share units in the CFO totals. Active Members remains based only on registered active portal accounts.
 
-Validation performed:
-- node --check js/cfo.js
-- node --check js/core.js
-
-After uploading, allow GitHub Pages to deploy, then hard-refresh the portal. Live Firebase/browser testing has not been performed here.
+After committing, wait for the GitHub Pages deployment to finish, then reopen the portal. If the browser still shows the old screen, close the portal tab completely and open the link again.
