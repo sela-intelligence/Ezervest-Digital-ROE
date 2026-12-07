@@ -1,11 +1,49 @@
-/* BROWSER HISTORY / native back-button handling (loaded after state.js).
-   Top-level tabs are pushed by goTab() (core.js). This file also records the inner
-   screen of pages that have steps or tabs (NowPay, Community, Directory, Voice, Voting),
-   so the phone's back/forward buttons move between those screens too. */
+/* NATIVE NAVIGATION: browser history, back/forward, deep links, titles and focus (loaded after state.js).
+   What this file does for every page of the portal:
+   1) Top-level pages are pushed by goTab() (core.js), so Back / Forward / swipe-back / Alt+Left move between pages.
+   2) Inner screens (NowPay steps, Community, Directory, Voice, Voting, Proposal steps) are recorded too.
+   3) The menu drawer and pop-up readers (governing documents, vote confirmation) own a history entry, so Back closes them first.
+   4) A page address (#nowpay) opens that page: shared links, reload, manual edits and installed-app shortcuts (see core.js ezStartTab).
+   5) Every entry remembers its scroll position, and Back returns to it.
+   6) The browser tab title and a screen-reader announcement follow the page; keyboard focus moves to the new page.
+   7) Installed app (no browser buttons): a Back button in the top bar and a swipe-from-the-left-edge gesture.
+   8) Signed out: Back/Forward never run signed-in code; signing out clears the page address. */
 (function(){
-  const initialTab=window.location.hash==='#menu'?'menu':(window.location.hash?window.location.hash.slice(1):'home');
-  history.replaceState({ezervest:true,tab:initialTab},'',window.location.href);
+  const baseUrl=function(){return window.location.href.split('#')[0]};
+  try{history.scrollRestoration='manual'}catch(_){}
 
+  /* ---- entry bookkeeping: every history entry gets an id (eid) and a depth (n) -------------------- */
+  let seq=Math.floor(Date.now()/1000)%1000000,last=null,inPop=false;
+  const scrollMap={};
+  const rawPush=history.pushState.bind(history),rawReplace=history.replaceState.bind(history);
+  const cur=function(){return history.state||{}};
+  const saveScroll=function(){const e=cur().eid;if(e!=null)scrollMap[e]=window.scrollY||0};
+  history.pushState=function(s,t,u){
+    saveScroll();
+    const prev=cur();s=Object.assign({},s||{});delete s.eid;s.eid=++seq;s.n=(prev.n||0)+1;
+    const r=rawPush(s,t,u);last=s;return r;
+  };
+  history.replaceState=function(s,t,u){
+    const prev=cur();s=Object.assign({},s||{});
+    if(s.eid==null)s.eid=(prev.eid!=null&&(s.tab===undefined||s.tab===prev.tab))?prev.eid:++seq;
+    if(s.n==null)s.n=prev.n||0;
+    const r=rawReplace(s,t,u);last=s;return r;
+  };
+  let raf=0;
+  window.addEventListener('scroll',function(){if(raf)return;raf=requestAnimationFrame(function(){raf=0;saveScroll()})},{passive:true});
+  function restoreScroll(y){
+    const go=function(){const h=document.documentElement,b=document.body,p=h.style.scrollBehavior;h.style.scrollBehavior='auto';b.style.scrollBehavior='auto';window.scrollTo(0,y||0);h.style.scrollBehavior=p;b.style.scrollBehavior=''};
+    go();requestAnimationFrame(go);setTimeout(go,150);
+  }
+
+  /* first entry of this page load: keep the id/depth the browser already holds, drop stale inner-screen data */
+  (function(){
+    const h=window.location.hash,t=h==='#menu'?'menu':(h?h.slice(1):'home'),old=cur();
+    rawReplace({ezervest:true,tab:t,eid:old.eid!=null?old.eid:++seq,n:old.n||0},'',window.location.href);
+    last=history.state;
+  })();
+
+  /* ---- inner screens ----------------------------------------------------------------------------- */
   function snap(){
     try{
       if(tab==='nowpay')return {np:[nowPayStage,nowPayNetwork,nowPayKind]};
@@ -13,6 +51,7 @@
       if(tab==='ppl')return {dr:drTab};
       if(tab==='voice')return {vc:[vcView,vcBuild]};
       if(tab==='vote')return {vt:vtView};
+      if(tab==='inv'&&typeof bz==='object'&&bz&&!bz.done)return {bz:bz.step};
     }catch(_){}
     return null;
   }
@@ -24,6 +63,7 @@
       if(sv.dr!==undefined){drTab=sv.dr;drOpen=''}
       if(sv.vc){vcView=sv.vc[0];vcBuild=!!sv.vc[1];vcFilter='all';vcReply='';vcCloseId=''}
       if(sv.vt!==undefined)vtView=sv.vt;
+      if(sv.bz!==undefined&&typeof bz==='object'&&bz)bz.step=sv.bz;
     }catch(_){}
   }
   function sync(){
@@ -34,19 +74,120 @@
     if(st.sv!==key)history.pushState({ezervest:true,tab:tab,sv:key},'',window.location.href);
   }
 
-  if(typeof render==='function'){
-    const baseRender=render;
-    render=function(){const r=baseRender.apply(this,arguments);try{sync()}catch(_){}return r};
+  /* ---- drawer + pop-up readers own a history entry ----------------------------------------------- */
+  const OVERLAYS=[['govModal',function(){if(typeof govClose==='function')govClose()}],['vtModal',function(){if(typeof vtClose==='function')vtClose()}]];
+  const seen={};
+  function keepView(extra){const s=cur(),o={ezervest:true,tab:s.tab,sv:s.sv,pd:s.pd,returnTab:s.returnTab};return Object.assign(o,extra)}
+  if(typeof toggleWorkspaceDrawer==='function'){
+    const baseToggle=toggleWorkspaceDrawer;
+    toggleWorkspaceDrawer=function(force){
+      const was=!!workspaceDrawerOpen,r=baseToggle.apply(this,arguments),now=!!workspaceDrawerOpen;
+      if(now&&!was&&cur().ezervest&&!cur().dw)history.pushState(keepView({dw:1}),'',window.location.href);
+      else if(!now&&was&&!inPop&&cur().dw)history.back();
+      return r;
+    };
+  }
+  try{
+    new MutationObserver(function(){
+      OVERLAYS.forEach(function(o){
+        const el=document.getElementById(o[0]);
+        if(el&&!seen[o[0]]){seen[o[0]]=1;if(cur().ezervest&&cur().ov!==o[0])history.pushState(keepView({ov:o[0]}),'',window.location.href)}
+        else if(!el&&seen[o[0]]){seen[o[0]]=0;if(!inPop&&cur().ov===o[0])history.back()}
+      });
+    }).observe(document.body,{childList:true});
+  }catch(_){}
+
+  /* ---- title, announcement, focus ---------------------------------------------------------------- */
+  function pageName(){
+    const pick=function(sel){const e=document.querySelector(sel);return e?(e.textContent||'').replace(/\s+/g,' ').trim():''};
+    if(tab==='menu')return 'Menu';
+    return pick('#workspaceSidebar .workspace-nav-item.active span:last-child')||pick('.bottom-nav-item.is-active span')||pick('#app .portal-content h1')||pick('#app .portal-content h2')||'Member Portal';
+  }
+  let lastTab=null;
+  function announce(){
+    const name=pageName();
+    document.title='Ezervest | '+name;
+    let live=document.getElementById('ezNavLive');
+    if(!live){live=document.createElement('div');live.id='ezNavLive';live.setAttribute('role','status');live.setAttribute('aria-live','polite');live.className='ez-sr-only';document.body.appendChild(live)}
+    if(tab!==lastTab){
+      live.textContent=name;
+      const main=document.querySelector('#app .portal-content');
+      if(main&&lastTab!==null){main.setAttribute('tabindex','-1');try{main.focus({preventScroll:true})}catch(_){}}
+      lastTab=tab;
+    }
   }
 
+  /* ---- installed-app back button + edge swipe ---------------------------------------------------- */
+  const standalone=function(){try{return window.matchMedia('(display-mode: standalone)').matches||window.matchMedia('(display-mode: minimal-ui)').matches||window.navigator.standalone===true}catch(_){return false}};
+  const canStepBack=function(){return (cur().n||0)>0||tab!=='home'};
+  function stepBack(){
+    if((cur().n||0)>0)history.back();
+    else if(tab!=='home'&&typeof render==='function'){   /* opened straight onto a page (shared link / app shortcut): go Home in place, not as a new entry */
+      tab='home';history.replaceState({ezervest:true,tab:'home'},'',baseUrl());
+      if(typeof toggleWorkspaceDrawer==='function')toggleWorkspaceDrawer(false);render();restoreScroll(0);
+    }
+  }
+  window.ezStepBack=stepBack;
+  function backButton(){
+    const old=document.getElementById('ezBack');
+    if(!standalone()||!canStepBack()){if(old)old.remove();return}
+    if(old)return;
+    const brand=document.querySelector('#app .portal-brand');if(!brand)return;
+    const b=document.createElement('button');b.type='button';b.id='ezBack';b.className='ez-nav-back';b.setAttribute('aria-label','Go back');
+    b.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
+    b.onclick=stepBack;brand.classList.add('has-back');brand.insertBefore(b,brand.firstChild);
+  }
+  (function(){
+    let x0=null,y0=0;
+    document.addEventListener('touchstart',function(e){const t=e.touches[0];x0=(e.touches.length===1&&t.clientX<=24)?t.clientX:null;y0=t.clientY},{passive:true});
+    document.addEventListener('touchend',function(e){
+      if(x0===null)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=Math.abs(t.clientY-y0);x0=null;
+      if(standalone()&&dx>80&&dy<60&&typeof me!=='undefined'&&me&&canStepBack())stepBack();
+    },{passive:true});
+  })();
+
+  /* ---- after every render ------------------------------------------------------------------------ */
+  if(typeof render==='function'){
+    const baseRender=render;
+    render=function(){const r=baseRender.apply(this,arguments);try{sync()}catch(_){}try{announce();backButton()}catch(_){}return r};
+  }
+
+  /* ---- Back / Forward / address edits ------------------------------------------------------------ */
   window.addEventListener('popstate',function(e){
-    const t=e.state&&e.state.ezervest?e.state.tab:'home';
-    tab=t;
-    try{pdView=(e.state&&e.state.pd)||'hub';pdEdit=false}catch(_){}
-    if(e.state&&e.state.sv){try{apply(JSON.parse(e.state.sv))}catch(_){}}
-    if(t!=='menu')menuReturnTab=t;
-    toggleWorkspaceDrawer(false);
-    if(typeof render==='function')render();
-    jumpTop();
+    const st=e.state,prev=last;
+    inPop=true;
+    try{
+      if(typeof U==='undefined'||!U||typeof me==='undefined'||!me){last=st;return}   /* signed out or still loading: nothing to show */
+      let t;
+      if(st&&st.ezervest)t=st.tab;
+      else{t=(typeof ezHashTab==='function'&&ezHashTab())||'home';rawReplace({ezervest:true,tab:t,eid:++seq,n:(prev&&prev.n)||0},'',window.location.href)}   /* typed/edited address */
+      if(typeof canAccessTab==='function'&&!canAccessTab(t)){t='home';rawReplace({ezervest:true,tab:'home',eid:++seq,n:(cur().n)||0},'',baseUrl())}
+      last=history.state;
+      /* closing the drawer / a pop-up reader on the same screen: close it and leave the page as it is */
+      const ov=OVERLAYS.find(function(o){return document.getElementById(o[0])&&!(st&&st.ov===o[0])});
+      const drawerClosing=!!workspaceDrawerOpen&&!(st&&st.dw);
+      const sameView=prev&&st&&st.tab===tab&&st.tab===prev.tab&&st.sv===prev.sv&&st.pd===prev.pd;
+      const layerGone=!!(prev&&(prev.dw||prev.ov)&&!(st&&(st.dw||st.ov)));   /* the drawer/pop-up was already closed by its own button */
+      if(ov)ov[1]();
+      if(drawerClosing)toggleWorkspaceDrawer(false);
+      if((ov||drawerClosing||layerGone)&&sameView)return;
+      tab=t;
+      try{pdView=(st&&st.pd)||'hub';pdEdit=false}catch(_){}
+      if(st&&st.sv){try{apply(JSON.parse(st.sv))}catch(_){}}
+      if(t!=='menu')menuReturnTab=t;
+      toggleWorkspaceDrawer(false);
+      render();
+      restoreScroll(scrollMap[(history.state||{}).eid]);
+    }finally{inPop=false}
   });
+
+  /* ---- sign-out: forget the page address ---------------------------------------------------------- */
+  try{
+    let wasIn=false;
+    auth.onAuthStateChanged(function(u){
+      if(u){wasIn=true;return}
+      if(!wasIn)return;wasIn=false;lastTab=null;
+      try{tab='home';rawReplace({ezervest:true,tab:'home',eid:++seq,n:cur().n||0},'',baseUrl());document.title='Ezervest | Member Portal'}catch(_){}
+    });
+  }catch(_){}
 })();

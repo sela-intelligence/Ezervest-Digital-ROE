@@ -143,12 +143,30 @@ function canAccessTab(next){
  return roleWorkspaceGroups().some(g=>g.items.some(item=>item[0]===next));
 }
 
+/* NATIVE NAVIGATION helpers (see js/history.js).
+   ezPlain: true for an ordinary tap/click, false for Ctrl/Cmd/Shift/Alt/middle-click so the browser can open the link's address (#page) in a new tab.
+   ezStartTab: the page named in the address (#nowpay etc.) when the person opens a shared link, reloads, or opens an app shortcut. Unknown or not-permitted names fall back to Home. */
+function ezPlain(e){return !e||(e.button===0||e.button===undefined)&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey}
+function ezHashTab(){const h=String(window.location.hash||'').replace(/^#/,'');return /^[A-Za-z0-9_-]{1,40}$/.test(h)?h:''}
+function ezStartTab(){
+ let t='home';
+ try{const h=ezHashTab();if(h&&canAccessTab(h))t=h;
+  const base=window.location.href.split('#')[0];
+  history.replaceState({ezervest:true,tab:t},'',t==='home'?base:base+'#'+t);
+  if(t==='menu')menuReturnTab='home';
+ }catch(e){}
+ return t;
+}
+
 function goTab(next){
  if(!canAccessTab(next)){alert('This feature is not available to your account.');return;}
  const base=window.location.href.split('#')[0];
+ /* If the menu drawer is open it owns one history entry; the new page takes that entry over, so Back returns to the page the person came from. */
+ const fromDrawer=!!(history.state&&history.state.dw);
+ const enter=(st,url)=>fromDrawer?history.replaceState(st,'',url):history.pushState(st,'',url);
  if(next==='menu'&&tab!=='menu'){
   menuReturnTab=tab;
-  history.pushState({ezervest:true,tab:'menu',returnTab:menuReturnTab},'',base+'#menu');
+  enter({ezervest:true,tab:'menu',returnTab:menuReturnTab},base+'#menu');
   tab='menu';toggleWorkspaceDrawer(false);render();jumpTop();return;
  }
  if(tab==='menu'&&next!=='menu'){
@@ -156,7 +174,7 @@ function goTab(next){
   tab=next;toggleWorkspaceDrawer(false);render();jumpTop();return;
  }
  if(tab===next){toggleWorkspaceDrawer(false);return;}
- history.pushState({ezervest:true,tab:next},'',base+'#'+next);
+ enter({ezervest:true,tab:next},base+'#'+next);
  tab=next;toggleWorkspaceDrawer(false);render();jumpTop();
 }
 
@@ -196,7 +214,7 @@ function compactNavigationGroups(groups){
  return groups.map(g=>({...g,label:(labels[me.role]||{})[g.label]||g.label,items:g.items.filter(x=>allowed.has(x[0]))})).filter(g=>g.items.length);
 }
 
-function sidebarMarkup(groups){return `<aside class="portal-sidebar workspace-drawer" id="workspaceSidebar" aria-label="Main menu" aria-hidden="true"><div class="drawer-heading"><div class="sidebar-brand"><img src="logo.jpg" alt="Ezervest"><div><b>EZERVEST</b><small>DIGITAL TWIN</small></div></div><button type="button" class="drawer-close" id="workspaceMenuClose" aria-label="Close menu" onclick="toggleWorkspaceDrawer(false)">×</button></div><div class="sidebar-user"><div class="avatar">${esc((me.name||'E').trim().charAt(0).toUpperCase())}</div><div><b>${esc(me.name||U.email||'Leader')}</b><small>${esc(me.role||'Member')} workspace</small></div></div><nav class="workspace-nav" aria-label="Administrative workspace navigation">${groups.map(g=>`<div class="workspace-nav-group"><div class="workspace-nav-label">${g.label}</div>${g.items.map(x=>`<button type="button" class="workspace-nav-item ${tab===x[0]?'active':''}" aria-current="${tab===x[0]?'page':'false'}" onclick="goTab('${x[0]}')"><span class="workspace-nav-icon">${x[2]}</span><span>${x[1]}</span></button>`).join('')}</div>`).join('')}</nav><div class="workspace-sidebar-foot">Authorised access · ${esc((me.role||'').toUpperCase())}<br>Ezervest Digital Twin</div></aside>`;}
+function sidebarMarkup(groups){return `<aside class="portal-sidebar workspace-drawer" id="workspaceSidebar" aria-label="Main menu" aria-hidden="true"><div class="drawer-heading"><div class="sidebar-brand"><img src="logo.jpg" alt="Ezervest"><div><b>EZERVEST</b><small>DIGITAL TWIN</small></div></div><button type="button" class="drawer-close" id="workspaceMenuClose" aria-label="Close menu" onclick="toggleWorkspaceDrawer(false)">×</button></div><div class="sidebar-user"><div class="avatar">${esc((me.name||'E').trim().charAt(0).toUpperCase())}</div><div><b>${esc(me.name||U.email||'Leader')}</b><small>${esc(me.role||'Member')} workspace</small></div></div><nav class="workspace-nav" aria-label="Administrative workspace navigation">${groups.map(g=>`<div class="workspace-nav-group"><div class="workspace-nav-label">${g.label}</div>${g.items.map(x=>`<a href="#${x[0]}" class="workspace-nav-item ${tab===x[0]?'active':''}" aria-current="${tab===x[0]?'page':'false'}" onclick="if(ezPlain(event)){goTab('${x[0]}');return false}"><span class="workspace-nav-icon">${x[2]}</span><span>${x[1]}</span></a>`).join('')}</div>`).join('')}</nav><div class="workspace-sidebar-foot">Authorised access · ${esc((me.role||'').toUpperCase())}<br>Ezervest Digital Twin</div></aside>`;}
 
 function decorateIcons(){
  document.querySelectorAll('#app '+GI_SEL).forEach(el=>{
@@ -231,11 +249,11 @@ function render(){
 }
 
 function menuPage(groups){
- const sections=groups.map(g=>`<section class="menu-page-section"><div class="menu-page-section-head"><span>${g.label}</span></div><div class="menu-page-grid">${g.items.map(t=>`<button type="button" class="menu-page-item" onclick="goTab('${t[0]}')"><span class="menu-page-icon">${t[2]}</span><span class="menu-page-copy"><b>${t[1]}</b></span><span class="menu-page-arrow" aria-hidden="true">→</span></button>`).join('')}</div></section>`).join('');
+ const sections=groups.map(g=>`<section class="menu-page-section"><div class="menu-page-section-head"><span>${g.label}</span></div><div class="menu-page-grid">${g.items.map(t=>`<a href="#${t[0]}" class="menu-page-item" onclick="if(ezPlain(event)){goTab('${t[0]}');return false}"><span class="menu-page-icon">${t[2]}</span><span class="menu-page-copy"><b>${t[1]}</b></span><span class="menu-page-arrow" aria-hidden="true">→</span></a>`).join('')}</div></section>`).join('');
  return `<section class="menu-page">${sections}</section>`;
 }
 
-function bottomNav(){if(!me)return '';const items=OFF()?BOTTOM_NAV.concat([['dash','Office','<rect x="3.5" y="7" width="17" height="12.5" rx="2.2"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7"/><path d="M3.5 12.5h17"/>']]):BOTTOM_NAV;return `<nav class="bottom-nav" style="grid-template-columns:repeat(${items.length},minmax(0,1fr))" aria-label="${OFF()?'Member pages and office':'Member pages'}">${items.map(x=>`<button type="button" class="bottom-nav-item${tab===x[0]?' is-active':''}"${tab===x[0]?' aria-current="page"':''} onclick="goTab('${x[0]}')"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${x[2]}</svg><span>${x[1]}</span></button>`).join('')}</nav>`}
+function bottomNav(){if(!me)return '';const items=OFF()?BOTTOM_NAV.concat([['dash','Office','<rect x="3.5" y="7" width="17" height="12.5" rx="2.2"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7"/><path d="M3.5 12.5h17"/>']]):BOTTOM_NAV;return `<nav class="bottom-nav" style="grid-template-columns:repeat(${items.length},minmax(0,1fr))" aria-label="${OFF()?'Member pages and office':'Member pages'}">${items.map(x=>`<a href="#${x[0]}" class="bottom-nav-item${tab===x[0]?' is-active':''}"${tab===x[0]?' aria-current="page"':''} onclick="if(ezPlain(event)){goTab('${x[0]}');return false}"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${x[2]}</svg><span>${x[1]}</span></a>`).join('')}</nav>`}
 
 /* Accessible right-side workspace menu controls */
 if(!window.__ezWorkspaceDrawerKeys){
