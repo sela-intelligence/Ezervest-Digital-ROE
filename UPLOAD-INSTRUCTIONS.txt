@@ -1,16 +1,25 @@
-EZERVEST — ONLY UPDATED FILES
+EZERVEST — PREVIOUS MEMBERS' FUNDS AGGREGATE DASHBOARD UPDATE
 
-These files are extracted from the updated project based on the ZIP you most recently supplied.
-Replace only the matching files in your existing GitHub repository:
+Replace these files in your GitHub repository:
+1. js/cfo.js
+2. js/core.js (retains the Previous Members' Funds navigation link from the earlier navigation fix)
 
-- js/cfo.js
-- js/core.js
-- firestore.rules
-- portal.html
+What this update does:
+- Adds held previous-member savings to the CFO's total savings figure and savings trend.
+- Adds held previous-member subscriptions to the CFO's subscriptions figure.
+- Calculates legacy share units automatically using the existing UGX 30,000 per share conversion rate. Savings are grouped by membership number, or by member name where no membership number exists, before whole shares are calculated.
+- Shows the estimated share units in the Previous Members' Funds register.
+- Includes these legacy totals in the CFO financial reporting summary.
 
-Deploy the Firestore rules after uploading the files:
-  firebase deploy --only firestore:rules
+What it deliberately does NOT do:
+- Does not create Firebase Authentication users or member profiles.
+- Does not add previous members to the portal member count.
+- Does not write legacy figures into active members' entries, personal dashboards, or member statements.
+- Does not change Firestore rules or the database schema.
+- Existing explicit 'Move to member' transfer remains the only route for moving held savings/subscriptions into an activated member's portal account.
 
-Do not replace unrelated project files. The browser/device information recorded in audit logs is what the browser exposes; it is not a unique hardware identifier.
+Validation performed:
+- node --check js/cfo.js
+- node --check js/core.js
 
-Note: JavaScript syntax was checked. Live Firebase/Firestore emulator and mobile-device end-to-end testing have not been performed.
+After uploading, allow GitHub Pages to deploy, then hard-refresh the portal. Live Firebase/browser testing has not been performed here.
