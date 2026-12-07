@@ -1,7 +1,7 @@
 /* CFO screens: finance home, record transactions, statements, cash position, reconciliation, budget, dividends, period closing, reports. */
 
 function cfoWorkspaceOverview(){return cfoDash();}
-function financialReportingPage(){const approved=allA.filter(e=>e.status==='approved'&&MONEY.includes(e.type)),sum=t=>approved.filter(e=>e.type===t).reduce((a,e)=>a+(Number(e.amount)||0),0),monthKey=ym(new Date()),monthSavings=sumMonth=approved.filter(e=>e.type==='saving'&&e.date&&e.date.startsWith(monthKey)).reduce((a,e)=>a+(Number(e.amount)||0),0);return `<div class="workspace-page">${workspacePageIntro('FINANCIAL INTELLIGENCE','Financial reporting','Review approved contribution categories and export the existing financial register for reconciliation.')}<div class="workspace-kpi-grid"><div class="workspace-kpi"><span>APPROVED SAVINGS</span><b>${NF(sum('saving'))}</b></div><div class="workspace-kpi"><span>SUBSCRIPTIONS</span><b>${NF(sum('subscription'))}</b></div><div class="workspace-kpi"><span>DIVIDENDS RECORDED</span><b>${NF(sum('dividend'))}</b></div><div class="workspace-kpi"><span>THIS MONTH'S SAVINGS</span><b>${NF(monthSavings)}</b></div></div><section class="workspace-section"><h3>Export financial register</h3><p>Export the current approved and pending financial records using the existing workbook generation.</p><button class="p" onclick="cfoExport()">Export financial register (Excel)</button></section><section class="workspace-section"><h3>Reporting integrity</h3><p>Portal approval is not proof of bank settlement. Verify bank records before reporting or distributions.</p></section></div>`;}
+function financialReportingPage(){if(isCfo()&&!previousFundsLoaded&&!previousFundsLoading)setTimeout(loadPreviousFunds,0);const approved=allA.filter(e=>e.status==='approved'&&MONEY.includes(e.type)),sum=t=>approved.filter(e=>e.type===t).reduce((a,e)=>a+(Number(e.amount)||0),0),legacy=previousFundsTotals(),monthKey=ym(new Date()),monthSavings=approved.filter(e=>e.type==='saving'&&e.date&&e.date.startsWith(monthKey)).reduce((a,e)=>a+(Number(e.amount)||0),0);return `<div class="workspace-page">${workspacePageIntro('FINANCIAL INTELLIGENCE','Financial reporting','Review portal financial records together with separately held legacy balances. Legacy records are excluded from portal membership and individual member accounts.')}<div class="workspace-kpi-grid"><div class="workspace-kpi"><span>TOTAL SAVINGS · PORTAL + LEGACY</span><b>${NF(sum('saving')+legacy.savings)}</b></div><div class="workspace-kpi"><span>TOTAL SUBSCRIPTIONS · PORTAL + LEGACY</span><b>${NF(sum('subscription')+legacy.subscriptions)}</b></div><div class="workspace-kpi"><span>SHARE UNITS · PORTAL + LEGACY</span><b>${(approved.filter(e=>e.type==='share').reduce((a,e)=>a+(Number(e.shares)||0),0)+legacy.shareUnits).toLocaleString('en-US')}</b></div><div class="workspace-kpi"><span>THIS MONTH'S PORTAL SAVINGS</span><b>${NF(monthSavings)}</b></div></div><p class="s">Legacy savings convert at UGX 30,000 per whole share. Legacy balances remain separate and are not added to any member’s personal dashboard.</p><section class="workspace-section"><h3>Export financial register</h3><p>Export the existing portal financial register. Legacy holding records remain in the separate Previous Members’ Funds register.</p><button class="p" onclick="cfoExport()">Export financial register (Excel)</button></section><section class="workspace-section"><h3>Reporting integrity</h3><p>Portal approval is not proof of bank settlement. Verify bank records before reporting or distributions.</p></section></div>`;}
 
 function cfoMoneyEntries(){return [...allA,...queue].filter(e=>MONEY.includes(e.type));}
 let cfsSel=null;
@@ -317,14 +317,89 @@ const CFO_DASH_CSS=`/* ===== CFO dashboards hub: spacious tiles, one idea per pa
  #app .official-cfo .pf-panel button.p,#app .official-cfo .cfa-panel button.p{width:100%!important}
 }
 @media(max-width:380px){#app .official-cfo .pf-panel,#app .official-cfo .cfa-panel{padding:12px!important}#app .official-cfo .pf-summary .cfo-metric b{font-size:19px!important}}
+
+/* ===== Member account records: refined CFO financial workspace ===== */
+#app .official-cfo.cfa-page{max-width:1180px;margin-left:auto;margin-right:auto}
+#app .official-cfo .cfa-memberbar{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,.72fr);gap:16px 24px;align-items:center;padding:20px!important;margin:0 0 16px!important;background:linear-gradient(145deg,#fff 0%,#F8FAFE 100%)!important}
+#app .official-cfo .cfa-memberbar-copy{min-width:0}
+#app .official-cfo .cfa-overline{display:block;margin:0 0 6px;color:#71809A;font-size:10px;font-weight:800;letter-spacing:.12em}
+#app .official-cfo .cfa-memberbar-copy h3{margin:0 0 5px;color:#102A55;font-size:18px;letter-spacing:-.02em}
+#app .official-cfo .cfa-memberbar-copy p{margin:0;color:#68778D;font-size:12.5px;line-height:1.5}
+#app .official-cfo .cfa-memberbar-control{min-width:0}
+#app .official-cfo .cfa-memberbar-control label{display:block;margin:0 0 6px;color:#52627A;font-size:11px;font-weight:750}
+#app .official-cfo .cfa-memberbar-control select{box-sizing:border-box;width:100%;min-width:0;padding:12px 13px;border:1px solid #D6E0EF;border-radius:11px;background:#fff;color:#102A55;font:inherit;font-size:13px;outline:none}
+#app .official-cfo .cfa-memberbar-control select:focus{border-color:#1456C8;box-shadow:0 0 0 3px rgba(20,86,200,.1)}
+#app .official-cfo .cfa-member-identity{grid-column:1/-1;display:flex;align-items:center;gap:12px;padding-top:14px;border-top:1px solid #E7ECF4;min-width:0}
+#app .official-cfo .cfa-avatar{display:grid;place-items:center;width:42px;height:42px;flex:0 0 42px;border-radius:13px;background:#EAF0FC;color:#123B7A;font-size:17px;font-weight:800}
+#app .official-cfo .cfa-member-identity>div{display:flex;flex-direction:column;gap:3px;min-width:0}
+#app .official-cfo .cfa-member-identity b{color:#102A55;font-size:13px}
+#app .official-cfo .cfa-member-identity span:not(.cfa-avatar){color:#60718A;font-size:11px}
+#app .official-cfo .cfa-member-identity small{color:#8591A3;font-size:10.5px;overflow-wrap:anywhere}
+#app .official-cfo .cfa-member-state{margin-left:auto;padding:5px 9px;border-radius:99px;background:#EFF3F9;color:#52627A;font-size:10px;font-weight:750;text-transform:capitalize}
+#app .official-cfo .cfa-stat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 16px}
+#app .official-cfo .cfa-stat{display:flex;align-items:center;gap:13px;min-width:0;padding:16px 17px;background:#fff;border:1px solid #E3E9F4;border-radius:14px;box-shadow:0 3px 12px rgba(15,31,61,.04)}
+#app .official-cfo .cfa-stat-icon{display:grid;place-items:center;width:40px;height:40px;flex:0 0 40px;border-radius:12px;font-size:18px;font-weight:800}
+#app .official-cfo .cfa-blue{background:#EEF3FD;color:#1456C8}
+#app .official-cfo .cfa-gold{background:#FBF5E7;color:#9A741E}
+#app .official-cfo .cfa-green{background:#EAF5EF;color:#28734B}
+#app .official-cfo .cfa-stat>div{display:flex;flex-direction:column;gap:3px;min-width:0}
+#app .official-cfo .cfa-stat small{color:#71809A;font-size:9px;font-weight:800;letter-spacing:.08em}
+#app .official-cfo .cfa-stat strong{color:#102A55;font-size:clamp(16px,2vw,21px);line-height:1.2;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#app .official-cfo .cfa-stat em{color:#8490A2;font-size:10px;font-style:normal}
+#app .official-cfo .cfa-records .cfo-panel-head{align-items:center}
+#app .official-cfo .cfa-record-count{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:62px;padding:8px 10px;border:1px solid #E2E9F3;border-radius:11px;background:#F8FAFD}
+#app .official-cfo .cfa-record-count b{color:#123B7A;font-size:18px;line-height:1.1}
+#app .official-cfo .cfa-record-count span{margin-top:3px;color:#71809A;font-size:8px;font-weight:800;letter-spacing:.08em}
+#app .official-cfo .cfa-quickline{display:flex;flex-wrap:wrap;gap:14px;margin:0 0 10px;color:#71809A;font-size:10.5px}
+#app .official-cfo .cfa-quickline span{display:inline-flex;align-items:center;gap:5px}
+#app .official-cfo .cfa-dot{width:7px;height:7px;border-radius:50%;display:inline-block}
+#app .official-cfo .cfa-dot-approved{background:#26945D}
+#app .official-cfo .cfa-dot-pending{background:#D39A27}
+#app .official-cfo .cfa-table{min-width:690px!important}
+#app .official-cfo .cfa-table th{color:#68778D;font-size:9px!important;font-weight:800!important;letter-spacing:.07em;text-transform:uppercase;background:#F7F9FC}
+#app .official-cfo .cfa-date{color:#64748B;font-size:11px;font-variant-numeric:tabular-nums}
+#app .official-cfo .cfa-record-type{display:block;color:#17345F;font-size:12px}
+#app .official-cfo .cfa-reference{display:block;max-width:250px;margin-top:4px;overflow-wrap:anywhere;color:#8490A2;font-size:10px}
+#app .official-cfo .cfa-value{color:#102A55;font-size:12px;font-weight:750;font-variant-numeric:tabular-nums;white-space:nowrap}
+#app .official-cfo .cfa-status{display:inline-flex;padding:5px 8px;border-radius:99px;background:#F0F3F8;color:#617087;font-size:9px;font-weight:800;text-transform:capitalize;white-space:nowrap}
+#app .official-cfo .cfa-status-approved{background:#EAF5EF;color:#247047}
+#app .official-cfo .cfa-status-pending{background:#FFF5E3;color:#93640C}
+#app .official-cfo .cfa-status-rejected{background:#FDEEEE;color:#A33B3B}
+#app .official-cfo .cfa-edit-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 10px!important;border:1px solid #D6E2F5!important;border-radius:9px!important;background:#F5F8FE!important;color:#1456C8!important;font-size:10.5px!important;font-weight:800!important;white-space:nowrap}
+#app .official-cfo .cfa-edit-btn:hover{background:#EAF1FD!important;border-color:#B9CDEE!important}
+#app .official-cfo .cfa-refresh-btn{padding:8px 11px!important;border:1px solid #DCE5F1!important;border-radius:9px!important;background:#F8FAFD!important;color:#385477!important;font-size:10.5px!important;font-weight:750!important;white-space:nowrap}
+#app .official-cfo .cfa-empty{display:flex;flex-direction:column;align-items:center;gap:5px;padding:24px 12px;color:#7A8799;text-align:center;font-size:11px}
+#app .official-cfo .cfa-empty b{color:#40516B;font-size:12px}
+@media(max-width:760px){
+ #app .official-cfo .cfa-memberbar{grid-template-columns:1fr;gap:12px;padding:15px!important}
+ #app .official-cfo .cfa-member-identity{gap:10px}
+ #app .official-cfo .cfa-stat-grid{grid-template-columns:1fr;gap:9px}
+ #app .official-cfo .cfa-stat{padding:13px 14px}
+ #app .official-cfo .cfa-stat-icon{width:36px;height:36px;flex-basis:36px}
+ #app .official-cfo .cfa-stat strong{font-size:18px}
+ #app .official-cfo .cfa-records .cfo-panel-head{align-items:flex-start}
+ #app .official-cfo .cfa-records .cfo-panel-head>div:first-child{min-width:0}
+ #app .official-cfo .cfa-record-count{min-width:50px;padding:7px}
+ #app .official-cfo .cfa-quickline{gap:9px;font-size:9.5px}
+ #app .official-cfo .cfa-table{min-width:650px!important}
+ #app .official-cfo .cfa-history .cfo-panel-head{align-items:flex-start}
+ #app .official-cfo .cfa-refresh-btn{padding:7px 8px!important;font-size:9.5px!important}
+}
+@media(max-width:380px){
+ #app .official-cfo .cfa-memberbar{padding:12px!important}
+ #app .official-cfo .cfa-member-identity{align-items:flex-start;flex-wrap:wrap}
+ #app .official-cfo .cfa-member-state{margin-left:52px}
+ #app .official-cfo .cfa-records,#app .official-cfo .cfa-history{padding:12px!important}
+}
 `;
 function cfoEnsureStyles(){if(typeof document==="undefined"||document.getElementById("cfo-dash-css"))return;const st=document.createElement("style");st.id="cfo-dash-css";st.textContent=CFO_DASH_CSS;document.head.appendChild(st);}
 function cfoData(){
- const now=new Date(),monthKey=ym(now),active=Object.values(members).filter(m=>m.status==='active');
+ if(isCfo()&&!previousFundsLoaded&&!previousFundsLoading)setTimeout(loadPreviousFunds,0);
+ const legacy=previousFundsTotals(),now=new Date(),monthKey=ym(now),active=Object.values(members).filter(m=>m.status==='active');
  const approved=allA.filter(e=>MONEY.includes(e.type)&&e.status==='approved');
  const pending=queue.filter(e=>MONEY.includes(e.type)&&e.status==='pending');
- const total=t=>approved.filter(e=>e.type===t).reduce((a,e)=>a+(Number(e.amount)||0),0);
- const shareUnits=approved.filter(e=>e.type==='share').reduce((a,e)=>a+(Number(e.shares)||0),0);
+ const total=t=>approved.filter(e=>e.type===t).reduce((a,e)=>a+(Number(e.amount)||0),0)+(t==='saving'?legacy.savings:t==='subscription'?legacy.subscriptions:0);
+ const portalShareUnits=approved.filter(e=>e.type==='share').reduce((a,e)=>a+(Number(e.shares)||0),0),shareUnits=portalShareUnits+legacy.shareUnits;
  const monthSavings=approved.filter(e=>e.type==='saving'&&e.date&&e.date.startsWith(monthKey)).reduce((a,e)=>a+(Number(e.amount)||0),0);
  const pendingAmount=pending.filter(e=>e.type!=='share').reduce((a,e)=>a+(Number(e.amount)||0),0);
  const nowPayCount=pending.filter(e=>String(e.id||'').startsWith('np')).length;
@@ -334,11 +409,11 @@ function cfoData(){
  const unresolvedRecon=reconciliations.filter(r=>r.status!=='balanced');
  const recent=[...approved,...pending].sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,8);
  const months=[...Array(6)].map((_,i)=>new Date(now.getFullYear(),now.getMonth()-5+i,1));
- const trend=months.map(d=>({label:d.toLocaleDateString('en-GB',{month:'short'}),value:approved.filter(e=>e.type==='saving'&&e.date&&e.date.startsWith(ym(d))).reduce((a,e)=>a+(Number(e.amount)||0),0)}));
+ const trend=months.map(d=>({label:d.toLocaleDateString('en-GB',{month:'short'}),value:approved.filter(e=>e.type==='saving'&&e.date&&e.date.startsWith(ym(d))).reduce((a,e)=>a+(Number(e.amount)||0),0)+previousFundsCache.filter(x=>(x.status||'held')==='held'&&x.recordDate&&x.recordDate.startsWith(ym(d))).reduce((a,x)=>a+(Number(x.savingsAmount)||0),0)}));
  const latestCash={};cashPositions.forEach(x=>{const k=x.accountType+':'+x.accountName;if(!latestCash[k])latestCash[k]=x});
  const cashTotal=Object.values(latestCash).reduce((a,x)=>a+(Number(x.balance)||0),0);
  const openCount=pending.length+questions.length+transferQueue.length+unresolvedRecon.length;
- return {now,monthKey,active,approved,pending,total,shareUnits,monthSavings,pendingAmount,nowPayCount,questions,noSavings,transferQueue,unresolvedRecon,recent,trend,cashTotal,cashAccounts:Object.keys(latestCash).length,openCount,monthLabel:now.toLocaleDateString('en-GB',{month:'long',year:'numeric'})};
+ return {now,monthKey,active,approved,pending,total,shareUnits,legacy,monthSavings,pendingAmount,nowPayCount,questions,noSavings,transferQueue,unresolvedRecon,recent,trend,cashTotal,cashAccounts:Object.keys(latestCash).length,openCount,monthLabel:now.toLocaleDateString('en-GB',{month:'long',year:'numeric'})};
 }
 function cfoBack(title,sub){cfoEnsureStyles();return `<div class="cfo-subhead"><button type="button" class="cfo-back" onclick="goTab('dash')" aria-label="Back to Finance home"><span aria-hidden="true">←</span> Finance home</button></div><section class="cfo-hero cfo-hero-new cfo-hero-sub"><div><span class="eyebrow">EZERVEST · OFFICE OF THE CFO</span><h2>${title}</h2><p>${sub}</p></div></section>`;}
 function cfoLink(id,icon,title,desc,badge,alert){return `<button class="cfo-nav-card" type="button" aria-label="Open ${title}" onclick="goTab('${id}')"><span class="cfo-nav-icon" aria-hidden="true">${icon}</span><span class="cfo-nav-copy"><b>${title}</b><small>${desc}</small></span><span class="cfo-nav-end">${badge?`<em class="${alert?'is-alert':''}">${badge}</em>`:'<i aria-hidden="true">→</i>'}</span></button>`;}
@@ -358,10 +433,10 @@ function cfoDash(){
  const parts=[d.pending.length&&plural(d.pending.length,'approval'),d.questions.length&&plural(d.questions.length,'question'),d.transferQueue.length&&plural(d.transferQueue.length,'transfer')].filter(Boolean);
  return `<div class="vc cm cx cx-home cx-cfo"><div class="cx-hero"><h2>Good ${greet}, ${first}</h2><p><span class="cx-dot${n?' n':''}" aria-hidden="true">${n||'✓'}</span>${n?plural(n,'thing')+' need your attention.':'Nothing needs your decision today.'}</p></div>
 ${cmTile('wide','feat',CF_TI.actions,'Action centre',n?(parts.length?parts.join(' · '):'Approvals and follow-ups'):'Approvals and follow-ups',n,"goTab('cfoActions')")}
-<h3 class="cx-grp">Key figures</h3><div class="cx-figs" aria-label="Key figures">${fig('Approved savings',money(d.total('saving')),NF(d.monthSavings)+' this month',1)}${fig('Subscriptions',money(d.total('subscription')),'Approved records',1)}${fig('Share units',d.shareUnits.toLocaleString('en-US'),'Approved transactions')}${fig('Active members',d.active.length.toLocaleString('en-US'),'Current membership')}</div>
+<h3 class="cx-grp">Key figures</h3><div class="cx-figs" aria-label="Key figures">${fig('Total savings',money(d.total('saving')),money(d.legacy.savings)+' legacy · '+NF(d.monthSavings)+' portal this month',1)}${fig('Subscriptions',money(d.total('subscription')),money(d.legacy.subscriptions)+' legacy holding',1)}${fig('Share units',d.shareUnits.toLocaleString('en-US'),d.legacy.shareUnits.toLocaleString('en-US')+' legacy · UGX 30,000/share')}${fig('Active members',d.active.length.toLocaleString('en-US'),'Current membership')}</div>
 <h3 class="cx-grp">Money</h3><div class="cx-grid">${cmTile('','navy',CF_TI.ops,'Transactions',d.pending.length?plural(d.pending.length,'pending record'):'Record and approve payments',d.pending.length,"goTab('cfoOps')")}${cmTile('','navy',CF_TI.treasury,'Members &amp; treasury',d.cashAccounts?NF(d.cashTotal):'Statements, cash, transfers',d.unresolvedRecon.length,"goTab('cfoTreasury')")}</div>
 <h3 class="cx-grp">Reports</h3><div class="cx-grid">${cmTile('','gold',CF_TI.plan,'Planning &amp; reports','Budgets, dividends, exports',0,"goTab('cfoPlanning')")}${cmTile('','gold',CF_TI.perf,'Performance',d.noSavings.length?plural(d.noSavings.length,'member')+' due this month':NF(d.monthSavings)+' this month',d.noSavings.length,"goTab('cfoPerf')")}${cmTile('wide','gold',CF_TI.recent,'Recent activity',plural(d.recent.length,'record')+' · latest transactions',0,"goTab('cfoActivity')")}</div>
-<p class="cx-note"><b>Read-only dashboard</b> — figures are generated from authorised records and cannot be edited here.<br><b>Financial governance</b> — A portal approval confirms the member ledger entry. Bank settlement must be independently verified; the cash position and reconciliation tools record that separate control.</p></div>`;
+<p class="cx-note"><b>Read-only dashboard</b> — figures are generated from authorised records and cannot be edited here. Savings, subscriptions and share units include held legacy balances; Active members remains the portal-only membership count.<br><b>Financial governance</b> — A portal approval confirms the member ledger entry. Bank settlement must be independently verified; the cash position and reconciliation tools record that separate control.</p></div>`;
 }
 function cfoActionsPage(){
  const d=cfoData(),task=(icon,title,copy,tab,label)=>`<div class="cfo-task cfo-task-warn"><div class="cfo-task-icon">${icon}</div><div class="cfo-task-body"><b>${title}</b><p>${copy}</p></div><button class="p" onclick="goTab('${tab}')">${label}</button></div>`,a=[];
@@ -379,7 +454,7 @@ function cfoOpsPage(){
 }
 function cfoTreasuryPage(){
  const d=cfoData(),t=d.transferQueue.length,r=d.unresolvedRecon.length;
- return `<div class="official-dashboard official-cfo">${cfoBack('Members & treasury','Member accounts, verified external balances and ownership transfers.')}<section class="cfo-metrics cfo-metrics-new cfo-metrics-3"><article class="cfo-metric"><div class="cfo-metric-top"><span>VERIFIED POSITION</span><i>UGX</i></div><strong>${d.cashAccounts?NF(d.cashTotal):'—'}</strong><small>${d.cashAccounts} account(s) recorded</small></article><article class="cfo-metric"><div class="cfo-metric-top"><span>RECON DIFFERENCES</span></div><strong>${r}</strong><small>Saved with unresolved items</small></article><article class="cfo-metric"><div class="cfo-metric-top"><span>TRANSFERS WAITING</span></div><strong>${t}</strong><small>Need CFO verification</small></article></section><section class="cfo-link-list">${cfoLink('cfoAccounts','✎','Member account records','Correct financial records with a full audit trail')}${cfoLink('cfoStatements','▤','Member statements','Review approved entries by member')}${cfoLink('cfoCash','▣','Cash position','Record verified bank, mobile-money and cash balances')}${cfoLink('cfoRecon','⇄','Statement reconciliation','Match approved records to external statements',r?r+' differences':'Review',r)}${cfoLink('shr','◇','Share transfers','Verify payment and ownership transfer',t?t+' waiting':'No pending',t)}</section><p class="cfo-footnote">Portal approvals are not proof of bank settlement. The cash position is a control record, not a live bank feed.</p></div>`;
+ return `<div class="official-dashboard official-cfo">${cfoBack('Members & treasury','Member accounts, verified external balances and ownership transfers.')}<section class="cfo-metrics cfo-metrics-new cfo-metrics-3"><article class="cfo-metric"><div class="cfo-metric-top"><span>VERIFIED POSITION</span><i>UGX</i></div><strong>${d.cashAccounts?NF(d.cashTotal):'—'}</strong><small>${d.cashAccounts} account(s) recorded</small></article><article class="cfo-metric"><div class="cfo-metric-top"><span>RECON DIFFERENCES</span></div><strong>${r}</strong><small>Saved with unresolved items</small></article><article class="cfo-metric"><div class="cfo-metric-top"><span>TRANSFERS WAITING</span></div><strong>${t}</strong><small>Need CFO verification</small></article></section><section class="cfo-link-list">${cfoLink('cfoPreviousFunds','◷','Previous members’ funds','Register legacy savings and subscriptions for members not yet on the portal')}${cfoLink('cfoAccounts','✎','Member account records','Correct financial records with a full audit trail')}${cfoLink('cfoStatements','▤','Member statements','Review approved entries by member')}${cfoLink('cfoCash','▣','Cash position','Record verified bank, mobile-money and cash balances')}${cfoLink('cfoRecon','⇄','Statement reconciliation','Match approved records to external statements',r?r+' differences':'Review',r)}${cfoLink('shr','◇','Share transfers','Verify payment and ownership transfer',t?t+' waiting':'No pending',t)}</section><p class="cfo-footnote">Portal approvals are not proof of bank settlement. The cash position is a control record, not a live bank feed.</p></div>`;
 }
 function cfoPlanningPage(){
  return `<div class="official-dashboard official-cfo">${cfoBack('Planning & reporting','Prepare budgets and distributions, close periods and export reports.')}<section class="cfo-link-list">${cfoLink('cfoBudget','◫','Budget & expenses','Compare planned budgets with actual spending')}${cfoLink('cfoDividends','◇','Dividend workspace','Calculate proposed distributions and reserves')}${cfoLink('cfoClose','✓','Financial period closing','Complete the period review checklist')}${cfoLink('finReport','▥','Reports & exports','Review approved totals and export records')}</section></div>`;
@@ -429,26 +504,31 @@ async function saveGr(){
 
 
 /* CFO: legacy funds register for former members who have not activated their portal account. */
-let previousFundsCache=[],previousFundsLoaded=false,previousFundsAuditCache=[];
+let previousFundsCache=[],previousFundsLoaded=false,previousFundsLoading=false,previousFundsAuditCache=[];
+const PREVIOUS_SAVING_SHARE_PRICE=30000;
+function previousMemberIdentityKey(x){return String(x.membershipNumber||x.memberName||x.id).trim().toLowerCase();}
+function previousMemberShareUnits(x){const key=previousMemberIdentityKey(x),balance=previousFundsCache.filter(v=>(v.status||'held')==='held'&&previousMemberIdentityKey(v)===key).reduce((n,v)=>n+(Number(v.savingsAmount)||0),0);return Math.floor((balance+1e-8)/PREVIOUS_SAVING_SHARE_PRICE);}
+function previousFundsTotals(){const held=previousFundsCache.filter(x=>(x.status||'held')==='held'),savings=held.reduce((n,x)=>n+(Number(x.savingsAmount)||0),0),subscriptions=held.reduce((n,x)=>n+(Number(x.subscriptionAmount)||0),0),groups={};held.forEach(x=>{const key=previousMemberIdentityKey(x);groups[key]=(groups[key]||0)+(Number(x.savingsAmount)||0);});const shareUnits=Object.values(groups).reduce((n,balance)=>n+Math.floor((balance+1e-8)/PREVIOUS_SAVING_SHARE_PRICE),0);return {savings,subscriptions,shareUnits,records:held.length};}
 function previousFundsToday(){return new Date().toISOString().slice(0,10);}
 function previousFundsPage(){
  if(!isCfo())return '<section class="card"><p>Only the CFO can access previous members’ funds.</p></section>';
- if(!previousFundsLoaded)setTimeout(loadPreviousFunds,0);
+ if(!previousFundsLoaded&&!previousFundsLoading)setTimeout(loadPreviousFunds,0);
  const active=previousFundsCache.filter(x=>(x.status||'held')==='held');
- const savings=active.reduce((n,x)=>n+(Number(x.savingsAmount)||0),0),subs=active.reduce((n,x)=>n+(Number(x.subscriptionAmount)||0),0);
+ const totals=previousFundsTotals(),savings=totals.savings,subs=totals.subscriptions;
  const fmt=n=>NF(n);
  return `<div class="official-dashboard official-cfo">${cfoBack('Previous members’ funds','A controlled holding register for savings and subscriptions belonging to previous members who have not yet activated their Digital Twin accounts.')}
- <section class="cfo-metrics cfo-metrics-new cfo-metrics-2 pf-summary"><article class="cfo-metric"><span>HOLDING · SAVINGS</span><b>${fmt(savings)}</b><small>${active.filter(x=>Number(x.savingsAmount)>0).length} member records</small></article><article class="cfo-metric"><span>HOLDING · SUBSCRIPTIONS</span><b>${fmt(subs)}</b><small>${active.filter(x=>Number(x.subscriptionAmount)>0).length} member records</small></article></section>
+ <section class="cfo-metrics cfo-metrics-new cfo-metrics-3 pf-summary"><article class="cfo-metric"><span>HOLDING · SAVINGS</span><b>${fmt(savings)}</b><small>${active.filter(x=>Number(x.savingsAmount)>0).length} member records</small></article><article class="cfo-metric"><span>HOLDING · SUBSCRIPTIONS</span><b>${fmt(subs)}</b><small>${active.filter(x=>Number(x.subscriptionAmount)>0).length} member records</small></article><article class="cfo-metric"><span>ESTIMATED SHARE UNITS</span><b>${totals.shareUnits.toLocaleString('en-US')}</b><small>UGX 30,000 per whole share</small></article></section>
  <section class="card cfo-panel pf-panel"><div class="cfo-panel-head"><div><h3>Register a previous member</h3><p class="sub">Enter the former member’s funds separately. These are not included in active member portal balances until transferred.</p></div></div>
  <div class="g2 pf-form-grid"><label>Previous member’s full name<input id="pfName" maxlength="120" placeholder="Full name"></label><label>Membership number (optional)<input id="pfNumber" maxlength="40" placeholder="Former membership number"></label><label>Savings balance (UGX)<input id="pfSavings" type="number" min="0" step="1" value="0"></label><label>Subscriptions balance (UGX)<input id="pfSubs" type="number" min="0" step="1" value="0"></label><label>Record date<input id="pfDate" type="date" value="${previousFundsToday()}"></label><label>Contact / reference (optional)<input id="pfContact" maxlength="120" placeholder="Phone or reference"></label></div><label>Notes (optional)<textarea id="pfNotes" maxlength="500" rows="2" placeholder="Source of record or supporting reference"></textarea><button class="p" type="button" onclick="savePreviousFund()">Save previous member record</button></section>
  <section class="card cfo-panel pf-panel"><div class="cfo-panel-head"><div><h3>Unclaimed funds</h3><p class="sub">Only records still held appear here. Transferred or settled records remain in the history.</p></div><button type="button" onclick="loadPreviousFunds()">Refresh</button></div>
- <div class="scroll"><table class="cfo-table pf-table"><thead><tr><th>Previous member</th><th>Savings</th><th>Subscriptions</th><th>Record date</th><th>Actions</th></tr></thead><tbody>${active.map(x=>`<tr><td><b>${esc(x.memberName||'Unnamed')}</b><small style="display:block">${esc(x.membershipNumber||'')}${x.contact?' · '+esc(x.contact):''}</small></td><td>${fmt(x.savingsAmount||0)}</td><td>${fmt(x.subscriptionAmount||0)}</td><td>${esc(x.recordDate||'—')}</td><td><div class="cfo-row-actions"><button class="p" type="button" onclick="editPreviousFund('${esc(x.id)}')">Edit</button><button class="p" type="button" onclick="transferPreviousFund('${esc(x.id)}')">Move to member</button><button class="p" type="button" onclick="settlePreviousFund('${esc(x.id)}')">Resolve / shares sold</button></div></td></tr>`).join('')||'<tr><td colspan="5">No previous-member funds are currently held.</td></tr>'}</tbody></table></div></section>
+ <div class="scroll"><table class="cfo-table pf-table"><thead><tr><th>Previous member</th><th>Savings</th><th>Subscriptions</th><th>Estimated shares</th><th>Record date</th><th>Actions</th></tr></thead><tbody>${active.map(x=>`<tr><td><b>${esc(x.memberName||'Unnamed')}</b><small style="display:block">${esc(x.membershipNumber||'')}${x.contact?' · '+esc(x.contact):''}</small></td><td>${fmt(x.savingsAmount||0)}</td><td>${fmt(x.subscriptionAmount||0)}</td><td>${previousMemberShareUnits(x).toLocaleString('en-US')}</td><td>${esc(x.recordDate||'—')}</td><td><div class="cfo-row-actions"><button class="p" type="button" onclick="editPreviousFund('${esc(x.id)}')">Edit</button><button class="p" type="button" onclick="transferPreviousFund('${esc(x.id)}')">Move to member</button><button class="p" type="button" onclick="settlePreviousFund('${esc(x.id)}')">Resolve / shares sold</button></div></td></tr>`).join('')||'<tr><td colspan="6">No previous-member funds are currently held.</td></tr>'}</tbody></table></div></section>
  <section class="card cfo-panel pf-panel pf-secondary"><div class="cfo-panel-head"><div><h3>Resolved / transferred history</h3><p class="sub">These records are retained for accountability and are no longer counted in the holding totals.</p></div></div><div class="scroll"><table class="cfo-table pf-table"><thead><tr><th>Member</th><th>Original savings</th><th>Original subscriptions</th><th>Outcome</th><th>Date</th></tr></thead><tbody>${previousFundsCache.filter(x=>x.status&&x.status!=='held').map(x=>`<tr><td>${esc(x.memberName||'Unnamed')}</td><td>${fmt(x.savingsAmount||0)}</td><td>${fmt(x.subscriptionAmount||0)}</td><td>${esc(x.status==='transferred'?'Moved to member account':x.status==='settled'?'Resolved / shares sold':x.status)}</td><td>${esc(x.resolvedAt&&x.resolvedAt.toDate?x.resolvedAt.toDate().toLocaleDateString():x.recordDate||'—')}</td></tr>`).join('')||'<tr><td colspan="5">No resolved records yet.</td></tr>'}</tbody></table></div></section><section class="card cfo-panel pf-panel pf-secondary"><div class="cfo-panel-head"><div><h3>Register activity</h3><p class="sub">Append-only history of registrations, edits, transfers and resolutions.</p></div></div><div class="scroll"><table class="cfo-table pf-table"><thead><tr><th>Action</th><th>Details</th><th>Recorded</th></tr></thead><tbody>${previousFundsAuditCache.map(a=>`<tr><td>${esc(a.action||'')}</td><td>${esc(a.summary||'')}${a.device?`<small style="display:block">Device: ${esc(a.device)}</small>`:''}</td><td>${esc(a.createdAt&&a.createdAt.toDate?a.createdAt.toDate().toLocaleString():'—')}</td></tr>`).join('')||'<tr><td colspan="3">No activity recorded yet.</td></tr>'}</tbody></table></div></section></div>`;
 }
 async function loadPreviousFunds(){
- if(!isCfo())return;
- try{const snap=await db.collection('previousMemberFunds').get();previousFundsCache=snap.docs.map(d=>({id:d.id,...d.data()}));const audit=await db.collection('previousMemberFundsAudit').get();previousFundsAuditCache=audit.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>{const av=a.createdAt&&a.createdAt.toMillis?a.createdAt.toMillis():0,bv=b.createdAt&&b.createdAt.toMillis?b.createdAt.toMillis():0;return bv-av});previousFundsLoaded=true;if(tab==='cfoPreviousFunds')render();}
+ if(!isCfo()||previousFundsLoading)return;previousFundsLoading=true;
+ try{const snap=await db.collection('previousMemberFunds').get();previousFundsCache=snap.docs.map(d=>({id:d.id,...d.data()}));const audit=await db.collection('previousMemberFundsAudit').get();previousFundsAuditCache=audit.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>{const av=a.createdAt&&a.createdAt.toMillis?a.createdAt.toMillis():0,bv=b.createdAt&&b.createdAt.toMillis?b.createdAt.toMillis():0;return bv-av});previousFundsLoaded=true;if(['cfoPreviousFunds','dash','cfoPerf','finReport','cfoPlanning'].includes(tab))render();}
  catch(e){console.warn('Previous-member funds could not be loaded',e);alert('Could not load the previous members’ funds register. Check the deployed Firestore rules.');}
+ finally{previousFundsLoading=false;}
 }
 async function previousFundsAudit(batch,action,id,summary,extra={}){
  const ref=db.collection('previousMemberFundsAudit').doc();batch.set(ref,{action,recordId:id,actorUid:U.uid,actorRole:'cfo',summary:String(summary||'').slice(0,300),createdAt:TS(),...extra});
@@ -504,13 +584,29 @@ function cfoAccountsPage(){
  const uid=selected&&selected.id;
  const rows=uid?(cfoAccountRowsUid===uid?cfoAccountRowsCache:[...allA,...queue].filter(e=>e.uid===uid&&MONEY.includes(e.type))).sort((a,b)=>(b.date||'').localeCompare(a.date||'')):[];
  const option=ms.map(m=>`<option value="${esc(m.id)}"${uid===m.id?' selected':''}>${esc(m.name||'Member')}${m.membershipNumber?' · '+esc(m.membershipNumber):''}</option>`).join('');
+ const sum=(type)=>rows.filter(e=>e.type===type&&e.status==='approved').reduce((a,e)=>a+(Number(type==='share'?e.shares:e.amount)||0),0);
+ const pending=rows.filter(e=>e.status==='pending').length;
+ const status=e=>String(e.status||'unknown').toLowerCase().replace(/[^a-z0-9_-]/g,'');
  if(uid){setTimeout(cfoLoadAccountAudit,0);if(cfoAccountRowsUid!==uid)setTimeout(cfoLoadAccountRows,0);}
- return `<div class="official-dashboard official-cfo">${cfoBack('Member account records','Open a member account, review its financial records and correct an entry when necessary. Every correction is permanently logged with the device used.')}
- <section class="workspace-section"><label><b>Select member account</b><select id="cfoAccountMember" onchange="cfoSelectAccount(this.value)">${option}</select></label>${selected?`<p class="cfo-footnote">${esc(selected.email||'')}${selected.membershipNumber?' · '+esc(selected.membershipNumber):''}</p>`:'<p>No active member accounts were found.</p>'}</section>
- <section class="card cfo-panel cfa-panel"><div class="cfo-panel-head"><div><h3>Financial account records</h3><p class="sub">Approved and pending savings, subscriptions, dividends, fines and share records.</p></div><span class="cfo-tag">${rows.length} RECORDS</span></div>
- <div class="scroll"><table class="cfo-table cfa-table"><thead><tr><th>Date</th><th>Record</th><th>Amount / units</th><th>Status</th><th>Action</th></tr></thead><tbody>${rows.map(e=>`<tr><td>${esc(e.date||'—')}</td><td>${esc(LB[e.type]||e.type)}${e.detail?`<small style="display:block">${esc(e.detail)}</small>`:''}</td><td>${e.type==='share'?esc(e.shares||0)+' units':NF(e.amount)}</td><td>${esc(e.status||'—')}</td><td><button class="p" type="button" onclick="cfoEditMemberRecord('${esc(e.id)}')">Edit</button></td></tr>`).join('')||'<tr><td colspan="5">No financial records found for this member.</td></tr>'}</tbody></table></div></section>
- <section class="card cfo-panel cfa-panel cfa-history"><div class="cfo-panel-head"><div><h3>Correction history</h3><p class="sub">Previous CFO edits, including before-and-after values and the recorded device.</p></div><button type="button" onclick="cfoLoadAccountAudit()">Refresh history</button></div><div id="cfoAccountAudit"><p class="sub">Loading audit history…</p></div></section></div>`;
+ return `<div class="official-dashboard official-cfo cfa-page">${cfoBack('Member account records','A controlled view of each member’s financial history. Review records, make authorised corrections and retain a complete audit trail.')}
+ <section class="cfa-memberbar cfa-panel">
+  <div class="cfa-memberbar-copy"><span class="cfa-overline">ACCOUNT LOOKUP</span><h3>Select a member</h3><p>Choose a member to inspect their recorded financial activity.</p></div>
+  <div class="cfa-memberbar-control"><label for="cfoAccountMember">Member account</label><select id="cfoAccountMember" onchange="cfoSelectAccount(this.value)">${option||'<option value="">No members available</option>'}</select></div>
+  ${selected?`<div class="cfa-member-identity"><span class="cfa-avatar" aria-hidden="true">${esc((selected.name||'M').trim().charAt(0).toUpperCase())}</span><div><b>${esc(selected.name||'Member')}</b><span>${esc(selected.membershipNumber||'Membership number not recorded')}</span><small>${esc(selected.email||'Email not recorded')}</small></div><span class="cfa-member-state">${esc(selected.status||'Account')}</span></div>`:'<p class="cfa-empty">No member accounts are available.</p>'}
+ </section>
+ ${uid?`<section class="cfa-stat-grid" aria-label="Member financial summary">
+  <article class="cfa-stat"><span class="cfa-stat-icon cfa-blue">S</span><div><small>APPROVED SAVINGS</small><strong>${NF(sum('saving'))}</strong><em>UGX</em></div></article>
+  <article class="cfa-stat"><span class="cfa-stat-icon cfa-gold">₊</span><div><small>APPROVED SUBSCRIPTIONS</small><strong>${NF(sum('subscription'))}</strong><em>UGX</em></div></article>
+  <article class="cfa-stat"><span class="cfa-stat-icon cfa-green">◇</span><div><small>SHARE UNITS</small><strong>${Number(sum('share')).toLocaleString('en-US')}</strong><em>Approved units</em></div></article>
+ </section>`:''}
+ <section class="card cfo-panel cfa-panel cfa-records">
+  <div class="cfo-panel-head"><div><span class="cfa-overline">FINANCIAL REGISTER</span><h3>Account activity</h3><p class="sub">Approved and pending savings, subscriptions, dividends, fines and share records. Select Edit to correct an eligible entry.</p></div><div class="cfa-record-count"><b>${rows.length}</b><span>RECORDS</span></div></div>
+  <div class="cfa-quickline"><span><i class="cfa-dot cfa-dot-approved"></i> ${rows.filter(e=>e.status==='approved').length} approved</span><span><i class="cfa-dot cfa-dot-pending"></i> ${pending} pending</span><span>${rows.filter(e=>e.status==='rejected').length} rejected</span></div>
+  <div class="scroll"><table class="cfo-table cfa-table"><thead><tr><th>Date</th><th>Transaction</th><th>Amount / units</th><th>Status</th><th>Action</th></tr></thead><tbody>${rows.map(e=>`<tr><td><span class="cfa-date">${esc(e.date||'—')}</span></td><td><b class="cfa-record-type">${esc(LB[e.type]||e.type)}</b>${e.detail?`<small class="cfa-reference">${esc(e.detail)}</small>`:''}</td><td class="cfa-value">${e.type==='share'?esc(e.shares||0)+' units':NF(e.amount)}</td><td><span class="cfa-status cfa-status-${status(e)}">${esc(e.status||'Unknown')}</span></td><td><button class="cfa-edit-btn" type="button" onclick="cfoEditMemberRecord('${esc(e.id)}')"><span aria-hidden="true">✎</span> Edit</button></td></tr>`).join('')||'<tr><td colspan="5"><div class="cfa-empty"><b>No financial records yet</b><span>When this member has recorded financial activity, it will appear here.</span></div></td></tr>'}</tbody></table></div>
+ </section>
+ <section class="card cfo-panel cfa-panel cfa-history"><div class="cfo-panel-head"><div><span class="cfa-overline">ACCOUNTABILITY</span><h3>Correction history</h3><p class="sub">A permanent record of previous edits, including the before-and-after values, responsible CFO and device details.</p></div><button class="cfa-refresh-btn" type="button" onclick="cfoLoadAccountAudit()">↻ Refresh</button></div><div id="cfoAccountAudit"><p class="sub">Loading correction history…</p></div></section></div>`;
 }
+
 function cfoSelectAccount(uid){window.cfoAccountSelectedUid=uid;cfoAccountRowsUid='';cfoAccountRowsCache=[];render();cfoLoadAccountRows();cfoLoadAccountAudit();}
 async function cfoLoadAccountRows(){
  const uid=window.cfoAccountSelectedUid;if(!uid||!isCfo())return;

@@ -204,7 +204,7 @@ function compactNavigationGroups(groups){
  const idSets={
   member:['twin','home','nowpay','stm','inv','shr','rec','dcs','vote','resView','inb','cal','minutes','prof','myCerts','proDev','aud'],
   admin:['twin','dash','resView','cal','adminActions','adminMembers','adminGovern','adminCerts','nowpay','prof','myCerts','proDev','mem','membershipNumbers','restoreMembers','memberMonitor','reviews','docTracking','cioInv','cioReport','minutes','msg','mail','aud','dcs','govEdit','certificates','off','polls'],
-  cfo:['twin','dash','resView','cal','minutes','cfoActions','cfoOps','cfoTreasury','cfoPlanning','cfoPerf','cfoActivity','nowpay','prof','myCerts','proDev','led','off','aud','cfoRecon','cfoAccounts','cfoStatements','cfoCash','cfoBudget','cfoDividends','cfoClose','shr','finReport','certificates','polls'],
+  cfo:['twin','dash','resView','cal','minutes','cfoActions','cfoOps','cfoTreasury','cfoPlanning','cfoPerf','cfoActivity','nowpay','prof','myCerts','proDev','led','off','aud','cfoPreviousFunds','cfoRecon','cfoAccounts','cfoStatements','cfoCash','cfoBudget','cfoDividends','cfoClose','shr','finReport','certificates','polls'],
   secretary:['twin','dash','secMeetings','prof','myCerts','proDev','cal','schedule','agenda','secretaryAttendance','checkin','absences','resolutions','reviews','minutes','msg','mail','off','dcs','polls'],
   auditor:['twin','dash','prof','myCerts','proDev','resView','cal','minutes','auditFinancial','auditMembers','auditInvestments','auditMeetings','auditGovernance','aud','dcs'],
   cio:['twin','dash','prof','myCerts','proDev','resView','cal','minutes','cioInv','inv','cioReport','polls']
