@@ -63,8 +63,9 @@ describe('CFO', () => {
     b.set(doc(d, 'financialAudit', 'delete_delF'), audit(d, 'delete_delF', 'delF', 'delete'));
     await assertFails(b.commit());
     for (const uid of ['mem1', 'sec1', 'aud1', 'cio1']) {
-      const x = writeBatch(db(uid));
-      x.delete(doc(db(uid), 'entries', 'delM'));
+      const dx = db(uid);
+      const x = writeBatch(dx);
+      x.delete(doc(dx, 'entries', 'delM'));
       await assertFails(x.commit());
     }
   });

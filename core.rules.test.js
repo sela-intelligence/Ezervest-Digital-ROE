@@ -20,6 +20,7 @@ describe('Core data rules', () => {
       await setDoc(doc(d, 'submissions', 'mem1'), { ownerUid: 'mem1', name: 'mem1 name', email: 'mem1@x.org' });
       await setDoc(doc(d, 'nextOfKin', 'mem1'), { name: 'k', relationship: 'r', phone: '1', updatedAt: new Date() });
       await setDoc(doc(d, 'certs', 'ABCDEF123456'), { uid: 'mem1', name: 'mem1', kind: 'shares', shares: 1, since: '2026-01-01', status: 'valid', issuedBy: 'adm1', issuedAt: new Date() });
+      await setDoc(doc(d, 'certs', 'DELETEME0001'), { uid: 'mem1', name: 'mem1', kind: 'shares', shares: 1, since: '2026-01-01', status: 'valid', issuedBy: 'adm1', issuedAt: new Date() });
       await setDoc(doc(d, 'certificateSignatures', 'ABCDEF123456', 'signatures', 'chairperson'), { signatureData: 'data:image/png;base64,AAAA' });
       await setDoc(doc(d, 'reviews', 'rv1'), { uid: 'mem1', memberName: 'mem1', notice: 'Notice text', status: 'open', createdBy: 'sec1', createdAt: new Date() });
     });
@@ -105,11 +106,13 @@ describe('Core data rules', () => {
       b.set(doc(d, 'certificateSignatures', code, 'signatures', 'secretary'), sig('secretary', 'S'));
       await assertFails(b.commit());
     });
-    it('only admin can revoke; revocation needs reason; no other edits; no delete', async () => {
+    it('only admin can revoke or delete; revocation needs reason; no other edits', async () => {
       const rev = { status: 'revoked', revokedAt: ts(), revokedBy: 'adm1', revocationReason: 'test' };
       await assertFails(updateDoc(doc(db('cfo1'), 'certs', 'ABCDEF123456'), { ...rev, revokedBy: 'cfo1' }));
       await assertFails(updateDoc(doc(admin(), 'certs', 'ABCDEF123456'), { ...rev, shares: 99 }));
-      await assertFails(deleteDoc(doc(admin(), 'certs', 'ABCDEF123456')));
+      await assertFails(deleteDoc(doc(db('cfo1'), 'certs', 'ABCDEF123456')));
+      await assertFails(deleteDoc(doc(db('mem1'), 'certs', 'ABCDEF123456')));
+      await assertSucceeds(deleteDoc(doc(admin(), 'certs', 'DELETEME0001'))); // only the administrator may delete
       await assertSucceeds(updateDoc(doc(admin(), 'certs', 'ABCDEF123456'), rev));
     });
     it('signature images: owner and admin can read; others and list cannot; signatures are not malformed', async () => {

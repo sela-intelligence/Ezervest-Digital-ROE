@@ -17,6 +17,7 @@ describe('Audio meetings rules', () => {
       await setDoc(doc(d, 'audioMeetings', 'm1'), { title: 'Monthly meeting', start: new Date(Date.now() + 864e5), durationMin: 60, agenda: '', speakers: [{ uid: 'sec1', name: 'sec1' }], status: 'scheduled', hostUid: 'sec1', hostName: 'sec1', createdBy: 'sec1', createdByName: 'sec1', createdAt: new Date() });
       await setDoc(doc(d, 'audioMeetings', 'live2'), { title: 'Live two', start: new Date(), durationMin: 60, agenda: '', speakers: [{ uid: 'sec1', name: 'sec1' }], status: 'live', hostUid: 'sec1', hostName: 'sec1', createdBy: 'sec1', createdByName: 'sec1', createdAt: new Date() });
       await setDoc(doc(d, 'audioMeetings', 'live1'), { title: 'Live meeting', start: new Date(), durationMin: 60, agenda: '', speakers: [{ uid: 'sec1', name: 'sec1' }], status: 'live', hostUid: 'sec1', hostName: 'sec1', createdBy: 'sec1', createdByName: 'sec1', createdAt: new Date() });
+      await setDoc(doc(d, 'audioMeetings', 'live3'), { title: 'Live three', start: new Date(), durationMin: 60, agenda: '', speakers: [{ uid: 'sec1', name: 'sec1' }], status: 'live', hostUid: 'sec1', hostName: 'sec1', createdBy: 'sec1', createdByName: 'sec1', createdAt: new Date() });
     });
   });
   after(() => env.cleanup());
@@ -174,7 +175,7 @@ describe('Audio meetings rules', () => {
   });
 
   describe('Auditor (independent oversight)', () => {
-    const live = () => doc(db('aud1'), 'audioMeetings', 'live1');
+    const live = () => doc(db('aud1'), 'audioMeetings', 'live3');
     it('the Auditor can read meetings', () => assertSucceeds(getDoc(doc(db('aud1'), 'audioMeetings', 'm1'))));
     it('the Auditor cannot schedule a meeting', () => assertFails(setDoc(doc(db('aud1'), 'audioMeetings', 'aud-new'), mtg('aud1'))));
     it('the Auditor can join a live meeting as a listener', () => assertSucceeds(setDoc(doc(live(), 'participants', 'aud1'),

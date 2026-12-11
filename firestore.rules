@@ -1300,7 +1300,7 @@ service cloud.firestore {
         && (!('started' in u) || u.started in ['started', 'not_started', '']);
     }
     match /professionalDevelopment/{uid} {
-      allow read: if isAdmin() || signedIn() && uid == request.auth.uid;
+      allow read: if signedIn() && uid == request.auth.uid;
       allow create, update: if (active() || isAdmin())
         && uid == request.auth.uid
         && request.resource.data.keys().hasOnly(['resume', 'pathway', 'skills', 'purpose', 'updatedAt'])

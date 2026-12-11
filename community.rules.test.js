@@ -62,8 +62,9 @@ describe('Community rules', () => {
 
   it('only the recipient can add delivered and read receipts, once each, and nothing else can change', async () => {
     await env.withSecurityRulesDisabled(async ctx => {
+      const d = ctx.firestore();
       for (const id of ['r1', 'r2', 'r3'])
-        await setDoc(doc(ctx.firestore(), 'messages', id), { from: 'bob', fromName: 'BOB', to: 'ann', toName: 'ANN', body: 'hi', createdAt: new Date() });
+        await setDoc(doc(d, 'messages', id), { from: 'bob', fromName: 'BOB', to: 'ann', toName: 'ANN', body: 'hi', createdAt: new Date() });
     });
     // recipient: delivered, then read
     await assertSucceeds(updateDoc(doc(db('ann'), 'messages', 'r1'), { deliveredAt: serverTimestamp() }));

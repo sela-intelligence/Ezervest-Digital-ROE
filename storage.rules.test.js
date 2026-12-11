@@ -7,7 +7,7 @@ const { ref, uploadBytes, getBytes, deleteObject } = require('firebase/storage')
 describe('Storage rules (meeting minutes)', () => {
   let env;
   before(async () => {
-    env = await initializeTestEnvironment({ projectId: 'ezervest-storage-test',
+    env = await initializeTestEnvironment({ projectId: process.env.GCLOUD_PROJECT || 'demo-test',
       firestore: { rules: fs.readFileSync('firestore.rules', 'utf8') },
       storage: { rules: fs.readFileSync('storage.rules', 'utf8') } });
     await env.withSecurityRulesDisabled(async ctx => {
