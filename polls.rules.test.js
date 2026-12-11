@@ -46,7 +46,8 @@ describe('Member polls rules', () => {
   });
 
   describe('poll content is validated', () => {
-    const d = db('sec1');
+    let d;
+    before(() => { d = db('sec1'); });   // db() needs the emulator environment, which only exists once the outer before() has run
     it('rejects an unknown poll type', async () => assertFails(setDoc(doc(d, 'polls', 'bad1'), amend('sec1', { type: 'other' }))));
     it('rejects an amendment for an unknown document', async () => assertFails(setDoc(doc(d, 'polls', 'bad2'), amend('sec1', { docKey: 'nothing' }))));
     it('rejects an amendment without a majority rule', async () => assertFails(setDoc(doc(d, 'polls', 'bad3'), amend('sec1', { threshold: 'whatever' }))));

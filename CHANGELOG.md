@@ -1,5 +1,9 @@
 # Changelog
 
+## v26.1 (2026-12-11) - Fix: polls rules test crashed before any test could run
+- `polls.rules.test.js`: the "poll content is validated" group called `db('sec1')` while mocha was still collecting tests, before the emulator environment existed, so `npm test` stopped with "Cannot read properties of undefined (reading 'authenticatedContext')". The connection is now created in a `before()` hook. No rules or website code changed.
+- Because that error stopped every test file from running, other problems in the rules tests may show up on the next CI run; they were hidden until now.
+
 ## v26 (2026-12-11) - Automatic checks on every push, and a safe repository cleanup
 - **CI:** new `.github/workflows/test.yml` runs `npm run check` (meetings, push, message ticks, secretariat view) and `npm test` (Firestore and Storage rules in the emulators) on every push and pull request, so a broken rule or screen is caught before release. New `npm run check` script in `package.json`.
 - **Optional manual deploy:** `.github/workflows/firebase-deploy.yml` (Actions tab > Run workflow) publishes rules and storage rules first, then the website. Needs a `FIREBASE_SERVICE_ACCOUNT` repository secret; never commit that key. Cloud Functions are still deployed by hand.
