@@ -1,0 +1,30 @@
+# Manual only: Actions tab > "Deploy to Firebase" > Run workflow.
+# One-time setup: add a repository secret FIREBASE_SERVICE_ACCOUNT holding a service-account JSON key with Firebase deploy rights
+# (Firebase console > Project settings > Service accounts). Never commit that key to the repository.
+# Rules are published before the website. Cloud Functions are NOT deployed here: run `firebase deploy --only functions` yourself when functions/ changes.
+name: Deploy to Firebase
+
+on:
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Save service account key
+        env:
+          SA_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: printf '%s' "$SA_KEY" > "$RUNNER_TEMP/sa.json"
+
+      - name: Deploy rules, then hosting
+        env:
+          GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/sa.json
+        run: |
+          npx --yes firebase-tools@13 deploy --only firestore:rules,storage --project ezervest-digital-roe-be93f --non-interactive
+          npx --yes firebase-tools@13 deploy --only hosting --project ezervest-digital-roe-be93f --non-interactive
