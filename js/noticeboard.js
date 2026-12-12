@@ -25,6 +25,45 @@ const NB_ICON={
 };
 const nbSvg=k=>`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${NB_ICON[k]||NB_ICON.news}</svg>`;
 
+/* ---------- how a notice is written and laid out ----------
+   The message stays plain text (so older announcements still work). A few simple line patterns turn it into a tidy notice:
+     # Heading  (or a short line ending with a colon, e.g. "What to bring:")   -> heading
+     - item  /  • item  /  1. item                                              -> bullet or numbered list
+     Date: ...  Time: ...  Venue: ...  Deadline: ...                            -> event detail lines with an icon
+     **text**                                                                   -> bold
+     any other line                                                             -> paragraph (a blank line separates paragraphs)
+   Everything is escaped first, so nothing a poster types can run as code. */
+const NB_FACT_ICON={
+ date:'<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3.5v3M16 3.5v3"/>',
+ time:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/>',
+ venue:'<path d="M12 21s6.5-5.6 6.5-11a6.5 6.5 0 0 0-13 0c0 5.4 6.5 11 6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
+ deadline:'<path d="M6 3.5v17M6 5h11l-2.2 3.5L17 12H6"/>',
+ other:'<circle cx="12" cy="12" r="3"/>'
+};
+const NB_FACT_KEYS={date:'date',when:'date',day:'date',starts:'date',ends:'date',time:'time',venue:'venue',where:'venue',location:'venue',place:'venue',deadline:'deadline',due:'deadline','due date':'deadline','pay by':'deadline',rsvp:'deadline',contact:'other',fee:'other',cost:'other',amount:'other',author:'other',book:'other',dress:'other'};
+function nbBold(s){return esc(s).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')}
+function nbRich(body){
+ const lines=String(body||'').replace(/\r/g,'').split('\n'),out=[];let list='',facts=false;
+ const close=()=>{if(list){out.push('</'+list+'>');list=''}if(facts){out.push('</div>');facts=false}};
+ lines.forEach(raw=>{
+  const t=raw.trim();if(!t){close();return}
+  let m=t.match(/^#{1,3}\s+(.+)$/);
+  if(m){close();out.push('<h4 class="nb-h">'+nbBold(m[1])+'</h4>');return}
+  m=t.match(/^([A-Za-z ]{2,12})\s*[:\-–]\s*(.+)$/);
+  if(m&&NB_FACT_KEYS[m[1].trim().toLowerCase()]){
+   if(list){out.push('</'+list+'>');list=''}
+   if(!facts){out.push('<div class="nb-facts">');facts=true}
+   const kind=NB_FACT_KEYS[m[1].trim().toLowerCase()],label=m[1].trim().replace(/^./,c=>c.toUpperCase());
+   out.push(`<div class="nb-fact nb-fact-${kind}"><span class="nb-fi"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${NB_FACT_ICON[kind]}</svg></span><span class="nb-ft"><small>${esc(label)}</small><b>${nbBold(m[2])}</b></span></div>`);return}
+  m=t.match(/^(?:([-•*–])|(\d+)[.)])\s+(.+)$/);
+  if(m){if(facts){out.push('</div>');facts=false}const want=m[2]?'ol':'ul';if(list!==want){if(list)out.push('</'+list+'>');out.push('<'+want+' class="nb-list">');list=want}out.push('<li>'+nbBold(m[3])+'</li>');return}
+  close();
+  if(/^[^:]{2,50}:$/.test(t)&&!/^https?:/i.test(t)){out.push('<h4 class="nb-h">'+nbBold(t.slice(0,-1))+'</h4>');return}
+  out.push('<p>'+nbBold(t)+'</p>');
+ });
+ close();return out.join('');
+}
+
 /* ---------- announcements the member should see ---------- */
 function nbAnnouncements(list){
  const now=Date.now(),out=[];
@@ -47,10 +86,10 @@ function nbReminders(){
  if(me.joinedAt&&me.joinedAt.toDate){
   const months=Math.max(0,Math.floor((now-me.joinedAt.toDate())/2629800000)),req=10000*(Math.floor(months/6)+1),
    paid=A.filter(e=>e.type==='saving'&&e.date&&e.date.startsWith(ym(now))).reduce((v,e)=>v+(Number(e.amount)||0),0),due=Math.max(0,req-paid);
-  if(due>0)push({id:'rem-saving-'+ym(now),kind:'saving',label:'REMINDER · SAVINGS',title:'Monthly saving due',body:NF(due)+' remains to be saved for '+mon+'. Approved this month: '+NF(paid)+'.',action:['Open NowPay','nowpay']});
+  if(due>0)push({id:'rem-saving-'+ym(now),kind:'saving',label:'REMINDER · SAVINGS',title:'Monthly saving due',body:'Your savings for '+mon+' are not complete yet.\n- Still to save: **'+NF(due)+'**\n- Approved this month: '+NF(paid),action:['Open NowPay','nowpay']});
   const yrs=Math.floor(((now-me.joinedAt.toDate())/2629800000)/12),j=me.joinedAt.toDate(),st=new Date(j.getFullYear()+yrs,j.getMonth(),j.getDate()),en=new Date(j.getFullYear()+yrs+1,j.getMonth(),j.getDate()),need=5000*(yrs+1),
    sp=A.filter(e=>e.type==='subscription'&&(yrs===0||e.date>=st.toISOString().slice(0,10))&&e.date<en.toISOString().slice(0,10)).reduce((v,e)=>v+(Number(e.amount)||0),0);
-  if(sp<need)push({id:'rem-sub-'+yrs+'-'+day,kind:'subscription',label:'REMINDER · SUBSCRIPTION',title:'Annual subscription',body:NF(need-sp)+' remains for your current membership year, ending '+nbFmt(en)+'.',action:['Open NowPay','nowpay']});
+  if(sp<need)push({id:'rem-sub-'+yrs+'-'+day,kind:'subscription',label:'REMINDER · SUBSCRIPTION',title:'Annual subscription',body:'Your subscription for this membership year is not complete.\n- Still due: **'+NF(need-sp)+'**\nDeadline: '+nbFmt(en),action:['Open NowPay','nowpay']});
  }
  /* Fines: the system has no "fine owed" ledger, so this flags an unexcused absence (no accepted apology) from this or last month
     that has no fine record yet. The CFO decides whether a fine applies and records it. */
@@ -58,12 +97,12 @@ function nbReminders(){
   const prev=ym(new Date(now.getFullYear(),now.getMonth()-1,1)),att=mine.filter(e=>e.type==='attendance'&&e.date&&(e.date.startsWith(ym(now))||e.date.startsWith(prev))),
    fines=mine.filter(e=>e.type==='fine'&&e.status!=='rejected'),
    miss=att.filter(e=>{const w=attWord(e);return w!=='present'&&w!=='excused'&&!apos.some(a=>a.uid===U.uid&&a.eventId===e.meetingId&&a.status==='accepted')&&!fines.some(f=>f.date&&f.date.slice(0,7)===e.date.slice(0,7))}).sort((a,b)=>b.date.localeCompare(a.date))[0];
-  if(miss)push({id:'rem-fine-'+miss.id,kind:'fine',label:'REMINDER · FINES',title:'Absence recorded on '+nbFmt(new Date(miss.date+'T12:00:00')),body:'No accepted apology is on file for this meeting. If a fine applies, the CFO will record it and you can pay through NowPay. Questions? Ask the CFO.',action:['Ask a question','aud']});
+  if(miss)push({id:'rem-fine-'+miss.id,kind:'fine',label:'REMINDER · FINES',title:'Absence recorded on '+nbFmt(new Date(miss.date+'T12:00:00')),body:'No accepted apology is on file for this meeting.\n- If a fine applies, the CFO will record it\n- You can then pay through NowPay\nQuestions? Ask the CFO.',action:['Ask a question','aud']});
  }catch(_){}
  /* Meeting in the next 7 days */
  const nx=events.filter(e=>e.start&&e.start.toDate&&e.start.toDate()>now).sort((a,b)=>a.start.toDate()-b.start.toDate())[0];
  if(nx){const d=nx.start.toDate(),days=Math.ceil((d-now)/864e5);
-  if(days<=7)push({id:'rem-meet-'+nx.id,kind:'meeting',label:'REMINDER · MEETING',title:nx.title||'Upcoming meeting',body:(days<=1?'Tomorrow':days===0?'Today':'In '+days+' days')+' · '+d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})+', '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})+(nx.location?' · '+(typeof meetWhere==='function'?meetWhere(nx.location):nx.location):'')+'.',action:['Open calendar','cal']});
+  if(days<=7)push({id:'rem-meet-'+nx.id,kind:'meeting',label:'REMINDER · MEETING',title:nx.title||'Upcoming meeting',body:(days<=1?'Tomorrow':days===0?'Today':'In '+days+' days')+'. Please be on time.\nDate: '+d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})+'\nTime: '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})+(nx.location?'\nVenue: '+(typeof meetWhere==='function'?meetWhere(nx.location):nx.location):''),action:['Open calendar','cal']});
  }
  return out;
 }
@@ -75,30 +114,33 @@ function nbItems(){
 
 /* ---------- rendering ---------- */
 function nbCard(x,i,n,preview){
- const long=(x.body||'').length>150,
-  nav=n>1?`<span class="nb-navs"><button type="button" class="nb-nav" aria-label="Previous notice" onclick="nbStep(-1)">‹</button><button type="button" class="nb-nav" aria-label="Next notice" onclick="nbStep(1)">›</button></span>`:'',
+ const nav=n>1?`<span class="nb-navs"><button type="button" class="nb-nav" aria-label="Previous notice" onclick="nbStep(-1)">‹</button><button type="button" class="nb-nav" aria-label="Next notice" onclick="nbStep(1)">›</button></span>`:'',
   dots=n>1?`<div class="nb-dots" role="tablist" aria-label="Choose notice">${Array.from({length:n},(_,k)=>`<button type="button" class="nb-dot${k===i?' on':''}" role="tab" aria-selected="${k===i}" aria-label="Notice ${k+1} of ${n}" onclick="nbGo(${k})"></button>`).join('')}</div><span class="nb-count">${i+1} of ${n}</span>`:'',
-  act=x.action&&!preview?`<button type="button" class="nb-act" onclick="goTab('${x.action[1]}')">${esc(x.action[0])} <span aria-hidden="true">→</span></button>`:'',
-  more=long&&!preview?`<button type="button" class="nb-more" onclick="nbToggle()">${NB.open?'Show less':'Read more'}</button>`:'';
+  act=x.action&&!preview?`<button type="button" class="nb-act" onclick="goTab('${x.action[1]}')">${esc(x.action[0])} <span aria-hidden="true">→</span></button>`:'';
  return `${preview?'':`<div class="nb-head"><span class="nb-brand">${nbSvg('news')}<b>Notice board</b></span>${n>1?`<span class="nb-total">${n} notices</span>`:''}${nav}</div>`}
-<div class="nb-card"><div class="nb-ico">${nbSvg(x.tone==='important'?'important':x.kind)}</div>
-<div class="nb-main"><p class="nb-eyebrow"><span class="nb-chip">${esc(x.label)}</span>${x.when?`<i>${esc(x.when)}</i>`:''}</p><b class="nb-title">${esc(x.title)}</b><p class="nb-body${NB.open?' open':''}">${esc(x.body)}</p>${act||more?`<div class="nb-actions">${act}${more}</div>`:''}</div>
+<div class="nb-card"><div class="nb-top"><div class="nb-ico">${nbSvg(x.tone==='important'?'important':x.kind)}</div>
+<div class="nb-hd"><p class="nb-eyebrow"><span class="nb-chip">${esc(x.label)}</span>${x.when?`<i>${esc(x.when)}</i>`:''}</p><b class="nb-title">${esc(x.title)}</b></div></div>
+<div class="nb-body" tabindex="0">${nbRich(x.body)}</div>${act?`<div class="nb-actions">${act}</div>`:''}
 ${x.dismissible&&!preview?`<button type="button" class="nb-x" aria-label="Dismiss this notice" onclick="nbDismiss('${esc(x.id)}')">×</button>`:''}</div>
 ${preview||!dots?'':`<div class="nb-foot">${dots}</div>`}`;
 }
 function nbInner(){
  const items=nbItems();if(!items.length)return null;
  let i=items.findIndex(x=>x.id===NB.id);if(i<0)i=0;NB.id=items[i].id;
- return {html:nbCard(items[i],i,items.length),tone:items[i].tone};
+ return {html:nbCard(items[i],i,items.length),tone:items[i].tone,kind:items[i].kind};
 }
 function nbHTML(){
  const r=nbInner();if(!r)return '';
- return `<section id="nb" class="nb nb-${r.tone}" role="region" aria-roledescription="carousel" aria-label="Important notices" onmouseenter="NB.paused=1" onmouseleave="NB.paused=0" onfocusin="NB.paused=1" onfocusout="NB.paused=0" ontouchstart="NB.paused=1" ontouchend="setTimeout(function(){NB.paused=0},6000)"><div class="nb-slide" aria-live="polite">${r.html}</div></section>`;
+ return `<section id="nb" class="nb nb-${r.tone} nb-k-${esc(r.kind||'news')}" role="region" aria-roledescription="carousel" aria-label="Important notices" onmouseenter="NB.paused=1" onmouseleave="NB.paused=0" onfocusin="NB.paused=1" onfocusout="NB.paused=0" ontouchstart="NB.paused=1" ontouchend="setTimeout(function(){NB.paused=0},6000)"><div class="nb-slide" aria-live="polite">${r.html}</div></section>`;
 }
+/* a soft fade at the bottom of the message shows that there is more to scroll to */
+function nbHint(){try{document.querySelectorAll('.nb-body').forEach(b=>b.classList.toggle('more',b.scrollHeight-b.scrollTop-b.clientHeight>6))}catch(_){}}
+document.addEventListener('scroll',e=>{if(e.target&&e.target.classList&&e.target.classList.contains('nb-body'))nbHint()},true);
+window.addEventListener('resize',nbHint);
 function nbPaint(){
  const el=$('nb');if(!el)return;const r=nbInner();
  if(!r){el.remove();return}
- el.className='nb nb-'+r.tone;const s=el.querySelector('.nb-slide');s.innerHTML=r.html;s.classList.remove('nb-in');void s.offsetWidth;s.classList.add('nb-in');
+ el.className='nb nb-'+r.tone+' nb-k-'+(r.kind||'news');const s=el.querySelector('.nb-slide');s.innerHTML=r.html;s.classList.remove('nb-in');void s.offsetWidth;s.classList.add('nb-in');nbHint();
 }
 function nbStep(d){const it=nbItems();if(it.length<2)return;let i=it.findIndex(x=>x.id===NB.id);if(i<0)i=0;NB.id=it[(i+d+it.length)%it.length].id;NB.open=0;nbPaint()}
 function nbGo(k){const it=nbItems();if(it[k]){NB.id=it[k].id;NB.open=0;nbPaint()}}
@@ -109,7 +151,7 @@ if(!window.__nbTimer){window.__nbTimer=setInterval(()=>{try{
  if(NB.paused||NB.open||document.hidden||!$('nb')||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))return;nbStep(1)}catch(_){}},9000)}
 
 /* put the banner at the very top of the member Overview */
-(function(){const base=home;home=function(){const h=base.apply(this,arguments);try{const b=nbHTML();return b?h.replace('<div class="mv">','<div class="mv">'+b):h}catch(e){console.warn('Notice board skipped:',e);return h}}})();
+(function(){const base=home;home=function(){const h=base.apply(this,arguments);try{const b=nbHTML();if(b){setTimeout(nbHint,0);setTimeout(nbHint,400)}return b?h.replace('<div class="mv">','<div class="mv">'+b):h}catch(e){console.warn('Notice board skipped:',e);return h}}})();
 
 /* ---------- ADMIN: Announcements page ---------- */
 const NB_KINDS=[['important','Important (cannot be dismissed)'],['news','News'],['book','Book of the month'],['meeting','Meeting']];
@@ -118,7 +160,17 @@ function nbDraft(){
  const k=($('nbk')||{}).value||'important',t=(($('nbt')||{}).value||'').trim(),b=(($('nbb')||{}).value||'').trim();
  return {id:'draft',kind:k,tone:k==='important'?'important':'news',label:k==='important'?'IMPORTANT':({book:'BOOK OF THE MONTH',meeting:'MEETING'}[k]||'ANNOUNCEMENT'),when:nbFmt(new Date()),title:t||'Your title appears here',body:b||'Your message appears here.',dismissible:k!=='important'};
 }
-function nbPreview(){const p=$('nbPrev');if(!p)return;const d=nbDraft();p.className='nb nb-preview nb-'+d.tone;p.querySelector('.nb-slide').innerHTML=nbCard(d,0,1,true);const c=$('nbCnt');if(c)c.textContent=(($('nbb')||{}).value||'').length+' / 1000'}
+function nbPreview(){const p=$('nbPrev');if(!p)return;const d=nbDraft();p.className='nb nb-preview nb-'+d.tone+' nb-k-'+d.kind;p.querySelector('.nb-slide').innerHTML=nbCard(d,0,1,true);nbHint();const c=$('nbCnt');if(c)c.textContent=(($('nbb')||{}).value||'').length+' / 1000'}
+/* composer helpers: add a layout line at the cursor, or start from a ready-made event layout */
+function nbInsert(txt){
+ const t=$('nbb');if(!t)return;const v=t.value,a=t.selectionStart==null?v.length:t.selectionStart,b=t.selectionEnd==null?a:t.selectionEnd,
+  pre=(a>0&&v[a-1]!=='\n')?'\n':'',s=v.slice(0,a)+pre+txt+v.slice(b);
+ if(s.length>t.maxLength)return;t.value=s;const c=a+pre.length+txt.length;t.focus();t.setSelectionRange(c,c);nbPreview();
+}
+function nbTemplate(){
+ const t=$('nbb');if(!t)return;if(t.value.trim()&&!confirm('Replace the message with the event layout?'))return;
+ t.value='Please join us for the meeting.\nDate: \nTime: \nVenue: \nWhat to bring:\n- \n- \nDeadline: ';t.focus();nbPreview();
+}
 async function nbPost(){
  try{
   if(me.role!=='admin'&&me.role!=='secretary')throw'Only the administrator can post announcements.';
@@ -147,10 +199,13 @@ function adminNoticesPage(){
 <section class="workspace-section nbx-compose"><div class="nbx-head"><span class="nbx-step">1</span><div><h3>New announcement</h3><p>Write it, check the preview, then post.</p></div></div>
 <div class="nbx-grid"><label class="s nbx-wide">Type<select id="nbk" onchange="nbPreview()">${NB_KINDS.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join('')}</select></label>
 <label class="s nbx-wide">Title<input id="nbt" maxlength="120" placeholder="Short, clear headline" oninput="nbPreview()"></label>
-<label class="s nbx-wide">Message <span id="nbCnt" class="nbx-cnt">0 / 1000</span><textarea id="nbb" rows="4" maxlength="1000" placeholder="What members need to know, and by when" oninput="nbPreview()"></textarea></label>
+<div class="nbx-wide nbx-msg"><label class="s">Message <span id="nbCnt" class="nbx-cnt">0 / 1000</span></label>
+<div class="nbx-tools" role="toolbar" aria-label="Add layout to the message"><button type="button" onclick="nbInsert('# ')">Heading</button><button type="button" onclick="nbInsert('- ')">Bullet</button><button type="button" onclick="nbInsert('Date: ')">Date</button><button type="button" onclick="nbInsert('Time: ')">Time</button><button type="button" onclick="nbInsert('Venue: ')">Venue</button><button type="button" onclick="nbInsert('Deadline: ')">Deadline</button><button type="button" class="nbx-tpl" onclick="nbTemplate()">Event layout</button></div>
+<label class="s"><textarea id="nbb" rows="7" maxlength="1000" placeholder="Write the message. Use the buttons above to add a heading, bullets, or Date / Time / Venue lines." oninput="nbPreview()"></textarea></label>
+<p class="nbx-hint">Start a line with <b>#</b> for a heading, <b>-</b> for a bullet, or <b>Date:</b> <b>Time:</b> <b>Venue:</b> for event details. Leave a blank line between paragraphs.</p></div>
 <label class="s nbx-wide">Keep it visible for<select id="nbd"><option value="1">1 day</option><option value="3">3 days</option><option value="7" selected>7 days</option><option value="14">14 days</option><option value="30">30 days</option></select></label></div>
 <p class="nbx-prev-label">Preview <span>how members will see it</span></p>
-<section id="nbPrev" class="nb nb-important nb-preview"><div class="nb-slide">${nbCard(nbDraft(),0,1,true)}</div></section>
+<section id="nbPrev" class="nb nb-important nb-k-important nb-preview"><div class="nb-slide">${nbCard(nbDraft(),0,1,true)}</div></section>
 <button id="nbgo" type="button" class="p w nbx-post" onclick="nbPost()">Post to all members</button><div id="nbmsg" class="msg"></div></section>
 <section class="workspace-section nbx-posted"><div class="nbx-head"><span class="nbx-step">2</span><div><h3>Posted announcements</h3><p>${list.length?nLive+' live · '+(list.length-nLive)+' ended':'Nothing posted yet'}</p></div></div><div class="nbx-list">${rows}</div></section></div>`;
 }
