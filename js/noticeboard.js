@@ -75,11 +75,16 @@ function nbItems(){
 
 /* ---------- rendering ---------- */
 function nbCard(x,i,n,preview){
- const long=(x.body||'').length>150,dots=n>1?`<div class="nb-dots" role="tablist" aria-label="Choose notice">${Array.from({length:n},(_,k)=>`<button type="button" class="nb-dot${k===i?' on':''}" role="tab" aria-selected="${k===i}" aria-label="Notice ${k+1} of ${n}" onclick="nbGo(${k})"></button>`).join('')}</div>`:'';
- return `<div class="nb-ico">${nbSvg(x.tone==='important'?'important':x.kind)}</div>
-<div class="nb-main"><p class="nb-eyebrow"><span>${esc(x.label)}</span>${x.when?`<i>${esc(x.when)}</i>`:''}</p><b class="nb-title">${esc(x.title)}</b><p class="nb-body${NB.open?' open':''}">${esc(x.body)}</p>${long&&!preview?`<button type="button" class="nb-more" onclick="nbToggle()">${NB.open?'Show less':'Read more'}</button>`:''}</div>
-<div class="nb-side">${x.action&&!preview?`<button type="button" class="nb-act" onclick="goTab('${x.action[1]}')">${esc(x.action[0])}</button>`:''}${x.dismissible&&!preview?`<button type="button" class="nb-x" aria-label="Dismiss this notice" onclick="nbDismiss('${esc(x.id)}')">×</button>`:''}</div>
-${preview?'':`<div class="nb-foot">${n>1?`<button type="button" class="nb-nav" aria-label="Previous notice" onclick="nbStep(-1)">‹</button>${dots}<button type="button" class="nb-nav" aria-label="Next notice" onclick="nbStep(1)">›</button><span class="nb-count">${i+1} of ${n}</span>`:''}</div>`}`;
+ const long=(x.body||'').length>150,
+  nav=n>1?`<span class="nb-navs"><button type="button" class="nb-nav" aria-label="Previous notice" onclick="nbStep(-1)">‹</button><button type="button" class="nb-nav" aria-label="Next notice" onclick="nbStep(1)">›</button></span>`:'',
+  dots=n>1?`<div class="nb-dots" role="tablist" aria-label="Choose notice">${Array.from({length:n},(_,k)=>`<button type="button" class="nb-dot${k===i?' on':''}" role="tab" aria-selected="${k===i}" aria-label="Notice ${k+1} of ${n}" onclick="nbGo(${k})"></button>`).join('')}</div><span class="nb-count">${i+1} of ${n}</span>`:'',
+  act=x.action&&!preview?`<button type="button" class="nb-act" onclick="goTab('${x.action[1]}')">${esc(x.action[0])} <span aria-hidden="true">→</span></button>`:'',
+  more=long&&!preview?`<button type="button" class="nb-more" onclick="nbToggle()">${NB.open?'Show less':'Read more'}</button>`:'';
+ return `${preview?'':`<div class="nb-head"><span class="nb-brand">${nbSvg('news')}<b>Notice board</b></span>${n>1?`<span class="nb-total">${n} notices</span>`:''}${nav}</div>`}
+<div class="nb-card"><div class="nb-ico">${nbSvg(x.tone==='important'?'important':x.kind)}</div>
+<div class="nb-main"><p class="nb-eyebrow"><span class="nb-chip">${esc(x.label)}</span>${x.when?`<i>${esc(x.when)}</i>`:''}</p><b class="nb-title">${esc(x.title)}</b><p class="nb-body${NB.open?' open':''}">${esc(x.body)}</p>${act||more?`<div class="nb-actions">${act}${more}</div>`:''}</div>
+${x.dismissible&&!preview?`<button type="button" class="nb-x" aria-label="Dismiss this notice" onclick="nbDismiss('${esc(x.id)}')">×</button>`:''}</div>
+${preview||!dots?'':`<div class="nb-foot">${dots}</div>`}`;
 }
 function nbInner(){
  const items=nbItems();if(!items.length)return null;
@@ -107,13 +112,13 @@ if(!window.__nbTimer){window.__nbTimer=setInterval(()=>{try{
 (function(){const base=home;home=function(){const h=base.apply(this,arguments);try{const b=nbHTML();return b?h.replace('<div class="mv">','<div class="mv">'+b):h}catch(e){console.warn('Notice board skipped:',e);return h}}})();
 
 /* ---------- ADMIN: Announcements page ---------- */
-const NB_KINDS=[['important','Important notice (stands out, cannot be dismissed)'],['news','News'],['book','Book of the month'],['meeting','Meeting']];
+const NB_KINDS=[['important','Important (cannot be dismissed)'],['news','News'],['book','Book of the month'],['meeting','Meeting']];
 async function nbLoadAll(){if(NB.loading)return;NB.loading=1;try{const s=await db.collection('announcements').orderBy('createdAt','desc').limit(50).get();NB.all=s.docs.map(d=>({id:d.id,...d.data()}))}catch(e){NB.all=anns.slice()}NB.loading=0;if(tab==='adminNotices')render()}
 function nbDraft(){
  const k=($('nbk')||{}).value||'important',t=(($('nbt')||{}).value||'').trim(),b=(($('nbb')||{}).value||'').trim();
  return {id:'draft',kind:k,tone:k==='important'?'important':'news',label:k==='important'?'IMPORTANT':({book:'BOOK OF THE MONTH',meeting:'MEETING'}[k]||'ANNOUNCEMENT'),when:nbFmt(new Date()),title:t||'Your title appears here',body:b||'Your message appears here.',dismissible:k!=='important'};
 }
-function nbPreview(){const p=$('nbPrev');if(!p)return;const d=nbDraft();p.className='nb nb-'+d.tone;p.querySelector('.nb-slide').innerHTML=nbCard(d,0,1,true);const c=$('nbCnt');if(c)c.textContent=(($('nbb')||{}).value||'').length+' / 1000'}
+function nbPreview(){const p=$('nbPrev');if(!p)return;const d=nbDraft();p.className='nb nb-preview nb-'+d.tone;p.querySelector('.nb-slide').innerHTML=nbCard(d,0,1,true);const c=$('nbCnt');if(c)c.textContent=(($('nbb')||{}).value||'').length+' / 1000'}
 async function nbPost(){
  try{
   if(me.role!=='admin'&&me.role!=='secretary')throw'Only the administrator can post announcements.';
@@ -132,16 +137,20 @@ function adminNoticesPage(){
  if(!['admin','secretary'].includes(me.role))return `<div class="workspace-page">${workspacePageIntro('ACCESS CONTROL','Page unavailable','Only the administrator can post announcements.')}</div>`;
  if(!NB.all&&!NB.loading)nbLoadAll();
  const list=NB.all||anns,now=Date.now();
- const rows=list.map(a=>{const made=nbDate(a.createdAt),exp=nbDate(a.expiresAt),live=exp?exp.getTime()>now:(made?(now-made.getTime())/864e5<=14:true);
-  return `<div class="row nb-row"><div><b>${esc(a.title)}</b><div class="s">${esc(a.kind==='important'?'Important':({book:'Book of the month',meeting:'Meeting'}[a.kind]||'News'))} · ${made?nbFmt(made):'just now'}${exp?' · until '+nbFmt(exp):''}</div></div><span><span class="bd ${live?'approved':''}">${live?'Live':'Ended'}</span>${me.role==='admin'?` <button type="button" onclick="nbRemove('${esc(a.id)}')">Remove</button>`:''}</span></div>`}).join('')||'<p class="s">No announcements yet.</p>';
- return `<div class="workspace-page">${workspacePageIntro('COMMUNICATION','Announcements','Post a notice that appears at the top of every member’s home page. Members see one notice at a time, together with their own reminders.')}
-<section class="workspace-section"><h3>New announcement</h3>
-<label class="s">Type<select id="nbk" onchange="nbPreview()">${NB_KINDS.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join('')}</select></label>
-<label class="s">Title<input id="nbt" maxlength="120" placeholder="Short, clear headline" oninput="nbPreview()"></label>
-<label class="s">Message <span id="nbCnt">0 / 1000</span><textarea id="nbb" rows="4" maxlength="1000" placeholder="What members need to know, and by when" oninput="nbPreview()"></textarea></label>
-<label class="s">Keep it visible for<select id="nbd"><option value="1">1 day</option><option value="3">3 days</option><option value="7" selected>7 days</option><option value="14">14 days</option><option value="30">30 days</option></select></label>
-<p class="s" style="margin:12px 0 6px">Preview — how members will see it</p>
+ const isLive=a=>{const made=nbDate(a.createdAt),exp=nbDate(a.expiresAt);return exp?exp.getTime()>now:(made?(now-made.getTime())/864e5<=14:true)};
+ const nLive=list.filter(isLive).length,nImp=list.filter(a=>isLive(a)&&a.kind==='important').length;
+ const kindName=k=>k==='important'?'Important':({book:'Book of the month',meeting:'Meeting'}[k]||'News');
+ const rows=list.map(a=>{const made=nbDate(a.createdAt),exp=nbDate(a.expiresAt),live=isLive(a);
+  return `<div class="nbx-item"><span class="nbx-ico nbx-${esc(a.kind||'news')}">${nbSvg(a.kind==='important'?'important':(a.kind||'news'))}</span><div class="nbx-text"><b>${esc(a.title)}</b><span class="nbx-meta"><span class="nbx-chip nbx-${esc(a.kind||'news')}">${esc(kindName(a.kind))}</span>${made?nbFmt(made):'just now'}${exp?' · until '+nbFmt(exp):''}</span></div><div class="nbx-side"><span class="nbx-status ${live?'live':'ended'}">${live?'Live':'Ended'}</span>${me.role==='admin'?`<button type="button" class="nbx-remove" onclick="nbRemove('${esc(a.id)}')">Remove</button>`:''}</div></div>`}).join('')||'<p class="nbx-empty">No announcements yet. Post your first notice above.</p>';
+ return `<div class="workspace-page nbx">${workspacePageIntro('COMMUNICATION','Announcements','Post a notice that appears at the top of every member’s home page. Members see one notice at a time, together with their own reminders.')}
+<div class="nbx-stats"><div><b>${nLive}</b><span>Live now</span></div><div><b>${nImp}</b><span>Important</span></div><div><b>${list.length}</b><span>Total posted</span></div></div>
+<section class="workspace-section nbx-compose"><div class="nbx-head"><span class="nbx-step">1</span><div><h3>New announcement</h3><p>Write it, check the preview, then post.</p></div></div>
+<div class="nbx-grid"><label class="s nbx-wide">Type<select id="nbk" onchange="nbPreview()">${NB_KINDS.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join('')}</select></label>
+<label class="s nbx-wide">Title<input id="nbt" maxlength="120" placeholder="Short, clear headline" oninput="nbPreview()"></label>
+<label class="s nbx-wide">Message <span id="nbCnt" class="nbx-cnt">0 / 1000</span><textarea id="nbb" rows="4" maxlength="1000" placeholder="What members need to know, and by when" oninput="nbPreview()"></textarea></label>
+<label class="s nbx-wide">Keep it visible for<select id="nbd"><option value="1">1 day</option><option value="3">3 days</option><option value="7" selected>7 days</option><option value="14">14 days</option><option value="30">30 days</option></select></label></div>
+<p class="nbx-prev-label">Preview <span>how members will see it</span></p>
 <section id="nbPrev" class="nb nb-important nb-preview"><div class="nb-slide">${nbCard(nbDraft(),0,1,true)}</div></section>
-<button id="nbgo" type="button" class="p w" style="margin-top:12px" onclick="nbPost()">Post to all members</button><div id="nbmsg" class="msg"></div></section>
-<section class="workspace-section"><h3>Posted announcements</h3>${rows}</section></div>`;
+<button id="nbgo" type="button" class="p w nbx-post" onclick="nbPost()">Post to all members</button><div id="nbmsg" class="msg"></div></section>
+<section class="workspace-section nbx-posted"><div class="nbx-head"><span class="nbx-step">2</span><div><h3>Posted announcements</h3><p>${list.length?nLive+' live · '+(list.length-nLive)+' ended':'Nothing posted yet'}</p></div></div><div class="nbx-list">${rows}</div></section></div>`;
 }
