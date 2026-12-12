@@ -1,7 +1,51 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Financial Literacy Series | Ezervest</title><link rel="icon" href="logo.jpg">
-<style>*{box-sizing:border-box}body{margin:0}</style><link rel="stylesheet" href="brand.css"></head><body class="pg-public"><header class="site-header"><div class="head"><img class="logo" src="logo.jpg" alt="Ezervest logo" width="48" height="48"><div><div class="brand">EZERVEST</div><div class="tag">CERTIFICATE VERIFICATION</div></div></div></header>
+<style>*{box-sizing:border-box}body{margin:0}</style><link rel="stylesheet" href="brand.css"><style>
+body.pg-lit{--r:18px}
+.pg-lit .pg-narrow{max-width:620px}
+.pg-lit .pg-hero{padding:38px 32px 34px}
+.pg-lit .pg-hero .pg-kicker{display:inline-flex;align-items:center;gap:8px;background:rgba(240,188,72,.14);border:1px solid rgba(240,188,72,.4);padding:6px 12px;border-radius:999px;letter-spacing:.16em}
+.pg-lit .pg-hero p{max-width:46ch}
+.lit-steps{display:flex;gap:6px;flex-wrap:wrap;margin-top:20px}
+.lit-steps span{font-size:10.5px;font-weight:700;letter-spacing:.1em;color:#fff;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);padding:6px 9px;border-radius:999px}
+.lit-h{display:flex;align-items:center;gap:10px;margin:26px 4px 12px;font-size:12px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--ez-navy-800)}
+.lit-h:after{content:"";flex:1;height:1px;background:var(--ez-line)}
+.pg-lit .lcard{position:relative;overflow:hidden;background:#fff;border:1px solid var(--ez-line);border-radius:var(--r);box-shadow:var(--ez-shadow);margin:0 0 18px}
+.pg-lit .lcard:before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:var(--ez-grad-stripe)}
+.lc-top{display:flex;gap:16px;align-items:flex-start;padding:26px 24px 8px}
+.lc-date{flex:none;width:64px;border-radius:14px;overflow:hidden;text-align:center;background:var(--ez-navy-50);border:1px solid var(--ez-navy-200);box-shadow:var(--ez-shadow-sm)}
+.lc-date i{display:block;font-style:normal;background:var(--ez-grad-blue);color:#fff;font-size:10.5px;font-weight:700;letter-spacing:.14em;padding:5px 0}
+.lc-date b{display:block;font-family:var(--ez-serif);font-size:26px;line-height:1;color:var(--ez-navy-800);padding:8px 0 9px}
+.lc-top h2{font-family:var(--ez-serif);font-size:clamp(21px,4.6vw,26px);line-height:1.2;margin:2px 0 8px;color:var(--ez-navy-800);letter-spacing:-.01em}
+.lc-meta{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13.5px;color:var(--ez-muted)}
+.lc-meta span{display:inline-flex;align-items:center;gap:6px}
+.lc-meta svg{width:15px;height:15px;stroke:var(--ez-gold-600);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.lc-topic{margin:6px 24px 0;padding:14px 16px;background:var(--ez-gold-50);border-left:3px solid var(--ez-gold-500);border-radius:0 12px 12px 0;color:var(--ez-text);font-size:15px;line-height:1.55;font-weight:500}
+.pg-lit form{padding:20px 24px 26px;display:grid;gap:14px}
+.pg-lit form label{display:grid;gap:6px;font-size:12.5px;font-weight:700;color:var(--ez-navy-800);letter-spacing:.02em}
+.pg-lit form label small{font-weight:500;color:var(--ez-muted)}
+.pg-lit form input:not([name=website]){width:100%;font:inherit;font-size:16px;font-weight:500;color:var(--ez-ink);background:var(--ez-navy-50);border:1.5px solid var(--ez-navy-100);border-radius:12px;padding:13px 14px;transition:border-color .15s,box-shadow .15s,background .15s}
+.pg-lit form input:not([name=website]):hover{border-color:var(--ez-navy-300)}
+.pg-lit form input:not([name=website]):focus{outline:0!important;background:#fff;border-color:var(--ez-navy-600);box-shadow:var(--ez-ring)}
+.pg-lit form button.primary{margin-top:4px;width:100%;border:0;cursor:pointer;font:inherit;font-size:16px;font-weight:700;letter-spacing:.02em;color:#fff;background:var(--ez-grad-blue);padding:15px 18px;border-radius:14px;box-shadow:0 10px 24px rgba(6,43,114,.28);transition:transform .15s,box-shadow .15s,filter .15s}
+.pg-lit form button.primary:hover{transform:translateY(-1px);filter:brightness(1.08);box-shadow:0 14px 30px rgba(6,43,114,.34)}
+.pg-lit form button.primary:disabled{opacity:.6;cursor:wait;transform:none}
+.pg-lit form button.primary span{color:var(--ez-gold-300)}
+.pg-lit .c{margin:0 24px 22px;font-size:14px;font-weight:600;border-radius:12px}
+.pg-lit .c:empty{display:none}
+.pg-lit .c.ok,.pg-lit .c.bad{padding:13px 15px;line-height:1.5}
+.pg-lit .c.ok{background:var(--mv-goodbg);color:var(--mv-good);border:1px solid #BFE3CD}
+.pg-lit .c.bad{background:var(--mv-warnbg);color:var(--mv-warn);border:1px solid #F0C9BA}
+.lit-empty{padding:34px 24px;text-align:center;color:var(--ez-muted);font-size:15px;line-height:1.6}
+.lit-empty b{display:block;font-family:var(--ez-serif);font-size:20px;color:var(--ez-navy-800);margin-bottom:6px}
+.pg-lit .nf-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
+.pg-lit .nf-actions a{display:block;text-align:center;text-decoration:none;font-weight:700;font-size:14px;color:var(--ez-navy-800);background:#fff;border:1.5px solid var(--ez-navy-200);border-radius:14px;padding:14px 10px;transition:all .15s}
+.pg-lit .nf-actions a:hover{border-color:var(--ez-navy-600);background:var(--ez-navy-50);transform:translateY(-1px)}
+.pg-lit .nf-actions a:first-child{background:var(--ez-gold-50);border-color:var(--ez-gold-300);color:var(--ez-gold-700)}
+@media(max-width:420px){.lc-top{padding:22px 18px 6px;gap:12px}.lc-date{width:56px}.lc-topic{margin:6px 18px 0}.pg-lit form{padding:18px}.pg-lit .c{margin:0 18px 18px}.pg-lit .pg-hero{padding:34px 22px 28px}}
+</style></head><body class="pg-public pg-lit"><header class="site-header"><div class="head"><img class="logo" src="logo.jpg" alt="Ezervest logo" width="48" height="48"><div><div class="brand">EZERVEST</div><div class="tag">FINANCIAL LITERACY SERIES</div></div></div></header>
 <main class="pg-narrow"><section class="pg-hero"><p class="pg-kicker">FREE · OPEN TO EVERYONE</p><h1>Financial Literacy Series</h1><p>Online sessions on saving, investing and building generational wealth. Open to members and non-members. Register below and we will email you the details.</p></section>
-<div id="list"><section class="card"><p>Loading sessions…</p></section></div>
+<div class="lit-h">Upcoming sessions</div>
+<div id="list"><section class="lcard lit-empty"><span>Loading sessions…</span></section></div>
 <nav class="nf-actions" aria-label="More pages"><a class="btn-ghost" href="portal.html">Member Portal</a><a class="btn-ghost" href="verify.html">Verify a certificate</a></nav>
 <p class="pg-foot">Ezervest · Building Generational Wealth<br>READ. ATTEND. SAVE. INVEST. GROW.</p></main>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -10,14 +54,23 @@ firebase.initializeApp({apiKey:"AIzaSyBdLzN1n5iyP9AECpLOfydZxXW8g1cGZhc",project
 const db=firebase.firestore(),$=id=>document.getElementById(id);
 function el(t,txt,cls){const e=document.createElement(t);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e}
 function fmt(d,t){try{return new Date(d+'T00:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+(t?' · '+t:'')}catch(_){return d}}
-function card(s){const c=el('section',null,'card');c.appendChild(el('h2',s.title));c.appendChild(el('p',fmt(s.date,s.time)));if(s.presenter)c.appendChild(el('p','Presenter: '+s.presenter));if(s.topic)c.appendChild(el('p',s.topic));
- const f=el('form');f.innerHTML='<label>Full name<input name="n" maxlength="120" required autocomplete="name"></label><label>Email<input name="e" type="email" maxlength="160" required autocomplete="email"></label><label>Phone (optional)<input name="p" maxlength="40" autocomplete="tel" inputmode="tel"></label><input name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true"><button class="primary">Register for free</button>';
+const IC={cal:'<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',clock:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',user:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.9 3.1-6.5 7-6.5s7 2.6 7 6.5"/></svg>'};
+function meta(icon,txt){const sp=el('span');sp.innerHTML=IC[icon];sp.appendChild(document.createTextNode(txt));return sp}
+function card(s){const c=el('section',null,'lcard');
+ const top=el('div',null,'lc-top'),dt=new Date(s.date+'T00:00:00'),ok=!isNaN(dt);
+ if(ok){const b=el('div',null,'lc-date');b.appendChild(el('i',dt.toLocaleDateString('en-GB',{month:'short'}).toUpperCase()));b.appendChild(el('b',String(dt.getDate())));top.appendChild(b)}
+ const info=el('div');info.appendChild(el('h2',s.title));const mt=el('div',null,'lc-meta');
+ mt.appendChild(meta('cal',ok?dt.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):s.date));
+ if(s.time)mt.appendChild(meta('clock',s.time));if(s.presenter)mt.appendChild(meta('user',s.presenter));
+ info.appendChild(mt);top.appendChild(info);c.appendChild(top);
+ if(s.topic)c.appendChild(el('div',s.topic,'lc-topic'));
+ const f=el('form');f.innerHTML='<label>Full name<input name="n" maxlength="120" required autocomplete="name" placeholder="e.g. Jane Nakato"></label><label>Email address<input name="e" type="email" maxlength="160" required autocomplete="email" placeholder="you@example.com"></label><label><span>Phone number <small>(optional)</small></span><input name="p" maxlength="40" autocomplete="tel" inputmode="tel" placeholder="+256 …"></label><input name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true"><button class="primary">Reserve my seat <span>→</span></button>';
  const m=el('div',null,'c');f.onsubmit=async ev=>{ev.preventDefault();const n=f.n.value.trim(),e=f.e.value.trim().toLowerCase(),p=f.p.value.trim();if(f.website.value)return;
   m.className='c';m.textContent='Registering…';
   try{const d={sessionId:s.id,name:n,email:e,createdAt:firebase.firestore.FieldValue.serverTimestamp()};if(p)d.phone=p;await db.collection('literacyRegistrations').doc(s.id+'_'+e).set(d);m.className='c ok';m.textContent='You are registered. We will email you the details before the session.';f.reset()}
   catch(x){m.className='c bad';m.textContent=x.code==='permission-denied'?'This email may already be registered for this session, or registration has closed. Please check your details.':'Could not register. Please try again.'}};
  c.appendChild(f);c.appendChild(m);return c}
 (async()=>{const box=$('list');try{const snap=await db.collection('literacySessions').where('published','==',true).get(),today=new Date().toISOString().slice(0,10),rows=snap.docs.map(d=>Object.assign({id:d.id},d.data())).filter(s=>s.date>=today).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));
- box.innerHTML='';if(!rows.length){const c=el('section',null,'card');c.appendChild(el('p','No sessions are open for registration right now. Please check back soon.'));box.appendChild(c);return}rows.forEach(s=>box.appendChild(card(s)))}
- catch(_){box.innerHTML='';const c=el('section',null,'card');c.appendChild(el('p','Could not load sessions. Please try again later.'));box.appendChild(c)}})();
+ box.innerHTML='';if(!rows.length){const c=el('section',null,'lcard lit-empty');c.appendChild(el('b','No sessions open right now'));c.appendChild(el('span','New sessions are announced regularly. Please check back soon.'));box.appendChild(c);return}rows.forEach(s=>box.appendChild(card(s)))}
+ catch(_){box.innerHTML='';const c=el('section',null,'lcard lit-empty');c.appendChild(el('b','Could not load sessions'));c.appendChild(el('span','Please check your connection and try again.'));box.appendChild(c)}})();
 </script></body></html>

@@ -31,6 +31,13 @@ describe('Financial Literacy Series rules', () => {
     await assertSucceeds(getDoc(doc(db('sec1'), 'literacySessions', 'draft1')));
     await assertSucceeds(getDoc(doc(admin(), 'literacySessions', 'draft1')));
   });
+  it('session notes: Secretary can add them, members can read them on published sessions, size is capped', async () => {
+    await assertSucceeds(updateDoc(doc(db('sec1'), 'literacySessions', 'pub1'), { notes: 'Key points: save first, invest second.', updatedAt: serverTimestamp() }));
+    const snap = await assertSucceeds(getDoc(doc(db('mem1'), 'literacySessions', 'pub1')));
+    if (snap.data().notes !== 'Key points: save first, invest second.') throw new Error('notes not readable');
+    await assertFails(updateDoc(doc(db('mem1'), 'literacySessions', 'pub1'), { notes: 'x', updatedAt: serverTimestamp() }));
+    await assertFails(updateDoc(doc(db('sec1'), 'literacySessions', 'pub1'), { notes: 'x'.repeat(6001), updatedAt: serverTimestamp() }));
+  });
   it('only the Secretary and administrator can create, publish or edit sessions', async () => {
     await assertSucceeds(setDoc(doc(db('sec1'), 'literacySessions', 's2'), { ...sess, createdAt: serverTimestamp(), updatedAt: serverTimestamp() }));
     await assertSucceeds(updateDoc(doc(db('sec1'), 'literacySessions', 's2'), { published: true, updatedAt: serverTimestamp() }));
