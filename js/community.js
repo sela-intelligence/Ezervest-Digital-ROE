@@ -11,7 +11,7 @@ const CM_IC={
  book:'<svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19a2 2 0 0 1 2-2h13"/></svg>',
  msg:'<svg viewBox="0 0 24 24"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 4v-4A2.5 2.5 0 0 1 4 13.5z"/></svg>',
  people:'<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M16 5.5a3 3 0 0 1 0 5.5M18 14.3c1.8.8 3 2.7 3 5.7"/></svg>'};
-const cmRow=(ic,k,title,sub,count,go)=>`<button type="button" class="cx-item cx-k${k}${count?'':' rest'}" onclick="${go}"><span class="cx-chip" aria-hidden="true">${CM_IC[ic]}</span><span><b>${title}</b><small>${sub}</small></span>${count?`<span class="cx-badge" aria-label="${count} waiting">${count}</span>`:'<span class="cx-go" aria-hidden="true">›</span>'}</button>`;
+const cmRow=(ic,k,title,sub,count,go)=>`<button type="button" class="cx-item cx-k${k}${count?'':' rest'}" onclick="${go}"><span class="cx-chip" aria-hidden="true">${CM_IC[ic]}</span><span><b>${title}</b><small>${sub}</small></span>${count?`<span class="cx-badge" aria-label="${count} waiting">${count}</span>`:''}</button>`;
 function cmSave(){
  if(!document.querySelector('.cm'))return;const g=id=>document.getElementById(id);
  if(g('sgt'))cmD.bt=g('sgt').value;if(g('sgb'))cmD.ba=g('sgb').value;if(g('rfa'))cmD.rt=g('rfa').value;if(g('rfb'))cmD.rb=g('rfb').value;
@@ -56,11 +56,11 @@ function cmLit(){
  if(cmLitS===undefined)return `<div class="cx-hero lt-hero"><h2>Financial Literacy</h2><p>Loading sessions…</p></div>`;
  const {up,past}=cmLitSplit(),withNotes=past.filter(x=>x.notes&&x.notes.trim()).length,view=cmLitView||(up.length||!past.length?'up':'past');
  const next=up[0],rest=up.slice(1);
- const reg=(x,c)=>`<a class="lt-btn${c?' '+c:''}" href="literacy.html" target="_blank" rel="noopener">Register for free <span aria-hidden="true">→</span></a>`;
+ const reg=(x,c)=>`<a class="lt-btn${c?' '+c:''}" href="literacy.html" target="_blank" rel="noopener">Register for free</a>`;
  const feat=x=>`<article class="lt-feat"><span class="lt-pill">NEXT SESSION · ${cmLitIn(x).toUpperCase()}</span><h4>${esc(x.title)}</h4>${cmLitMeta(x)}${x.topic?`<p class="lt-ftopic">${esc(x.topic)}</p>`:''}${reg(x,'gold')}</article>`;
  const upCard=x=>`<article class="lt-card">${cmLitBadge(x)}<div class="lt-body"><span class="lt-in">${cmLitIn(x)}</span><h4>${esc(x.title)}</h4>${cmLitMeta(x)}${x.topic?`<p class="lt-topic">${esc(x.topic)}</p>`:''}${reg(x)}</div></article>`;
  const pastCard=x=>{const open=cmLitOpen===x.id,n=(x.notes||'').trim(),has=!!n,pv=n.length>110?n.slice(0,110).replace(/\s+\S*$/,'')+'…':n;
-  return `<article class="lt-card lt-past${open?' on':''}"><div role="button" tabindex="0" class="lt-head" aria-expanded="${open}" onclick="cmLitOpenToggle('${esc(x.id)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();cmLitOpenToggle('${esc(x.id)}')}">${cmLitBadge(x)}<span class="lt-body"><h4>${esc(x.title)}</h4><span class="lt-sub">${cmLitDate(x)}${x.presenter?' · '+esc(x.presenter):''}</span>${!open&&has?`<span class="lt-pv">${esc(pv.replace(/\s+/g,' '))}</span>`:''}</span><span class="lt-chev" aria-hidden="true">›</span></div>${open?`<div class="lt-notes">${x.topic?`<p class="lt-topic">${esc(x.topic)}</p>`:''}${has?`<h5>Session notes</h5><div class="lt-text">${esc(x.notes)}</div>`:'<p class="lt-empty">Notes for this session have not been added yet.</p>'}</div>`:''}</article>`};
+  return `<article class="lt-card lt-past${open?' on':''}"><div role="button" tabindex="0" class="lt-head" aria-expanded="${open}" onclick="cmLitOpenToggle('${esc(x.id)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();cmLitOpenToggle('${esc(x.id)}')}">${cmLitBadge(x)}<span class="lt-body"><h4>${esc(x.title)}</h4><span class="lt-sub">${cmLitDate(x)}${x.presenter?' · '+esc(x.presenter):''}</span>${!open&&has?`<span class="lt-pv">${esc(pv.replace(/\s+/g,' '))}</span>`:''}</span></div>${open?`<div class="lt-notes">${x.topic?`<p class="lt-topic">${esc(x.topic)}</p>`:''}${has?`<h5>Session notes</h5><div class="lt-text">${esc(x.notes)}</div>`:'<p class="lt-empty">Notes for this session have not been added yet.</p>'}</div>`:''}</article>`};
  const tab=(v,l,n)=>`<div role="tab" tabindex="0" aria-selected="${view===v}" class="lt-t${view===v?' on':''}" onclick="cmLitSet('${v}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();cmLitSet('${v}')}">${l}<em>${n}</em></div>`;
  const body=view==='up'
   ?(up.length?feat(next)+(rest.length?`<h3 class="cx-grp">Also coming up</h3>${rest.map(upCard).join('')}`:''):'<div class="lt-none"><b>No upcoming sessions yet</b><span>New sessions are announced regularly. Please check back soon.</span></div>')
@@ -75,9 +75,9 @@ function cmBack(){
  if(cmTab==='msg'&&cmThread){cmThread='';cmRe();jumpTop();return}
  cmSet('home');
 }
-const cmBar=()=>`<button type="button" class="cx-back" onclick="cmBack()" aria-label="Back to ${cmTab==='circ'&&cmCircle?'study circles':cmTab==='msg'&&cmThread?'messages':'Community home'}"><span aria-hidden="true">‹</span>${cmTab==='circ'&&cmCircle?'Study circles':cmTab==='msg'&&cmThread?'Messages':'Community'}</button>`;
+const cmBar=()=>''; /* moving back is left to the device's own back gesture or button */
 /* one dashboard tile: tone = navy | gold | blue */
-const cmTile=(cls,tone,icon,title,sub,badge,go)=>`<button type="button" class="cx-tile ${cls||''} t-${tone}" onclick="${go}"><span class="cx-ti" aria-hidden="true">${icon}</span><span class="cx-tt"><b>${title}</b><small>${sub}</small></span>${badge?`<em class="cx-tb${tone==='feat'?'':' bl'}" aria-label="${badge}">${badge}</em>`:'<span class="cx-tg" aria-hidden="true">›</span>'}</button>`;
+const cmTile=(cls,tone,icon,title,sub,badge,go)=>`<button type="button" class="cx-tile ${cls||''} t-${tone}" onclick="${go}"><span class="cx-ti" aria-hidden="true">${icon}</span><span class="cx-tt"><b>${title}</b><small>${sub}</small></span>${badge?`<em class="cx-tb${tone==='feat'?'':' bl'}" aria-label="${badge}">${badge}</em>`:''}</button>`;
 function cmLitSub(){cmLitLoad();if(cmLitS===undefined)return 'Sessions & notes';const {up,past}=cmLitSplit();return up.length?'Next: '+cmLitDate(up[0]):past.length?vcPlural(past.length,'past session')+' · notes':'Sessions & notes'}
 function cmMtgSub(){try{if(typeof mtList==='undefined'||!mtList.length)return 'Join by audio · minutes';
  if(mtList.some(m=>m.status==='live'))return 'Live now';
@@ -293,7 +293,7 @@ function cmJourney(D){
  return `<section class="tz-hero"><div id="cmjv">${cmJView(A)}</div>${ms.length>1?`<label class="tz-time"><span>Go back in time <b>${cmMon(ms[0])} – today</b></span><input type="range" min="0" max="${ms.length-1}" value="${i}" aria-label="Month" aria-valuetext="${cmMon(k)}" oninput="cmJ(this.value)"></label>`:''}</section>
 ${cand?`<div class="tz-next"><span aria-hidden="true">${CM_SVG('<path d="M12 3l2.2 5.3 5.8.5-4.4 3.8 1.4 5.6L12 15l-5 3.2 1.4-5.6L4 8.8l5.8-.5z"/>')}</span><div><b>Your Twin’s next step</b><p>${esc(hint[cand.id])}</p></div></div>`:''}
 <p class="tz-sec">Growth so far</p><div id="cmjc">${cmJStats(A,ms,i)}</div>${pend?`<p class="tz-note">${vcPlural(pend,'entry')} awaiting approval will grow your Twin once approved.</p>`:''}
-<p class="tz-sec">Your story so far</p>${mom.length?`<ol class="tz-story">${mom.map(m=>`<li><button type="button" onclick="cmJGo('${m.k}')"><span class="tz-ic" aria-hidden="true">${m.ic}</span><span class="tz-st"><b>${esc(m.t)}</b><small>${cmMon(m.k)}</small></span><i aria-hidden="true">›</i></button></li>`).join('')}</ol>`:'<p class="tz-note">Your first milestone is close.</p>'}`;
+<p class="tz-sec">Your story so far</p>${mom.length?`<ol class="tz-story">${mom.map(m=>`<li><button type="button" onclick="cmJGo('${m.k}')"><span class="tz-ic" aria-hidden="true">${m.ic}</span><span class="tz-st"><b>${esc(m.t)}</b><small>${cmMon(m.k)}</small></span></button></li>`).join('')}</ol>`:'<p class="tz-note">Your first milestone is close.</p>'}`;
 }
 function cmJ(v){cmJi=Number(v);const A=cmData().A,ms=cmMonths(A),i=Math.min(cmJi,ms.length-1),e=$('cmjv');if(e)e.innerHTML=cmJView(A);const ch=$('cmjc');if(ch)ch.innerHTML=cmJStats(A,ms,i);const r=document.querySelector('.tw-time input');if(r)r.setAttribute('aria-valuetext',cmMon(ms[i]))}
 function cmJGo(k){const ms=cmMonths(cmData().A),i=ms.indexOf(k);if(i<0)return;cmJi=i;cmRe();jumpTop()}
@@ -301,7 +301,7 @@ function cmJcSet(id){cmJc=cmJc===id?'':id;cmRe()}
 /* My Twin lives on the portal Home page (route twin), no longer inside Community. */
 function twinPage(){
  const D=cmData();
- return `<div class="vc cm cx cx-page tz"><button type="button" class="cx-back" onclick="goTab('home')" aria-label="Back to Overview"><span aria-hidden="true">‹</span>Overview</button><div role="region" aria-label="My Twin">${cmJourney(D)}</div></div>`;
+ return `<div class="vc cm cx cx-page tz"><div role="region" aria-label="My Twin">${cmJourney(D)}</div></div>`;
 }
 function cmTwinCard(D){
  /* Homescreen My Twin card: one calm card - picture, stage, progress, one line of guidance. */
@@ -309,7 +309,7 @@ function cmTwinCard(D){
   pc=empty?0:nx?Math.round((c.gp-CM_ST[st][0])*100/(nx[0]-CM_ST[st][0])):100,
   name=empty?'Your journey starts here':CM_ST[st][1],
   cap=empty?'Your Twin starts growing once your first entry is approved.':nx?`${nx[0]-c.gp} more points to become a ${nx[1].toLowerCase()}`:'Fully grown';
- return `<button type="button" class="tm" onclick="goTab('twin')" aria-label="My Twin: ${esc(name)}. ${esc(cap)} Open my journey"><span class="tm-pic">${cmTree(st,empty?0:c.shares)}</span><span class="tm-body"><small class="tm-eye">MY TWIN</small><b class="tm-name${empty?' sm':''}">${esc(name)}</b>${empty?'':`<span class="tm-bar" aria-hidden="true"><i style="width:${Math.max(4,pc)}%"></i></span>`}<span class="tm-cap">${esc(cap)}</span></span><span class="tm-go" aria-hidden="true">›</span></button>`;
+ return `<button type="button" class="tm" onclick="goTab('twin')" aria-label="My Twin: ${esc(name)}. ${esc(cap)} Open my journey"><span class="tm-pic">${cmTree(st,empty?0:c.shares)}</span><span class="tm-body"><small class="tm-eye">MY TWIN</small><b class="tm-name${empty?' sm':''}">${esc(name)}</b>${empty?'':`<span class="tm-bar" aria-hidden="true"><i style="width:${Math.max(4,pc)}%"></i></span>`}<span class="tm-cap">${esc(cap)}</span></span></button>`;
 }
 
 /* ---------- Reflections: reactions, comments, replies ---------- */

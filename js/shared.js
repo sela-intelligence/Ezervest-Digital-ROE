@@ -5,7 +5,7 @@
 function auditSet(b,kind,action,coll,rid,summary){b.set(db.collection('financialAudit').doc(kind+'_'+rid),{action,collection:coll,recordId:rid,actorUid:U.uid,actorRole:me.role,summary:String(summary||'').slice(0,300),createdAt:TS()})}
 async function finAdd(coll,data,action,summary){if(!isCfo())throw new Error('Only the CFO can record financial information.');const ref=db.collection(coll).doc(),b=db.batch();b.set(ref,data);auditSet(b,'create',action,coll,ref.id,summary);await b.commit();return ref.id}
 function workspacePageIntro(eyebrow,title,description){return `<header class="workspace-page-intro"><div><span class="workspace-page-eyebrow">${eyebrow}</span><h2>${title}</h2><p>${description}</p></div></header>`;}
-function workspaceShortcut(id,icon,title,desc){return `<button type="button" class="workspace-shortcut" onclick="goTab('${id}')"><span class="workspace-shortcut-icon">${icon}</span><span class="workspace-shortcut-copy"><b>${title}</b><small>${desc}</small></span><span class="workspace-shortcut-arrow">→</span></button>`;}
+function workspaceShortcut(id,icon,title,desc){return `<button type="button" class="workspace-shortcut" onclick="goTab('${id}')"><span class="workspace-shortcut-icon">${icon}</span><span class="workspace-shortcut-copy"><b>${title}</b><small>${desc}</small></span></button>`;}
 
 /* Formal reviews: let the Secretary open a review (previously only reachable from member management) */
 function openReviewSection(){const act=Object.values(members).filter(m=>m.status==='active').sort(byName);return `<section class="workspace-section"><h3>Open a formal review</h3><p class="s">Follow the Constitution: written notice, a fair chance to respond, written reasons and the right of appeal.</p><div class="g2"><select id="rvMember"><option value="">Select member…</option>${act.map(m=>`<option value="${m.id}">${esc(m.name)}</option>`).join('')}</select><button class="p" onclick="startReview()">Open review</button></div></section>`}
@@ -130,7 +130,7 @@ function myMembershipPanel(){
     <div class="membership-kin-field"><span>Relationship</span><b>${esc(kin&&kin.relationship||'Not recorded')}</b></div>
     <div class="membership-kin-field"><span>Phone number</span><b>${esc(kin&&kin.phone||'Not recorded')}</b></div>
    </div>
-   <button type="button" class="membership-kin-edit" onclick="goTab('prof')">Update next of kin details <span aria-hidden="true">→</span></button>
+   <button type="button" class="membership-kin-edit" onclick="goTab('prof')">Update next of kin details</button>
   </section>
   <p class="s leader-membership-note">Your approved records only. Other members’ accounts remain private.</p>
  </section>`;

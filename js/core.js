@@ -250,7 +250,7 @@ function render(){
 }
 
 function menuPage(groups){
- const sections=groups.map(g=>`<section class="menu-page-section"><div class="menu-page-section-head"><span>${g.label}</span></div><div class="menu-page-grid">${g.items.map(t=>`<a href="#${t[0]}" class="menu-page-item" onclick="if(ezPlain(event)){goTab('${t[0]}');return false}"><span class="menu-page-icon">${t[2]}</span><span class="menu-page-copy"><b>${t[1]}</b></span><span class="menu-page-arrow" aria-hidden="true">→</span></a>`).join('')}</div></section>`).join('');
+ const sections=groups.map(g=>`<section class="menu-page-section"><div class="menu-page-section-head"><span>${g.label}</span></div><div class="menu-page-grid">${g.items.map(t=>`<a href="#${t[0]}" class="menu-page-item" onclick="if(ezPlain(event)){goTab('${t[0]}');return false}"><span class="menu-page-icon">${t[2]}</span><span class="menu-page-copy"><b>${t[1]}</b></span></a>`).join('')}</div></section>`).join('');
  return `<section class="menu-page">${sections}</section>`;
 }
 

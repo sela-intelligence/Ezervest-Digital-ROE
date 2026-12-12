@@ -77,19 +77,19 @@ function hbHub(o){
  hbStyles();
  const h=new Date().getHours(),g=h<12?'morning':h<17?'afternoon':'evening',nm=esc((me.name||'').trim().split(/\s+/)[0]||'');
  const kpi=(k,i)=>`<article class="ez-kpi kpi-${i+1}"><div class="ez-kpi-head"><span class="ez-kpi-icon" aria-hidden="true">${hbIc(k[0])}</span><span class="ez-kpi-label">${k[1]}</span></div><div class="ez-kpi-value">${k[4]?'<small class="ez-kpi-cur">UGX</small>':''}<span>${k[2]}</span></div><div class="ez-kpi-note">${k[3]}</div></article>`;
- const tile=(t,i)=>`<div class="ez-tile tone-${(i%6)+1}" role="button" tabindex="0" aria-label="Open ${t[2]}" onclick="goTab('${t[0]}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();goTab('${t[0]}')}"><div class="ez-tile-top"><span class="ez-tile-icon" aria-hidden="true">${hbIc(t[1],22)}</span>${t[5]?`<em class="ez-tile-flag">${t[5]}</em>`:''}</div><div class="ez-tile-body"><span class="ez-tile-title">${t[2]}</span><strong class="ez-tile-stat">${t[3]}</strong><small class="ez-tile-cap">${t[4]}</small></div><div class="ez-tile-foot"><span class="ez-tile-go" aria-hidden="true">${hbIc('→',16)}</span></div></div>`;
+ const tile=(t,i)=>`<div class="ez-tile tone-${(i%6)+1}" role="button" tabindex="0" aria-label="Open ${t[2]}" onclick="goTab('${t[0]}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();goTab('${t[0]}')}"><div class="ez-tile-top"><span class="ez-tile-icon" aria-hidden="true">${hbIc(t[1],22)}</span>${t[5]?`<em class="ez-tile-flag">${t[5]}</em>`:''}</div><div class="ez-tile-body"><span class="ez-tile-title">${t[2]}</span><strong class="ez-tile-stat">${t[3]}</strong><small class="ez-tile-cap">${t[4]}</small></div><div class="ez-tile-foot"></div></div>`;
  const n=o.tiles.length,cols=n%3===0?3:n%2===0?2:3;
  return `<section class="hb-hero"><span class="hb-eyebrow">${o.eyebrow}</span><h2>Good ${g}${nm?', '+nm:''}</h2><p>${o.sub}</p></section>
 <section class="ez-kpis" aria-label="Key figures">${o.kpis.map(kpi).join('')}</section>
 <div class="hb-label">YOUR DASHBOARDS</div>
 <section class="ez-dgrid hb-grid" style="--hb-cols:${cols}">${o.tiles.map(tile).join('')}</section>${o.note?`<p class="hb-note">${o.note}</p>`:''}`;
 }
-function hbBack(eyebrow,title,sub){hbStyles();return `<div class="hb-subhead"><button type="button" class="hb-back" onclick="goTab('dash')" aria-label="Back to dashboard"><span aria-hidden="true">←</span> Dashboard</button></div><section class="hb-hero hb-hero-sub"><span class="hb-eyebrow">${eyebrow}</span><h2>${title}</h2><p>${sub}</p></section>`}
+function hbBack(eyebrow,title,sub){hbStyles();return `<section class="hb-hero hb-hero-sub"><span class="hb-eyebrow">${eyebrow}</span><h2>${title}</h2><p>${sub}</p></section>`}
 const hbCard=(title,sub,inner,badge,tone)=>`<section class="hb-card"><div class="hb-card-h"><div><h3>${title}</h3>${sub?`<p>${sub}</p>`:''}</div>${badge!==undefined&&badge!==''?`<span class="hb-count ${tone||''}">${badge}</span>`:''}</div>${inner}</section>`;
 const hbRow=(t,s,end)=>`<div class="hb-row"><div class="hb-row-main"><b>${t}</b>${s?`<small>${s}</small>`:''}</div>${end?`<div class="hb-row-end">${end}</div>`:''}</div>`;
 const hbEmpty=t=>`<p class="hb-empty">${t}</p>`;
 const hbMini=l=>`<section class="hb-mini">${l.map(x=>`<div><b>${x[1]}</b><span>${x[0]}</span></div>`).join('')}</section>`;
-const hbLinks=l=>`<div class="hb-links">${l.map(x=>`<button type="button" class="hb-link" onclick="goTab('${x[0]}')"><span class="hb-link-ic">${hbIc(x[1],20)}</span><span class="hb-link-tx"><b>${x[2]}</b><small>${x[3]}</small></span><span class="hb-link-go" aria-hidden="true">→</span></button>`).join('')}</div>`;
+const hbLinks=l=>`<div class="hb-links">${l.map(x=>`<button type="button" class="hb-link" onclick="goTab('${x[0]}')"><span class="hb-link-ic">${hbIc(x[1],20)}</span><span class="hb-link-tx"><b>${x[2]}</b><small>${x[3]}</small></span></button>`).join('')}</div>`;
 const hbWhen=e=>e&&e.start&&e.start.toDate?e.start.toDate().toLocaleString('en-GB',{timeZone:'Africa/Kampala'})+' EAT':'';
 
 /* ---------- Administrator ---------- */

@@ -36,7 +36,7 @@ function voice(){
  const fl=vcFlash;vcFlash='';
  const m=R.see?[[needReply.length,R.off?'Awaiting your reply':'Awaiting reply'],[open.length,'Open surveys'],[resp.length,'Survey responses']]
   :[[waiting.length,'Surveys waiting'],[sg.length,'Suggestions sent'],[sg.filter(x=>x.reply).length,'Replies received']];
- const cta=!R.see&&waiting.length&&vcView!=='surveys'?`<button type="button" class="vc-cta" onclick="vcSet('surveys')">${vcPlural(waiting.length,'survey')} waiting for you<i aria-hidden="true">›</i></button>`:'';
+ const cta=!R.see&&waiting.length&&vcView!=='surveys'?`<button type="button" class="vc-cta" onclick="vcSet('surveys')">${vcPlural(waiting.length,'survey')} waiting for you</button>`:'';
  const tabs=[['surveys','Surveys',R.see?0:waiting.length],['suggest','Suggestion box',R.off?needReply.length:0]];
  return `<div class="vc"><div class="institution-hero"><span class="eyebrow">MEMBER VOICE</span><h2>Suggestions & surveys</h2><p>Tell the leadership what you think and have a say through short member surveys.</p>${cta}<div class="institution-metrics">${m.map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('')}</div></div>
 <nav class="vc-tabs" role="tablist" aria-label="Voice sections">${tabs.map(t=>`<button type="button" role="tab" aria-selected="${vcView===t[0]}" class="${vcView===t[0]?'is-on':''}" onclick="vcSet('${t[0]}')">${t[1]}${t[2]?`<em>${t[2]}</em>`:''}</button>`).join('')}</nav>

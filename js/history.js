@@ -6,7 +6,7 @@
    4) A page address (#nowpay) opens that page: shared links, reload, manual edits and installed-app shortcuts (see core.js ezStartTab).
    5) Every entry remembers its scroll position, and Back returns to it.
    6) The browser tab title and a screen-reader announcement follow the page; keyboard focus moves to the new page.
-   7) Installed app (no browser buttons): a Back button in the top bar and a swipe-from-the-left-edge gesture.
+   7) No on-screen back buttons: the phone's or computer's own controls move between pages and leave the app.
    8) Signed out: Back/Forward never run signed-in code; signing out clears the page address. */
 (function(){
   const baseUrl=function(){return window.location.href.split('#')[0]};
@@ -47,7 +47,8 @@
   function snap(){
     try{
       if(tab==='nowpay')return {np:[nowPayStage,nowPayNetwork,nowPayKind]};
-      if(tab==='com')return {cm:cmTab};
+      if(tab==='com')return {cm:[cmTab,cmCircle,cmThread],bz:(cmTab==='biz'&&!bz.done)?bz.step:undefined};
+      if(tab==='govEdit')return {ge:govEditKey};
       if(tab==='ppl')return {dr:drTab};
       if(tab==='voice')return {vc:[vcView,vcBuild]};
       if(tab==='vote')return {vt:vtView};
@@ -59,7 +60,10 @@
     try{
       if(!sv)return;
       if(sv.np){nowPayStage=sv.np[0];nowPayNetwork=sv.np[1];nowPayKind=sv.np[2];nowPayJourney=null}
-      if(sv.cm!==undefined){cmTab=sv.cm;cmFilter='all'}
+      if(sv.cm!==undefined){
+        if(typeof cmRec!=='undefined'){if(cmRec)cmRecStop(false);if(cmAtt)cmAttClear()}
+        cmTab=sv.cm[0];cmCircle=sv.cm[1]||'';cmThread=sv.cm[2]||'';cmNew=false;cmCNew=false;cmFilter='all'}
+      if(sv.ge!==undefined){govEditKey=sv.ge;if(sv.ge&&(!govDraft||govDraft.key!==sv.ge))govDraft={key:sv.ge,html:govCurrentHtml(sv.ge),dirty:false}}
       if(sv.dr!==undefined){drTab=sv.dr;drOpen=''}
       if(sv.vc){vcView=sv.vc[0];vcBuild=!!sv.vc[1];vcFilter='all';vcReply='';vcCloseId=''}
       if(sv.vt!==undefined)vtView=sv.vt;
@@ -117,39 +121,10 @@
     }
   }
 
-  /* ---- installed-app back button + edge swipe ---------------------------------------------------- */
-  const standalone=function(){try{return window.matchMedia('(display-mode: standalone)').matches||window.matchMedia('(display-mode: minimal-ui)').matches||window.navigator.standalone===true}catch(_){return false}};
-  const canStepBack=function(){return (cur().n||0)>0||tab!=='home'};
-  function stepBack(){
-    if((cur().n||0)>0)history.back();
-    else if(tab!=='home'&&typeof render==='function'){   /* opened straight onto a page (shared link / app shortcut): go Home in place, not as a new entry */
-      tab='home';history.replaceState({ezervest:true,tab:'home'},'',baseUrl());
-      if(typeof toggleWorkspaceDrawer==='function')toggleWorkspaceDrawer(false);render();restoreScroll(0);
-    }
-  }
-  window.ezStepBack=stepBack;
-  function backButton(){
-    const old=document.getElementById('ezBack');
-    if(!standalone()||!canStepBack()){if(old)old.remove();return}
-    if(old)return;
-    const brand=document.querySelector('#app .portal-brand');if(!brand)return;
-    const b=document.createElement('button');b.type='button';b.id='ezBack';b.className='ez-nav-back';b.setAttribute('aria-label','Go back');
-    b.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
-    b.onclick=stepBack;brand.classList.add('has-back');brand.insertBefore(b,brand.firstChild);
-  }
-  (function(){
-    let x0=null,y0=0;
-    document.addEventListener('touchstart',function(e){const t=e.touches[0];x0=(e.touches.length===1&&t.clientX<=24)?t.clientX:null;y0=t.clientY},{passive:true});
-    document.addEventListener('touchend',function(e){
-      if(x0===null)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=Math.abs(t.clientY-y0);x0=null;
-      if(standalone()&&dx>80&&dy<60&&typeof me!=='undefined'&&me&&canStepBack())stepBack();
-    },{passive:true});
-  })();
-
   /* ---- after every render ------------------------------------------------------------------------ */
   if(typeof render==='function'){
     const baseRender=render;
-    render=function(){const r=baseRender.apply(this,arguments);try{sync()}catch(_){}try{announce();backButton()}catch(_){}return r};
+    render=function(){const r=baseRender.apply(this,arguments);try{sync()}catch(_){}try{announce()}catch(_){}return r};
   }
 
   /* ---- Back / Forward / address edits ------------------------------------------------------------ */
