@@ -117,7 +117,7 @@ function govRead(k){
  const d=govDocOf(k);if(!d)return;
  govClose();govReadKey=k;
  const m=document.createElement('div');m.id='govModal';m.className='gov-modal';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');m.setAttribute('aria-label',d[1]);
- m.innerHTML=`<div class="gov-modal-bar"><button type="button" onclick="govClose()">← Back</button><b>${esc(d[1])}</b><span><button type="button" onclick="govPrint('${k}')">Print / PDF</button>${isCertificateAdmin()?`<button type="button" class="p" onclick="govClose();govOpenEditor('${k}')">Edit</button>`:''}</span></div><article class="gov-sheet"><p class="gov-meta">${govMetaLine(k)}</p><div class="gov-body">${govCurrentHtml(k)}</div><section class="gov-record-box"><h3>Amendment record</h3><div id="govRecord">${govRecordMarkup(k)}</div></section></article>`;
+ m.innerHTML=`<div class="gov-modal-bar"><b>${esc(d[1])}</b><span><button type="button" onclick="govPrint('${k}')">Print / PDF</button>${isCertificateAdmin()?`<button type="button" class="p" onclick="govClose();govOpenEditor('${k}')">Edit</button>`:''}</span></div><article class="gov-sheet"><p class="gov-meta">${govMetaLine(k)}</p><div class="gov-body">${govCurrentHtml(k)}</div><section class="gov-record-box"><h3>Amendment record</h3><div id="govRecord">${govRecordMarkup(k)}</div></section></article>`;
  document.body.appendChild(m);document.body.style.overflow='hidden';m.scrollTop=0;
  if(govRev(k)&&govHist[k]===undefined)govLoadHist(k);
 }
@@ -139,7 +139,7 @@ function governingEditorPage(){
  const k=govEditKey,d=govDocOf(k),passed=(typeof resolutions!=='undefined'?resolutions:[]).filter(r=>r.outcome==='passed').sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
  const tb=(label,title,cmd,inner)=>`<button type="button" title="${title}" aria-label="${title}" onclick="${cmd}">${inner||label}</button>`;
  return `<div class="workspace-page">${intro}<section class="workspace-section gov-edit">
- <div class="gov-edit-head"><button type="button" onclick="govBack()">← All documents</button><div><h3>${esc(d[1])}</h3><span class="sub">${govMetaLine(k)}</span></div></div>
+ <div class="gov-edit-head"><div><h3>${esc(d[1])}</h3><span class="sub">${govMetaLine(k)}</span></div></div>
  <div class="gov-toolbar" role="toolbar" aria-label="Formatting" onmousedown="if(event.target.closest('button'))event.preventDefault()">
   <select id="govBlk" aria-label="Paragraph style" onchange="govBlock(this.value)"><option value="p">Body text</option><option value="lead">Lead line</option><option value="h1">Title (H1)</option><option value="h2">Heading (H2)</option><option value="h3">Subheading (H3)</option><option value="h4">Minor heading (H4)</option></select>
   <select aria-label="Font" onchange="if(this.value)govCmd('fontName',this.value);this.selectedIndex=0"><option value="">Font</option><option>Georgia</option><option>Arial</option><option>Times New Roman</option><option>Verdana</option><option>Tahoma</option></select>

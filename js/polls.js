@@ -72,7 +72,7 @@ function ptRulesHtml(){
 /* ---------- confirmation sheets ---------- */
 function ptSheet(kicker,title,body,goLabel,goCall){
  vtClose();const d=document.createElement('div');d.id='vtModal';d.className='vt-modal';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label',kicker);
- d.innerHTML=`<div class="vt-sheet"><p class="vt-sheet-k">${esc(kicker)}</p><h3>${esc(title)}</h3><div class="pt-sheet-body">${body}</div><div class="${goCall?'vt-row2':'pt-one'}"><button type="button" class="vt-ghost" onclick="vtClose()">${goCall?'Go back':'Close'}</button>${goCall?`<button type="button" class="vt-primary" id="vtGo" onclick="${goCall}">${esc(goLabel)}</button>`:''}</div></div>`;
+ d.innerHTML=`<div class="vt-sheet"><p class="vt-sheet-k">${esc(kicker)}</p><h3>${esc(title)}</h3><div class="pt-sheet-body">${body}</div><div class="${goCall?'vt-row2':'pt-one'}">${goCall?'':'<button type="button" class="vt-ghost" onclick="vtClose()">Close</button>'}${goCall?`<button type="button" class="vt-primary" id="vtGo" onclick="${goCall}">${esc(goLabel)}</button>`:''}</div></div>`;
  d.addEventListener('click',e=>{if(e.target===d)vtClose()});document.body.appendChild(d);document.addEventListener('keydown',vtKey);const g=document.getElementById('vtGo');if(g)g.focus()}
 function ptAsk(pid,choice){
  const p=polls.find(x=>x.id===pid);if(!p||p.status!=='open'||ptMy(p)||ptEnded(p))return;

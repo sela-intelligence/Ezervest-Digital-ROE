@@ -84,7 +84,7 @@ function hbHub(o){
 <div class="hb-label">YOUR DASHBOARDS</div>
 <section class="ez-dgrid hb-grid" style="--hb-cols:${cols}">${o.tiles.map(tile).join('')}</section>${o.note?`<p class="hb-note">${o.note}</p>`:''}`;
 }
-function hbBack(eyebrow,title,sub){hbStyles();return `<div class="hb-subhead"><button type="button" class="hb-back" onclick="goTab('dash')" aria-label="Back to dashboard"><span aria-hidden="true">←</span> Dashboard</button></div><section class="hb-hero hb-hero-sub"><span class="hb-eyebrow">${eyebrow}</span><h2>${title}</h2><p>${sub}</p></section>`}
+function hbBack(eyebrow,title,sub){hbStyles();return `<section class="hb-hero hb-hero-sub"><span class="hb-eyebrow">${eyebrow}</span><h2>${title}</h2><p>${sub}</p></section>`}
 const hbCard=(title,sub,inner,badge,tone)=>`<section class="hb-card"><div class="hb-card-h"><div><h3>${title}</h3>${sub?`<p>${sub}</p>`:''}</div>${badge!==undefined&&badge!==''?`<span class="hb-count ${tone||''}">${badge}</span>`:''}</div>${inner}</section>`;
 const hbRow=(t,s,end)=>`<div class="hb-row"><div class="hb-row-main"><b>${t}</b>${s?`<small>${s}</small>`:''}</div>${end?`<div class="hb-row-end">${end}</div>`:''}</div>`;
 const hbEmpty=t=>`<p class="hb-empty">${t}</p>`;

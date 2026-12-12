@@ -75,7 +75,7 @@ function cmBack(){
  if(cmTab==='msg'&&cmThread){cmThread='';cmRe();jumpTop();return}
  cmSet('home');
 }
-const cmBar=()=>`<button type="button" class="cx-back" onclick="cmBack()" aria-label="Back to ${cmTab==='circ'&&cmCircle?'study circles':cmTab==='msg'&&cmThread?'messages':'Community home'}"><span aria-hidden="true">‹</span>${cmTab==='circ'&&cmCircle?'Study circles':cmTab==='msg'&&cmThread?'Messages':'Community'}</button>`;
+const cmBar=()=>'';
 /* one dashboard tile: tone = navy | gold | blue */
 const cmTile=(cls,tone,icon,title,sub,badge,go)=>`<button type="button" class="cx-tile ${cls||''} t-${tone}" onclick="${go}"><span class="cx-ti" aria-hidden="true">${icon}</span><span class="cx-tt"><b>${title}</b><small>${sub}</small></span>${badge?`<em class="cx-tb${tone==='feat'?'':' bl'}" aria-label="${badge}">${badge}</em>`:'<span class="cx-tg" aria-hidden="true">›</span>'}</button>`;
 function cmLitSub(){cmLitLoad();if(cmLitS===undefined)return 'Sessions & notes';const {up,past}=cmLitSplit();return up.length?'Next: '+cmLitDate(up[0]):past.length?vcPlural(past.length,'past session')+' · notes':'Sessions & notes'}
@@ -301,7 +301,7 @@ function cmJcSet(id){cmJc=cmJc===id?'':id;cmRe()}
 /* My Twin lives on the portal Home page (route twin), no longer inside Community. */
 function twinPage(){
  const D=cmData();
- return `<div class="vc cm cx cx-page tz"><button type="button" class="cx-back" onclick="goTab('home')" aria-label="Back to Overview"><span aria-hidden="true">‹</span>Overview</button><div role="region" aria-label="My Twin">${cmJourney(D)}</div></div>`;
+ return `<div class="vc cm cx cx-page tz"><div role="region" aria-label="My Twin">${cmJourney(D)}</div></div>`;
 }
 function cmTwinCard(D){
  /* Homescreen My Twin card: one calm card - picture, stage, progress, one line of guidance. */

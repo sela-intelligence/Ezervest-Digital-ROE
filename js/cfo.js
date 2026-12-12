@@ -415,7 +415,7 @@ function cfoData(){
  const openCount=pending.length+questions.length+transferQueue.length+unresolvedRecon.length;
  return {now,monthKey,active,approved,pending,total,shareUnits,legacy,monthSavings,pendingAmount,nowPayCount,questions,noSavings,transferQueue,unresolvedRecon,recent,trend,cashTotal,cashAccounts:Object.keys(latestCash).length,openCount,monthLabel:now.toLocaleDateString('en-GB',{month:'long',year:'numeric'})};
 }
-function cfoBack(title,sub){cfoEnsureStyles();return `<div class="cfo-subhead"><button type="button" class="cfo-back" onclick="goTab('dash')" aria-label="Back to Finance home"><span aria-hidden="true">←</span> Finance home</button></div><section class="cfo-hero cfo-hero-new cfo-hero-sub"><div><span class="eyebrow">EZERVEST · OFFICE OF THE CFO</span><h2>${title}</h2><p>${sub}</p></div></section>`;}
+function cfoBack(title,sub){cfoEnsureStyles();return `<section class="cfo-hero cfo-hero-new cfo-hero-sub"><div><span class="eyebrow">EZERVEST · OFFICE OF THE CFO</span><h2>${title}</h2><p>${sub}</p></div></section>`;}
 function cfoLink(id,icon,title,desc,badge,alert){return `<button class="cfo-nav-card" type="button" aria-label="Open ${title}" onclick="goTab('${id}')"><span class="cfo-nav-icon" aria-hidden="true">${icon}</span><span class="cfo-nav-copy"><b>${title}</b><small>${desc}</small></span><span class="cfo-nav-end">${badge?`<em class="${alert?'is-alert':''}">${badge}</em>`:'<i aria-hidden="true">→</i>'}</span></button>`;}
 /* CFO home: same dashboard plan as Community (hero + status line, one featured tile, grouped two-column tiles). */
 const CF_TI={

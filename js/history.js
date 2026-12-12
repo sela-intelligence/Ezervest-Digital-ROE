@@ -6,7 +6,7 @@
    4) A page address (#nowpay) opens that page: shared links, reload, manual edits and installed-app shortcuts (see core.js ezStartTab).
    5) Every entry remembers its scroll position, and Back returns to it.
    6) The browser tab title and a screen-reader announcement follow the page; keyboard focus moves to the new page.
-   7) Installed app (no browser buttons): a Back button in the top bar and a swipe-from-the-left-edge gesture.
+   7) (removed) No in-app Back button or custom swipe: the phone's or browser's own back/forward is the only navigation.
    8) Signed out: Back/Forward never run signed-in code; signing out clears the page address. */
 (function(){
   const baseUrl=function(){return window.location.href.split('#')[0]};
@@ -117,39 +117,10 @@
     }
   }
 
-  /* ---- installed-app back button + edge swipe ---------------------------------------------------- */
-  const standalone=function(){try{return window.matchMedia('(display-mode: standalone)').matches||window.matchMedia('(display-mode: minimal-ui)').matches||window.navigator.standalone===true}catch(_){return false}};
-  const canStepBack=function(){return (cur().n||0)>0||tab!=='home'};
-  function stepBack(){
-    if((cur().n||0)>0)history.back();
-    else if(tab!=='home'&&typeof render==='function'){   /* opened straight onto a page (shared link / app shortcut): go Home in place, not as a new entry */
-      tab='home';history.replaceState({ezervest:true,tab:'home'},'',baseUrl());
-      if(typeof toggleWorkspaceDrawer==='function')toggleWorkspaceDrawer(false);render();restoreScroll(0);
-    }
-  }
-  window.ezStepBack=stepBack;
-  function backButton(){
-    const old=document.getElementById('ezBack');
-    if(!standalone()||!canStepBack()){if(old)old.remove();return}
-    if(old)return;
-    const brand=document.querySelector('#app .portal-brand');if(!brand)return;
-    const b=document.createElement('button');b.type='button';b.id='ezBack';b.className='ez-nav-back';b.setAttribute('aria-label','Go back');
-    b.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
-    b.onclick=stepBack;brand.classList.add('has-back');brand.insertBefore(b,brand.firstChild);
-  }
-  (function(){
-    let x0=null,y0=0;
-    document.addEventListener('touchstart',function(e){const t=e.touches[0];x0=(e.touches.length===1&&t.clientX<=24)?t.clientX:null;y0=t.clientY},{passive:true});
-    document.addEventListener('touchend',function(e){
-      if(x0===null)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=Math.abs(t.clientY-y0);x0=null;
-      if(standalone()&&dx>80&&dy<60&&typeof me!=='undefined'&&me&&canStepBack())stepBack();
-    },{passive:true});
-  })();
-
   /* ---- after every render ------------------------------------------------------------------------ */
   if(typeof render==='function'){
     const baseRender=render;
-    render=function(){const r=baseRender.apply(this,arguments);try{sync()}catch(_){}try{announce();backButton()}catch(_){}return r};
+    render=function(){const r=baseRender.apply(this,arguments);try{sync()}catch(_){}try{announce()}catch(_){}return r};
   }
 
   /* ---- Back / Forward / address edits ------------------------------------------------------------ */
