@@ -22,10 +22,12 @@ jobs:
           SA_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
         run: printf '%s' "$SA_KEY" > "$RUNNER_TEMP/sa.json"
 
-      # Diagnostic: prints only the public identity fields of the key (never the private key).
+      # Diagnostic: shows only public identity fields of the key (never the private key) in the Annotations box.
       - name: Show which account the key belongs to
         run: |
-          jq -r '"client_email: " + .client_email, "project_id: " + .project_id, "type: " + .type' "$RUNNER_TEMP/sa.json" || echo "Secret is not valid JSON"
+          EMAIL=$(jq -r '.client_email' "$RUNNER_TEMP/sa.json")
+          PROJ=$(jq -r '.project_id' "$RUNNER_TEMP/sa.json")
+          echo "::notice title=Key account::client_email=$EMAIL project_id=$PROJ"
 
       - name: Deploy Firestore rules
         env:
