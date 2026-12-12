@@ -38,7 +38,10 @@ ctx.__l=[mk({id:'a',title:'<img src=x onerror=alert(1)>',start:ts(now+864e5)}),m
 run('mtList=__l');h=X.meetingsPage();
 T('title escaped',!h.includes('<img src=x')&&h.includes('&lt;img'));
 T('live shown with join',h.includes('Live now')&&h.includes("mtJoin('b')"));
+T('past tab present',h.includes('Past meetings')&&!h.includes('Old one'));
+run("mtView='past'");h=X.meetingsPage();
 T('past section',h.includes('Past meetings')&&h.includes('Old one'));
+run("mtView='up'");
 ctx.me={role:'cfo',status:'active',name:'C'};h=X.meetingsPage();T('officer sees schedule button',h.includes('mtToggleForm()'));
 // speaker picker lists officers only (not the Auditor or ordinary members)
 run('mtFormOpen=true');ctx.me={role:'secretary',status:'active',name:'Sec One'};const f=X.mtForm();
