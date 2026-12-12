@@ -466,7 +466,7 @@ function nowPayIndex(){nowPayEntries={};[...queue,...allA,...mine].forEach(e=>{i
 function nowPayPendingEntries(){return queue.filter(e=>nowPayIsEntry(e)&&e.status==='pending')}
 function nowPayStatusCell(r){
  const e=nowPayEntries[nowPayEntryId(r.id)];
- let label='Awaiting bank payment',cls='';
+ let label=r.transactionId?'Awaiting bank payment':'Not finished · add your Transaction ID',cls='';
  if(e&&e.status==='pending'){label=r.transactionId?'Recorded · awaiting CFO bank confirmation':'Recorded · add your Transaction ID'}
  else if(e&&e.status==='approved'){label='Confirmed in bank · approved';cls=' approved'}
  else if(e&&e.status==='rejected'){label='Not confirmed'+(e.reviewNote?': '+e.reviewNote:'');cls=' rejected'}
@@ -476,8 +476,8 @@ function nowPayApprovalCard(){
  if(typeof nowPayIndex==='function')nowPayIndex();
  if(!isCfo())return '';
  const search=nowPaySearchCard(),p=nowPayPendingEntries();if(!p.length)return search;
- const total=p.reduce((a,e)=>a+(Number(e.amount)||0),0);
- return search+`<section class="workspace-section"><h3>NowPay payments awaiting your bank confirmation (${p.length})</h3><p class="s">${NF(total)} declared by members through NowPay. Check the company bank account first. Approve only what has actually arrived, and reject anything that has not. Approved payments are reconciled to the member's statement.</p><button type="button" class="p" onclick="goTab('off')">Review &amp; approve</button></section>`;
+ const total=p.reduce((a,e)=>a+(Number(e.amount)||0),0),open=p.filter(e=>{const j=nowPayRows.find(r=>nowPayEntryId(r.id)===e.id);return j&&!j.transactionId}).length;
+ return search+`<section class="workspace-section"><h3>NowPay payments awaiting your bank confirmation (${p.length})</h3>${open?`<p class="s"><b>${open} of these ${open===1?'has':'have'} no Transaction ID</b>: the member tapped Pay but has not finished. They were recorded by an earlier version; new unfinished payments are no longer added. Confirm them in the bank before approving, or reject them.</p>`:''}<p class="s">${NF(total)} declared by members through NowPay. Check the company bank account first. Approve only what has actually arrived, and reject anything that has not. Approved payments are reconciled to the member's statement.</p><button type="button" class="p" onclick="goTab('off')">Review &amp; approve</button></section>`;
 }
 async function nowPayReconcile(rows){
  nowPayIndex();
@@ -490,7 +490,8 @@ async function nowPayReconcile(rows){
    if(ex.exists){nowPayEntries[eid]={id:eid,...ex.data()};continue}
    // A ledger record the CFO deliberately deleted must not be mirrored back in.
    const del=await db.collection('financialAudit').doc('delete_'+eid).get().catch(()=>null);if(del&&del.exists)continue;
-   if(!isCfo()||r.status!=='awaiting_bank_payment'||!r.uid||!(Number(r.amount)>0)||!['subscription','saving','fine'].includes(r.category))continue;
+   /* A journey is saved the moment a member taps Pay, before any money has moved. Only mirror it into the CFO ledger once the member has finished the flow by submitting the Transaction ID from their payment message. */
+   if(!isCfo()||r.status!=='awaiting_bank_payment'||!r.transactionId||!r.uid||!(Number(r.amount)>0)||!['subscription','saving','fine'].includes(r.category))continue;
    const when=r.createdAt&&r.createdAt.toMillis?new Date(r.createdAt.toMillis()+3*3600*1000):new Date(),date=when.toISOString().slice(0,10),
    b=db.batch(),ref=db.collection('entries').doc(eid);
    b.set(ref,{uid:r.uid,type:r.category,date,amount:Number(r.amount),detail:('NowPay '+((NOWPAY_TYPES[r.category]||{}).label||r.category)+' payment declared by member. Verify '+NF(r.amount)+' in the company bank account before approving. Journey '+String(r.id).slice(0,8)).slice(0,300),status:'pending',createdBy:U.uid,createdAt:TS()});
