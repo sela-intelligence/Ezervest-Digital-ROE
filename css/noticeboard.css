@@ -132,3 +132,148 @@
 #app .nbx.nbx.nbx.nbx.nbx.nbx.nbx.nbx.nbx.nbx.nbx.nbx.nbx.nbx.nbx.nbx.nbx.nbx.nbx button.nbx-post:disabled{opacity:.55}
 #app .nbx.nbx.nbx.nbx.nbx.nbx.nbx.nbx.nbx.nbx.nbx.nbx.nbx.nbx.nbx.nbx.nbx.nbx.nbx button.nbx-remove{min-height:32px!important;padding:0 12px!important;border:1px solid #f1c9c9!important;border-radius:10px!important;background:#fff!important;color:#b42318!important;font-size:12px;font-weight:800;box-shadow:none!important}
 #app .nbx.nbx.nbx.nbx.nbx.nbx.nbx.nbx.nbx.nbx.nbx.nbx.nbx.nbx.nbx.nbx.nbx.nbx.nbx button.nbx-remove:hover{background:#fff4f3!important}
+
+/* ---------- v4: standard board height, structured notice text, one background colour per notice type ---------- */
+
+/* 1. Standard height: every notice board is the same size; long messages scroll inside the board instead of stretching it */
+.nb{--nb-h:340px;display:flex;flex-direction:column;height:var(--nb-h);background:var(--nb-bg,#fff);border-color:var(--nb-border,#dfe7f6)}
+.nb-slide{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
+.nb-head,.nb-foot{flex:none}
+.nb-card{flex:1 1 auto;min-height:0;grid-template-rows:minmax(0,1fr)}
+.nb-main{display:flex;flex-direction:column;align-self:stretch;min-height:0}
+.nb-eyebrow,.nb-title,.nb-actions{flex:none}
+.nb-title{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
+.nb-body,.nb-body.open{display:block;flex:1 1 auto;min-height:0;max-height:none;overflow-y:auto;overscroll-behavior:contain;-webkit-line-clamp:unset;line-clamp:unset;white-space:normal;padding:0 6px 2px 0;scrollbar-width:thin;scrollbar-color:var(--nb-accent) transparent}
+.nb-body:focus-visible{outline:2px solid var(--nb-accent);outline-offset:2px;border-radius:6px}
+@media(min-width:700px){.nb{--nb-h:296px}}
+
+/* 2. How the text is laid out */
+.nb-body>:first-child{margin-top:0!important}
+.nb-body p{margin:0 0 8px}
+.nb-body strong{font-weight:800;color:var(--nb-ink)}
+.nb-h{margin:12px 0 5px;padding-left:9px;border-left:3px solid var(--nb-accent);font-size:15px;line-height:1.3;font-weight:800;letter-spacing:-.01em;color:var(--nb-ink)}
+.nb-list{margin:0 0 8px;padding:0;list-style:none;counter-reset:nbn}
+.nb-list li{position:relative;margin:0 0 4px;padding-left:20px;counter-increment:nbn}
+ul.nb-list li::before{content:"";position:absolute;left:4px;top:.62em;width:7px;height:7px;border-radius:50%;background:var(--nb-accent)}
+ol.nb-list li::before{content:counter(nbn);position:absolute;left:0;top:.18em;display:grid;place-items:center;width:16px;height:16px;border-radius:50%;background:var(--nb-accent);color:var(--nb-bg,#fff);font-size:10px;font-weight:800}
+.nb-facts{display:grid;gap:6px;margin:4px 0 10px}
+.nb-fact{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:12px;background:rgba(255,255,255,.66)}
+.nb-fi{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--nb-tint);color:var(--nb-accent)}
+.nb-ft{display:grid;gap:1px;min-width:0}
+.nb-ft small{font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--nb-mute)}
+.nb-ft b{font-size:14px;line-height:1.3;font-weight:700;color:var(--nb-ink);overflow-wrap:anywhere}
+.nb-important .nb-fact{background:rgba(255,255,255,.10)}
+
+/* 3. A distinct background colour for each type of notice (Important keeps the navy board) */
+.nb-k-news{--nb-bg:#E3EDFF;--nb-border:#B9CEF4;--nb-accent:#0D3990;--nb-tint:rgba(13,57,144,.13);--nb-ink:#062B72;--nb-text:#2d3d62;--nb-mute:#566789;--nb-dot:rgba(13,57,144,.24)}
+.nb-k-book{--nb-bg:#EEE6FF;--nb-border:#D0BFF4;--nb-accent:#5B3AA6;--nb-tint:rgba(91,58,166,.14);--nb-ink:#33196f;--nb-text:#443868;--nb-mute:#6a5c8e;--nb-dot:rgba(91,58,166,.26)}
+.nb-k-meeting{--nb-bg:#DBF4EB;--nb-border:#A6DCC7;--nb-accent:#0E7C66;--nb-tint:rgba(14,124,102,.15);--nb-ink:#064a3b;--nb-text:#244d43;--nb-mute:#4c7468;--nb-dot:rgba(14,124,102,.26)}
+.nb-k-saving{--nb-bg:#FFF0C8;--nb-border:#EFD388;--nb-accent:#9A6200;--nb-tint:rgba(154,98,0,.15);--nb-ink:#583600;--nb-text:#664813;--nb-mute:#8a6a30;--nb-dot:rgba(154,98,0,.28)}
+.nb-k-subscription{--nb-bg:#FFE2D1;--nb-border:#F3BC9C;--nb-accent:#BE3F08;--nb-tint:rgba(190,63,8,.14);--nb-ink:#68210a;--nb-text:#6e3f2a;--nb-mute:#90604a;--nb-dot:rgba(190,63,8,.28)}
+.nb-k-fine{--nb-bg:#FBDFE2;--nb-border:#EFB1B9;--nb-accent:#B01F2E;--nb-tint:rgba(176,31,46,.13);--nb-ink:#6a0f1a;--nb-text:#6c3940;--nb-mute:#8f5961;--nb-dot:rgba(176,31,46,.28)}
+.nb-k-important{--nb-bg:linear-gradient(135deg,#041a4a 0%,#062B72 58%,#0D3990 100%);--nb-border:#0a2a6b}
+.nb-k-important.nb{background:var(--nb-bg)}
+.nb:not(.nb-important) .nb-nav{border-color:var(--nb-border)}
+.nb:not(.nb-important) .nb-nav:hover{background:#fff}
+.nb:not(.nb-important) .nb-dot{background:var(--nb-dot,#cbd7ef)}
+.nb:not(.nb-important) .nb-dot.on{background:var(--nb-accent)}
+.nb:not(.nb-important) .nb-act{background:var(--nb-accent);box-shadow:0 8px 18px rgba(0,0,0,.16)}
+.nb:not(.nb-important) .nb-total,.nb:not(.nb-important) .nb-chip{background:var(--nb-tint)}
+
+/* 4. Announcements page: composer toolbar and colour-matched list icons */
+.nbx .nbx-msg{display:grid;gap:8px}
+.nbx .nbx-tools{display:flex;flex-wrap:wrap;gap:6px}
+#app .nbx .nbx-tools button{min-height:34px!important;padding:0 12px!important;border:1px solid #cfdcf3!important;border-radius:10px!important;background:#f1f6ff!important;color:#0D3990!important;font-size:12.5px;font-weight:800;box-shadow:none!important;cursor:pointer}
+#app .nbx .nbx-tools button.nbx-tpl{margin-left:auto;background:#fff!important;border-color:#EDBB4A!important;color:#8a5a00!important}
+.nbx .nbx-hint{margin:0;font-size:12px;line-height:1.5;color:#6b7a92}
+.nbx .nbx-ico.nbx-book{background:#EEE6FF;color:#5B3AA6}
+.nbx .nbx-ico.nbx-meeting{background:#DBF4EB;color:#0E7C66}
+.nbx .nbx-chip.nbx-news{background:#E3EDFF;color:#0D3990}
+.nbx label.s textarea{min-height:150px;line-height:1.5}
+
+/* 5. Layout: the icon sits beside the label and title; the message below uses the full width of the board and scrolls */
+.nb-card{display:flex;flex-direction:column;flex:1 1 0;min-height:0;overflow:hidden;padding-bottom:12px}
+.nb-card:last-child{padding-bottom:16px}
+.nb-top{display:flex;align-items:flex-start;gap:12px;flex:none}
+.nb-hd{min-width:0;flex:1}
+.nb-card:has(.nb-x) .nb-hd{padding-right:26px}
+.nb-eyebrow{margin:2px 0 6px}
+.nb-body,.nb-body.open{flex:1 1 0;margin:12px 0 0!important}
+.nb-actions{flex:none}
+.nb-body.more{-webkit-mask-image:linear-gradient(#000 calc(100% - 28px),transparent);mask-image:linear-gradient(#000 calc(100% - 28px),transparent)}
+.nb-fact{padding:6px 10px}
+.nb-ft small{font-size:9.5px}
+@media(min-width:700px){.nb-top{gap:18px}}
+#app .nbx.nbx .nbx-tools button{color:#0D3990!important;border-color:#cfdcf3!important}
+#app .nbx.nbx .nbx-tools button.nbx-tpl{color:#8a5a00!important;border-color:#EDBB4A!important}
+@media(min-width:700px){.nb-facts{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}}
+
+/* 6. Darker, bolder colours: deep solid backgrounds with light text, thicker border and top bar */
+.nb{border-width:3px;border-style:solid}
+.nb::before{height:8px;background:linear-gradient(90deg,var(--nb-accent),rgba(255,255,255,.15) 90%)}
+.nb-k-news,.nb-k-book,.nb-k-meeting,.nb-k-saving,.nb-k-subscription,.nb-k-fine{--nb-accent:#fff;--nb-tint:rgba(255,255,255,.2);--nb-ink:#fff;--nb-text:rgba(255,255,255,.92);--nb-mute:rgba(255,255,255,.74);--nb-dot:rgba(255,255,255,.4)}
+.nb-k-news{--nb-bg:linear-gradient(135deg,#1B63DB,#0F3F9E);--nb-border:#0A2E78;--nb-deep:#0F3F9E}
+.nb-k-book{--nb-bg:linear-gradient(135deg,#7843D6,#4A2596);--nb-border:#361A70;--nb-deep:#4A2596}
+.nb-k-meeting{--nb-bg:linear-gradient(135deg,#0E9A7B,#066650);--nb-border:#044A3A;--nb-deep:#066650}
+.nb-k-saving{--nb-bg:linear-gradient(135deg,#D18F00,#8A5600);--nb-border:#664000;--nb-deep:#8A5600}
+.nb-k-subscription{--nb-bg:linear-gradient(135deg,#EA5B0C,#B03C06);--nb-border:#862C04;--nb-deep:#B03C06}
+.nb-k-fine{--nb-bg:linear-gradient(135deg,#D82A3D,#99182A);--nb-border:#720F1E;--nb-deep:#99182A}
+.nb-k-important{--nb-border:#031238}
+.nb .nb-fact{background:rgba(255,255,255,.15)}
+.nb-ft b,.nb-h,.nb-body strong,.nb-title{color:#fff}
+.nb:not(.nb-important) .nb-act{background:#fff;color:var(--nb-deep);box-shadow:0 8px 18px rgba(0,0,0,.25)}
+.nb:not(.nb-important) .nb-nav{background:#fff;border-color:#fff;color:var(--nb-deep)}
+.nb:not(.nb-important) .nb-x:hover{background:rgba(255,255,255,.2);color:#fff}
+ol.nb-list li::before{background:var(--nb-accent);color:var(--nb-deep,#062B72)}
+.nb-body{scrollbar-color:#fff transparent}
+.nb-h{border-left-width:4px}
+
+/* 7. Professional palette: navy, crimson red, forest green, teal, bronze, slate, burgundy */
+.nb-k-important{--nb-bg:linear-gradient(135deg,#C41E2F 0%,#9A1424 60%,#7A0F1C 100%);--nb-border:#560912}
+.nb-k-news{--nb-bg:linear-gradient(135deg,#12388A 0%,#0B2A66 60%,#061B47 100%);--nb-border:#04122f;--nb-deep:#0B2A66}
+.nb-k-meeting{--nb-bg:linear-gradient(135deg,#1B7F55 0%,#106040 100%);--nb-border:#093D28;--nb-deep:#106040}
+.nb-k-book{--nb-bg:linear-gradient(135deg,#12717F 0%,#0A4C58 100%);--nb-border:#06323b;--nb-deep:#0A4C58}
+.nb-k-saving{--nb-bg:linear-gradient(135deg,#AD7C10 0%,#76520A 100%);--nb-border:#4d3504;--nb-deep:#76520A}
+.nb-k-subscription{--nb-bg:linear-gradient(135deg,#425064 0%,#262F3E 100%);--nb-border:#161c26;--nb-deep:#262F3E}
+.nb-k-fine{--nb-bg:linear-gradient(135deg,#822447 0%,#561529 100%);--nb-border:#38091a;--nb-deep:#561529}
+.nb-important .nb-ico{color:#7A0F1C}
+.nb-important .nb-chip{color:#7A0F1C}
+.nb-important .nb-act{color:#7A0F1C}
+
+/* 8. Brand palette only: Navy, Red, Gold, White and mixtures of them */
+/* dark boards (white text, gold accents) */
+.nb-k-important,.nb-k-news,.nb-k-meeting{--nb-accent:#F2C14E;--nb-tint:rgba(242,193,78,.2);--nb-ink:#fff;--nb-text:rgba(255,255,255,.92);--nb-mute:rgba(255,255,255,.74);--nb-dot:rgba(255,255,255,.4);--nb-deep:#062B72}
+.nb-k-important{--nb-bg:linear-gradient(135deg,#C8202F 0%,#A3162A 55%,#7E0F22 100%);--nb-border:#5A0814;--nb-deep:#7E0F22}
+.nb-k-news{--nb-bg:linear-gradient(135deg,#0F3A8C 0%,#0A2A68 55%,#051A47 100%);--nb-border:#03102e}
+.nb-k-meeting{--nb-bg:linear-gradient(120deg,#0A2A68 0%,#3B2468 52%,#A3162A 100%);--nb-border:#1b1240}
+.nb-k-meeting{--nb-bg:linear-gradient(120deg,#0A2A68 0%,#0A2A68 38%,#A3162A 100%)}
+.nb-k-important .nb-chip,.nb-k-news .nb-chip,.nb-k-meeting .nb-chip{background:#F2C14E;color:#062B72}
+.nb-k-news .nb-ico,.nb-k-meeting .nb-ico{background:linear-gradient(135deg,#C89021,#F2C14E);color:#062B72}
+/* light boards (navy text) */
+.nb-k-book,.nb-k-saving,.nb-k-subscription,.nb-k-fine{--nb-ink:#062B72;--nb-text:#26365f;--nb-mute:#53617f;--nb-deep:#fff}
+.nb-k-book{--nb-bg:linear-gradient(135deg,#F6CF63 0%,#E5B03A 60%,#D49A22 100%);--nb-border:#0A2A68;--nb-accent:#062B72;--nb-tint:rgba(6,43,114,.14);--nb-dot:rgba(6,43,114,.3);--nb-text:#2a2a4a;--nb-mute:#4d4a3a}
+.nb-k-saving{--nb-bg:#FFFFFF;--nb-border:#0A2A68;--nb-accent:#0A2A68;--nb-tint:rgba(10,42,104,.1);--nb-dot:rgba(10,42,104,.25)}
+.nb-k-subscription{--nb-bg:linear-gradient(135deg,#FFFFFF 0%,#FBEFC9 55%,#F0CF72 100%);--nb-border:#C89021;--nb-accent:#8F6508;--nb-tint:rgba(200,144,33,.2);--nb-dot:rgba(143,101,8,.3)}
+.nb-k-fine{--nb-bg:linear-gradient(135deg,#FFFFFF 0%,#FFF3F3 100%);--nb-border:#B01F2E;--nb-accent:#B01F2E;--nb-tint:rgba(176,31,46,.1);--nb-dot:rgba(176,31,46,.28)}
+:is(.nb-k-book,.nb-k-saving,.nb-k-subscription,.nb-k-fine) :is(.nb-ft b,.nb-h,.nb-body strong,.nb-title){color:var(--nb-ink)}
+:is(.nb-k-book,.nb-k-saving,.nb-k-subscription,.nb-k-fine) .nb-fact{background:rgba(255,255,255,.75);box-shadow:inset 0 0 0 1px rgba(6,43,114,.08)}
+.nb:not(.nb-important):is(.nb-k-book,.nb-k-saving,.nb-k-subscription,.nb-k-fine) .nb-act{background:#062B72;color:#fff;box-shadow:0 8px 18px rgba(6,43,114,.28)}
+.nb:not(.nb-important):is(.nb-k-book,.nb-k-saving,.nb-k-subscription,.nb-k-fine) .nb-nav{background:#fff;border-color:#062B72;color:#062B72}
+.nb:not(.nb-important):is(.nb-k-book,.nb-k-saving,.nb-k-subscription,.nb-k-fine) .nb-x:hover{background:var(--nb-tint);color:var(--nb-ink)}
+.nb-k-saving .nb-chip,.nb-k-fine .nb-chip,.nb-k-subscription .nb-chip,.nb-k-book .nb-chip{background:var(--nb-accent);color:#fff}
+.nb:is(.nb-k-book,.nb-k-saving,.nb-k-subscription,.nb-k-fine) .nb-body{scrollbar-color:var(--nb-accent) transparent}
+/* admin list icons and chips in the same palette */
+.nbx .nbx-ico.nbx-book{background:#F6DF9B;color:#6b4a00}
+.nbx .nbx-ico.nbx-meeting{background:#DCE4F6;color:#0A2A68}
+.nbx .nbx-chip.nbx-book{background:#F6DF9B;color:#6b4a00}
+.nbx .nbx-chip.nbx-meeting{background:#DCE4F6;color:#0A2A68}
+.nb:not(.nb-important):is(.nb-k-news,.nb-k-meeting) .nb-chip{background:#F2C14E;color:#062B72}
+.nb:not(.nb-important):is(.nb-k-book,.nb-k-saving,.nb-k-subscription,.nb-k-fine) .nb-chip{background:var(--nb-accent);color:#fff}
+.nb:not(.nb-important):is(.nb-k-book,.nb-k-saving,.nb-k-subscription,.nb-k-fine) .nb-total{background:var(--nb-tint);color:var(--nb-ink)}
+
+/* 9. Shorter board: tighter spacing so the standard height can be smaller */
+.nb-head{padding-top:12px}
+.nb-body,.nb-body.open{margin-top:8px!important}
+.nb-card{padding-top:10px}
+.nb-foot{padding-top:2px;padding-bottom:12px}
+.nb-card:last-child{padding-bottom:12px}
