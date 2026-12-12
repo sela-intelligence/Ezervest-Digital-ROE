@@ -7,7 +7,7 @@ let ok=0,bad=0;const T=(n,c)=>{c?ok++:(bad++,console.log('FAIL',n))};
  const fakeAdmin={initializeApp(){},firestore:()=>({collection:n=>({where:()=>({get:async()=>({docs:tokenDocs.map(id=>({id}))})}),doc:id=>({delete:async()=>{deleted.push(id)}})})}),
   messaging:()=>({sendEachForMulticast:async p=>{sent.push(p);return{responses:p.tokens.map(t=>t==='dead'?{success:false,error:{code:'messaging/registration-token-not-registered'}}:t==='flaky'?{success:false,error:{code:'messaging/internal-error'}}:{success:true})}}})};
  let handler;const orig=Module._load;
- Module._load=function(r,...a){if(r==='firebase-admin')return fakeAdmin;if(r==='firebase-functions/v2/firestore')return{onDocumentCreated:(p,h)=>{handler=h;return h}};if(r==='firebase-functions/v2/https')return{onCall:(o,h)=>h,HttpsError:class extends Error{constructor(c,m){super(m);this.code=c}}};if(r==='firebase-functions/params')return{defineSecret:n=>({name:n,value:()=>''})};return orig.call(this,r,...a)};
+ Module._load=function(r,...a){if(r==='firebase-admin')return fakeAdmin;if(r==='firebase-functions/v2/firestore')return{onDocumentCreated:(p,h)=>{handler=h;return h}};return orig.call(this,r,...a)};
  require(path.resolve(__dirname,'../functions/index.js'));Module._load=orig;
  const ev=(d,id='m1')=>({data:{data:()=>d},params:{id}});
  tokenDocs=[];await handler(ev({to:'ann',from:'bob',fromName:'BOB',body:'secret text'}));
