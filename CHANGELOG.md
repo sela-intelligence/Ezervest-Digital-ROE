@@ -1,5 +1,11 @@
 # Changelog
 
+## v27.1 (2026-12-12) - Fix: NowPay recorded unfinished payments
+- **Cause:** tapping Pay saves a payment journey before any money has moved, and the CFO's live listener (`js/core.js`) copied every such journey into the approval queue as a pending ledger entry, so abandoned or not-yet-paid attempts showed as "payments awaiting approval" (also on the member's pending strip).
+- **Fix (`js/nowpay.js`):** a journey is mirrored into the CFO ledger only after the member submits the Transaction ID from their payment message. Members still see "Not finished · add your Transaction ID" and the banner for unfinished payments.
+- **Entries already recorded** are not removed automatically. The CFO's NowPay card now says how many pending entries have no Transaction ID; confirm them in the bank or reject them (the member gets a notice).
+- Not run here: a live NowPay payment. Only syntax-checked.
+
 ## v27 (2026-12-12) - Notice board on every member's home page, and admin announcements
 - **New banner at the top of the member Overview** (`js/noticeboard.js`, `css/noticeboard.css`): compact, one notice at a time, with Previous / Next, dots and a gentle 9-second auto-advance (paused on hover, touch or "Read more"; off for people who prefer reduced motion). Order: important announcements, other announcements from the last 14 days, then the member's own reminders.
 - **Reminders (calculated from records the member can already read):** monthly saving still due, annual subscription still due, an unexcused absence with no fine record yet (fines), and a meeting in the next 7 days. Reminders and ordinary announcements can be dismissed (saved on that device; reminders return the next day or month). Important notices cannot be dismissed.
