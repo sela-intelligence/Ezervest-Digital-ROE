@@ -240,40 +240,37 @@ ol.nb-list li::before{background:var(--nb-accent);color:var(--nb-deep,#062B72)}
 .nb-important .nb-chip{color:#7A0F1C}
 .nb-important .nb-act{color:#7A0F1C}
 
-/* 8. Brand palette only: Navy, Red, Gold, White and mixtures of them */
-/* dark boards (white text, gold accents) */
-.nb-k-important,.nb-k-news,.nb-k-meeting{--nb-accent:#F2C14E;--nb-tint:rgba(242,193,78,.2);--nb-ink:#fff;--nb-text:rgba(255,255,255,.92);--nb-mute:rgba(255,255,255,.74);--nb-dot:rgba(255,255,255,.4);--nb-deep:#062B72}
-.nb-k-important{--nb-bg:linear-gradient(135deg,#C8202F 0%,#A3162A 55%,#7E0F22 100%);--nb-border:#5A0814;--nb-deep:#7E0F22}
-.nb-k-news{--nb-bg:linear-gradient(135deg,#0F3A8C 0%,#0A2A68 55%,#051A47 100%);--nb-border:#03102e}
-.nb-k-meeting{--nb-bg:linear-gradient(120deg,#0A2A68 0%,#3B2468 52%,#A3162A 100%);--nb-border:#1b1240}
-.nb-k-meeting{--nb-bg:linear-gradient(120deg,#0A2A68 0%,#0A2A68 38%,#A3162A 100%)}
-.nb-k-important .nb-chip,.nb-k-news .nb-chip,.nb-k-meeting .nb-chip{background:#F2C14E;color:#062B72}
-.nb-k-news .nb-ico,.nb-k-meeting .nb-ico{background:linear-gradient(135deg,#C89021,#F2C14E);color:#062B72}
-/* light boards (navy text) */
-.nb-k-book,.nb-k-saving,.nb-k-subscription,.nb-k-fine{--nb-ink:#062B72;--nb-text:#26365f;--nb-mute:#53617f;--nb-deep:#fff}
-.nb-k-book{--nb-bg:linear-gradient(135deg,#F6CF63 0%,#E5B03A 60%,#D49A22 100%);--nb-border:#0A2A68;--nb-accent:#062B72;--nb-tint:rgba(6,43,114,.14);--nb-dot:rgba(6,43,114,.3);--nb-text:#2a2a4a;--nb-mute:#4d4a3a}
-.nb-k-saving{--nb-bg:#FFFFFF;--nb-border:#0A2A68;--nb-accent:#0A2A68;--nb-tint:rgba(10,42,104,.1);--nb-dot:rgba(10,42,104,.25)}
-.nb-k-subscription{--nb-bg:linear-gradient(135deg,#FFFFFF 0%,#FBEFC9 55%,#F0CF72 100%);--nb-border:#C89021;--nb-accent:#8F6508;--nb-tint:rgba(200,144,33,.2);--nb-dot:rgba(143,101,8,.3)}
-.nb-k-fine{--nb-bg:linear-gradient(135deg,#FFFFFF 0%,#FFF3F3 100%);--nb-border:#B01F2E;--nb-accent:#B01F2E;--nb-tint:rgba(176,31,46,.1);--nb-dot:rgba(176,31,46,.28)}
-:is(.nb-k-book,.nb-k-saving,.nb-k-subscription,.nb-k-fine) :is(.nb-ft b,.nb-h,.nb-body strong,.nb-title){color:var(--nb-ink)}
-:is(.nb-k-book,.nb-k-saving,.nb-k-subscription,.nb-k-fine) .nb-fact{background:rgba(255,255,255,.75);box-shadow:inset 0 0 0 1px rgba(6,43,114,.08)}
-.nb:not(.nb-important):is(.nb-k-book,.nb-k-saving,.nb-k-subscription,.nb-k-fine) .nb-act{background:#062B72;color:#fff;box-shadow:0 8px 18px rgba(6,43,114,.28)}
-.nb:not(.nb-important):is(.nb-k-book,.nb-k-saving,.nb-k-subscription,.nb-k-fine) .nb-nav{background:#fff;border-color:#062B72;color:#062B72}
-.nb:not(.nb-important):is(.nb-k-book,.nb-k-saving,.nb-k-subscription,.nb-k-fine) .nb-x:hover{background:var(--nb-tint);color:var(--nb-ink)}
-.nb-k-saving .nb-chip,.nb-k-fine .nb-chip,.nb-k-subscription .nb-chip,.nb-k-book .nb-chip{background:var(--nb-accent);color:#fff}
-.nb:is(.nb-k-book,.nb-k-saving,.nb-k-subscription,.nb-k-fine) .nb-body{scrollbar-color:var(--nb-accent) transparent}
-/* admin list icons and chips in the same palette */
-.nbx .nbx-ico.nbx-book{background:#F6DF9B;color:#6b4a00}
-.nbx .nbx-ico.nbx-meeting{background:#DCE4F6;color:#0A2A68}
-.nbx .nbx-chip.nbx-book{background:#F6DF9B;color:#6b4a00}
-.nbx .nbx-chip.nbx-meeting{background:#DCE4F6;color:#0A2A68}
-.nb:not(.nb-important):is(.nb-k-news,.nb-k-meeting) .nb-chip{background:#F2C14E;color:#062B72}
-.nb:not(.nb-important):is(.nb-k-book,.nb-k-saving,.nb-k-subscription,.nb-k-fine) .nb-chip{background:var(--nb-accent);color:#fff}
-.nb:not(.nb-important):is(.nb-k-book,.nb-k-saving,.nb-k-subscription,.nb-k-fine) .nb-total{background:var(--nb-tint);color:var(--nb-ink)}
-
 /* 9. Shorter board: tighter spacing so the standard height can be smaller */
 .nb-head{padding-top:12px}
 .nb-body,.nb-body.open{margin-top:8px!important}
 .nb-card{padding-top:10px}
 .nb-foot{padding-top:2px;padding-bottom:12px}
 .nb-card:last-child{padding-bottom:12px}
+
+/* 10. Navy, Red and mixtures of the two only (white is used just for text and buttons) */
+.nb-k-important,.nb-k-news,.nb-k-meeting,.nb-k-book,.nb-k-saving,.nb-k-subscription,.nb-k-fine{--nb-accent:#fff;--nb-tint:rgba(255,255,255,.2);--nb-ink:#fff;--nb-text:rgba(255,255,255,.93);--nb-mute:rgba(255,255,255,.76);--nb-dot:rgba(255,255,255,.4)}
+.nb-k-important{--nb-bg:linear-gradient(135deg,#C8202F 0%,#A3162A 55%,#7E0F22 100%);--nb-border:#4F0712;--nb-deep:#A3162A}
+.nb-k-news{--nb-bg:linear-gradient(135deg,#123A8C 0%,#0A2A68 55%,#051A47 100%);--nb-border:#020B24;--nb-deep:#0A2A68}
+.nb-k-meeting{--nb-bg:linear-gradient(120deg,#0A2A68 0%,#0A2A68 38%,#A3162A 100%);--nb-border:#1A1038;--nb-deep:#0A2A68}
+.nb-k-book{--nb-bg:linear-gradient(120deg,#C8202F 0%,#A3162A 38%,#0A2A68 100%);--nb-border:#2A0A2A;--nb-deep:#A3162A}
+.nb-k-saving{--nb-bg:linear-gradient(180deg,#0A2A68 0%,#0A2A68 55%,#8A1224 100%);--nb-border:#020B24;--nb-deep:#0A2A68}
+.nb-k-subscription{--nb-bg:linear-gradient(135deg,#5E1236 0%,#3A1448 55%,#14204F 100%);--nb-border:#1E0A22;--nb-deep:#3A1448}
+.nb-k-fine{--nb-bg:linear-gradient(180deg,#A3162A 0%,#A3162A 55%,#0A2A68 100%);--nb-border:#4F0712;--nb-deep:#A3162A}
+.nb.nb-important .nb-ico,.nb .nb-ico{background:rgba(255,255,255,.2);color:#fff}
+.nb.nb-important .nb-chip,.nb:not(.nb-important) .nb-chip{background:#fff;color:var(--nb-deep)}
+.nb.nb-important .nb-total{color:#fff}
+.nb.nb-important .nb-act{background:#fff;color:var(--nb-deep);box-shadow:0 8px 18px rgba(0,0,0,.25)}
+.nb.nb-important .nb-nav{background:#fff;border-color:#fff;color:var(--nb-deep)}
+.nb .nb-fact{background:rgba(255,255,255,.15);box-shadow:none}
+.nb .nb-ft b,.nb .nb-h,.nb .nb-body strong,.nb .nb-title{color:#fff}
+.nb-h{border-left-color:#fff}
+ol.nb-list li::before{background:#fff;color:var(--nb-deep)}
+.nb .nb-body{scrollbar-color:#fff transparent}
+/* admin list icons and chips */
+.nbx .nbx-ico.nbx-important{background:#A3162A;color:#fff}
+.nbx .nbx-ico.nbx-news{background:#0A2A68;color:#fff}
+.nbx .nbx-ico.nbx-meeting{background:linear-gradient(120deg,#0A2A68 40%,#A3162A);color:#fff}
+.nbx .nbx-ico.nbx-book{background:linear-gradient(120deg,#A3162A 40%,#0A2A68);color:#fff}
+.nbx .nbx-chip.nbx-important{background:#FBE3E6;color:#A3162A}
+.nbx .nbx-chip.nbx-news,.nbx .nbx-chip.nbx-meeting{background:#E1E8F7;color:#0A2A68}
+.nbx .nbx-chip.nbx-book{background:#F3DDE6;color:#7E0F22}
