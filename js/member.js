@@ -25,7 +25,7 @@
 .np-hub-btn:hover{border-color:rgba(255,255,255,.45);background:linear-gradient(180deg,rgba(255,255,255,.24) 0%,rgba(255,255,255,.1) 100%)}
 .np-hub-btn:active{transform:scale(.95);background:linear-gradient(180deg,rgba(255,255,255,.32) 0%,rgba(255,255,255,.16) 100%);border-color:rgba(255,255,255,.6);box-shadow:0 3px 8px rgba(2,16,52,.3),inset 0 2px 6px rgba(2,16,52,.25)}
 .np-hub-btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
-.np-hub-btn-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:rgba(255,255,255,.16);color:#fff;transition:transform .2s ease,background .2s ease}
+.np-hub-btn-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:rgba(255,255,255,.16);color:#EDBB4A;transition:transform .2s ease,background .2s ease}
 .np-hub-btn:active .np-hub-btn-icon{transform:scale(.9);background:rgba(255,255,255,.28)}
 .np-hub-btn-label{font-size:14px;font-weight:750;letter-spacing:-.01em;line-height:1.2;margin-top:4px}
 .np-hub-btn small{display:block;font-size:10.5px;font-weight:500;line-height:1.3;color:rgba(255,255,255,.72)}
