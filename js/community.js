@@ -462,7 +462,10 @@ const cmSeenKey=o=>'ez_cmseen_'+U.uid+'_'+o;
 function cmSeen(o){try{return Number(localStorage.getItem(cmSeenKey(o)))||0}catch(e){return 0}}
 function cmMark(o){try{const c=cmConvs().find(x=>x.id===o);if(c)localStorage.setItem(cmSeenKey(o),String(Math.max(cmSeen(o),cmMs(c.last))))}catch(e){}}
 /* helpers for the chat view: a message still being sent has no server time yet, so it counts as "now" (it used to sort to the top) */
-let cmOpenSeen=0,cmDr={},cmCq='',cmForce=false;
+let cmOpenSeen=0,cmDr={},cmCq='',cmForce=false,cmUnOnly=false;
+const CM_AVC=['#062B72','#0D3990','#8A5F0E','#1B6B5A','#6B3FA0','#B3261E','#0B6E8F','#7A5A00'];
+const cmHue=n=>{let h=0;for(const ch of String(n||'?'))h=(h*31+ch.charCodeAt(0))>>>0;return CM_AVC[h%CM_AVC.length]};
+const cmAvW=n=>`<span class="wa-av" style="background:${cmHue(n)}" aria-hidden="true">${esc(((n||'?').trim()[0]||'?').toUpperCase())}</span>`;
 const cmMm=m=>cmMs(m)||Date.now();
 const cmDk=ms=>new Date(ms).toDateString();
 function cmDayLbl(ms){const n=Date.now();return cmDk(ms)===cmDk(n)?'Today':cmDk(ms)===cmDk(n-864e5)?'Yesterday':new Date(ms).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:new Date(ms).getFullYear()===new Date(n).getFullYear()?undefined:'numeric'})}
@@ -481,14 +484,21 @@ function cmPeople(){
  return Object.entries(map).map(x=>({id:x[0],name:x[1]})).sort((a,b)=>a.name.localeCompare(b.name));
 }
 function cmConvList(){
- const all=cmConvs(),q=cmCq.toLowerCase().trim(),cs=q?all.filter(c=>c.name.toLowerCase().includes(q)||cmPrev(c.last).toLowerCase().includes(q)):all;
+ const all=cmConvs(),q=cmCq.toLowerCase().trim();
  if(!all.length)return '';
- return cs.length?cs.map(c=>`<button type="button" class="cc-conv${c.un?' un':''}" onclick="cmOpenT('${c.id}')">${cmAv(c.name)}<span><b>${esc(c.name)}</b><small>${c.last.from===U.uid?(c.last.createdAt?cmTick(c.last):cmClock)+'You: ':''}${esc(cmPrev(c.last).slice(0,60))}</small></span><span class="cc-ct">${c.un?`<em aria-label="${c.un} unread">${c.un}</em>`:''}<small>${cmShort(c.last)}</small></span></button>`).join(''):'<p class="vc-empty">No conversations match your search.</p>';
+ let cs=all;if(cmUnOnly)cs=cs.filter(c=>c.un);
+ if(q)cs=cs.filter(c=>c.name.toLowerCase().includes(q)||cmPrev(c.last).toLowerCase().includes(q));
+ if(!cs.length)return `<p class="vc-empty">${q?'No conversations match your search.':'No unread messages. You are all caught up.'}</p>`;
+ return cs.map(c=>{
+  const dr=(cmDr[c.id]||'').trim(),mine=c.last.from===U.uid,
+   pv=dr?`<span class="wa-dr">Draft:</span> ${esc(dr.slice(0,60))}`:(mine?`<span class="wa-tk">${c.last.createdAt?cmTick(c.last):cmClock}</span>`:'')+esc(cmPrev(c.last).slice(0,80));
+  return `<button type="button" class="wa-row${c.un?' un':''}" onclick="cmOpenT('${c.id}')">${cmAvW(c.name)}<span class="wa-mid"><span class="wa-l1"><b>${esc(c.name)}</b><small class="wa-tm">${cmShort(c.last)}</small></span><span class="wa-l2"><span class="wa-pv">${pv}</span>${c.un?`<em class="wa-bd" aria-label="${c.un} unread">${c.un>99?'99+':c.un}</em>`:''}</span></span></button>`}).join('');
 }
+function cmUnF(on){cmUnOnly=!!on;const e=$('cmconv');if(e)e.innerHTML=cmConvList();document.querySelectorAll('.wa-chip').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.f==='un')===cmUnOnly)))}
 function cmCf(v){cmCq=v;const e=$('cmconv');if(e)e.innerHTML=cmConvList()}
 function cmPeopleList(q){
  q=(q||'').toLowerCase().trim();const l=cmPeople().filter(p=>!q||p.name.toLowerCase().includes(q));
- return l.length?l.map(p=>`<button type="button" class="cc-conv" onclick="cmOpenT('${p.id}')">${cmAv(p.name)}<span><b>${esc(p.name)}</b><small>Send a private message</small></span></button>`).join(''):'<p class="vc-empty">No members found.</p>';
+ return l.length?l.map(p=>`<button type="button" class="wa-row" onclick="cmOpenT('${p.id}')">${cmAvW(p.name)}<span class="wa-mid"><span class="wa-l1"><b>${esc(p.name)}</b></span><span class="wa-l2"><span class="wa-pv">Tap to message</span></span></span></button>`).join(''):'<p class="vc-empty">No members found.</p>';
 }
 function cmBubbles(){
  const c=cmConvs().find(x=>x.id===cmThread);
@@ -511,6 +521,7 @@ const CM_ICO={clip:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" 
  file:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>',
  trash:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',
  x:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+ pen:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>',
  check:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7"/></svg>'};
 const cmSize=b=>b<1024?b+' B':b<1048576?Math.round(b/1024)+' KB':(b/1048576).toFixed(1)+' MB';
 const cmDur=s=>{s=Math.max(0,Math.round(s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
@@ -534,16 +545,16 @@ function cmMsg(D){
  if(!cmCanSocial())return `<div class="cm-head r"><span>MESSAGES</span><b>Members only</b><small>Private messages are between members.</small></div>`;
  if(cmThread){
   const nm=(cmConvs().find(c=>c.id===cmThread)||cmPeople().find(p=>p.id===cmThread)||{}).name||'Member',dr=cmDr[cmThread]||'';
-  return `<div class="cc-th">${cmAv(nm)}<span><b>${esc(nm)}</b><small>Private · only you and ${esc(nm.split(' ')[0])} can read this</small></span></div><div class="cc-wrap"><div class="cc-bubbles" id="cmthread" role="log" aria-live="polite">${cmBubbles()}</div><button type="button" class="cc-jump" id="cmjump" hidden onclick="cmScroll('smooth')" aria-label="Jump to the latest message">↓</button></div><div class="cc-comp"><div id="cmatt" class="cc-att"${cmAtt?'':' hidden'}>${cmAttHtml()}</div><div id="cmup" class="cc-upw"></div><div class="cc-field" id="cmfield"><button type="button" class="cc-ic" onclick="$('cmfile').click()" aria-label="Attach a file or photo" title="Attach a file or photo">${CM_ICO.clip}</button><input type="file" id="cmfile" hidden accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv" onchange="cmPick(this)"><textarea id="cmdm" rows="1" maxlength="500" placeholder="Write a message" aria-label="Write a message" oninput="cmDraft(this)" onkeydown="cmKey(event)">${esc(dr)}</textarea><button type="button" id="cmsendb" class="cc-send" onclick="cmSend()" aria-label="Send message"${(dr.trim()||cmAtt)?'':' hidden'}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><button type="button" id="cmmicb" class="cc-send cc-mic" onclick="cmRecStart()" aria-label="Record a voice message" title="Record a voice message"${(dr.trim()||cmAtt)?' hidden':''}>${CM_ICO.mic}</button></div><div class="cc-rec" id="cmrec" hidden><button type="button" class="cc-ic cc-rcx" onclick="cmRecStop(false)" aria-label="Cancel recording" title="Cancel">${CM_ICO.trash}</button><span class="cc-dot" aria-hidden="true"></span><span class="cc-rt"><b id="cmrect">0:00</b><small>Recording… tap ✓ to send</small></span><button type="button" class="cc-send" onclick="cmRecStop(true)" aria-label="Send voice message">${CM_ICO.check}</button></div><div class="cc-count" id="cmcnt"></div><div id="cmdmm" class="msg" role="status"></div></div>`;
+  return `<div class="cc-th"><button type="button" class="wa-bk" onclick="cmBack()" aria-label="Back to chats">‹</button>${cmAvW(nm)}<span><b>${esc(nm)}</b><small>Private · only you two can read this</small></span></div><div class="cc-wrap"><div class="cc-bubbles" id="cmthread" role="log" aria-live="polite">${cmBubbles()}</div><button type="button" class="cc-jump" id="cmjump" hidden onclick="cmScroll('smooth')" aria-label="Jump to the latest message">↓</button></div><div class="cc-comp"><div id="cmatt" class="cc-att"${cmAtt?'':' hidden'}>${cmAttHtml()}</div><div id="cmup" class="cc-upw"></div><div class="cc-field" id="cmfield"><button type="button" class="cc-ic" onclick="$('cmfile').click()" aria-label="Attach a file or photo" title="Attach a file or photo">${CM_ICO.clip}</button><input type="file" id="cmfile" hidden accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv" onchange="cmPick(this)"><textarea id="cmdm" rows="1" maxlength="500" placeholder="Write a message" aria-label="Write a message" oninput="cmDraft(this)" onkeydown="cmKey(event)">${esc(dr)}</textarea><button type="button" id="cmsendb" class="cc-send" onclick="cmSend()" aria-label="Send message"${(dr.trim()||cmAtt)?'':' hidden'}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><button type="button" id="cmmicb" class="cc-send cc-mic" onclick="cmRecStart()" aria-label="Record a voice message" title="Record a voice message"${(dr.trim()||cmAtt)?' hidden':''}>${CM_ICO.mic}</button></div><div class="cc-rec" id="cmrec" hidden><button type="button" class="cc-ic cc-rcx" onclick="cmRecStop(false)" aria-label="Cancel recording" title="Cancel">${CM_ICO.trash}</button><span class="cc-dot" aria-hidden="true"></span><span class="cc-rt"><b id="cmrect">0:00</b><small>Recording… tap ✓ to send</small></span><button type="button" class="cc-send" onclick="cmRecStop(true)" aria-label="Send voice message">${CM_ICO.check}</button></div><div class="cc-count" id="cmcnt"></div><div id="cmdmm" class="msg" role="status"></div></div>`;
  }
  const cs=cmConvs(),un=cs.reduce((a,c)=>a+c.un,0);
- return `<div class="cm-head r"><span>MESSAGES</span><b>${cs.length}</b><small>${un?un+' unread · ':''}private conversations with members</small></div>
+ return `<div class="wa-top"><div><span>MESSAGES</span><b>Chats</b></div><small>${un?un+' unread':cs.length?vcPlural(cs.length,'conversation'):'No chats yet'}</small></div>
 ${typeof pushCard==='function'?pushCard():''}
-<div class="vc-row"><button type="button" class="vc-btn ${cmNew?'ghost':'p'}" onclick="cmNew=!cmNew;cmPq='';cmRe()">${cmNew?'Close':'New message'}</button></div>
-${cmNew?`<section class="vc-card"><h3>Choose a member</h3><label class="dr-search" for="cmpq">Search members</label><input id="cmpq" type="search" autocomplete="off" placeholder="Name" value="${esc(cmPq)}" oninput="cmPf(this.value)"><div id="cmpl" class="cc-convs">${cmPeopleList(cmPq)}</div></section>`:''}
+${cmNew?`<section class="wa-pick"><div class="wa-pk"><b>New message</b><button type="button" class="wa-x" onclick="cmNew=false;cmPq='';cmRe()" aria-label="Close">${CM_ICO.x}</button></div><input id="cmpq" class="wa-search" type="search" autocomplete="off" placeholder="Search members" aria-label="Search members" value="${esc(cmPq)}" oninput="cmPf(this.value)"><div id="cmpl" class="wa-list">${cmPeopleList(cmPq)}</div></section>`:''}
 ${!cs.length&&!cmNew?`<div class="cc-empty"><span aria-hidden="true">${CM_IC.msg}</span><b>No messages yet</b><small>Start a private conversation with a fellow member.</small></div>`:''}
-${cs.length>=6?`<input id="cmcq" class="cc-cq" type="search" autocomplete="off" placeholder="Search conversations" aria-label="Search conversations" value="${esc(cmCq)}" oninput="cmCf(this.value)">`:''}
-<div id="cmconv" class="cc-convs">${cmConvList()}</div>`;
+${cs.length?`<input id="cmcq" class="wa-search" type="search" autocomplete="off" placeholder="Search chats" aria-label="Search chats" value="${esc(cmCq)}" oninput="cmCf(this.value)"><div class="wa-chips" role="group" aria-label="Filter chats"><button type="button" class="wa-chip" data-f="all" aria-pressed="${!cmUnOnly}" onclick="cmUnF(false)">All</button><button type="button" class="wa-chip" data-f="un" aria-pressed="${cmUnOnly}" onclick="cmUnF(true)">Unread${un?` <em>${un}</em>`:''}</button></div>`:''}
+<div id="cmconv" class="wa-list">${cmConvList()}</div>
+${cmNew?'':`<button type="button" class="wa-fab" onclick="cmNew=true;cmPq='';cmRe()" aria-label="New message">${CM_ICO.pen}<span>New message</span></button>`}`;
 }
 /* composer: remembers a draft per conversation, grows with the text, Enter sends on a computer (Shift+Enter = new line) */
 function cmFit(){
