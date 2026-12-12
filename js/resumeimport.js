@@ -2,12 +2,13 @@
    and open the resume form for checking. Nothing is saved until the member taps Save. */
 const RIMP_LIB='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
 let pdDraft=null,pdImportNote='';
+const rimpStyle=new Map(); /* line text -> font and size, used to spot headings we don't know by name */
 
 /* ---- 1. PDF -> lines of text in reading order (\t marks a wide gap) ---- */
 function rimpRows(items){
  const rows=[];
  items.slice().sort((a,b)=>b.y-a.y||a.x-b.x).forEach(it=>{const row=rows[rows.length-1];if(row&&Math.abs(row.y-it.y)<=Math.max(2,it.h*0.4))row.items.push(it);else rows.push({y:it.y,items:[it]})});
- return rows.map(r=>{let s='',end=null;r.items.sort((a,b)=>a.x-b.x).forEach(it=>{if(end!==null){const g=it.x-end;s+=g>Math.max(18,it.h*1.8)?'\t':(g>it.h*0.18&&!/\s$/.test(s)&&!/^\s/.test(it.str)?' ':'')}s+=it.str;end=it.x+it.w});return s.replace(/ {2,}/g,' ').trim()}).filter(Boolean);
+ return rows.map(r=>{let s='',end=null;const f=r.items[0],style=(f.font||'')+'|'+Math.round(f.h*2);r.items.sort((a,b)=>a.x-b.x).forEach(it=>{if(end!==null){const g=it.x-end;s+=g>Math.max(18,it.h*1.8)?'\t':(g>it.h*0.18&&!/\s$/.test(s)&&!/^\s/.test(it.str)?' ':'')}s+=it.str;end=it.x+it.w});s=s.replace(/ {2,}/g,' ').trim();rimpStyle.set(s,style);return s}).filter(Boolean);
 }
 function rimpPage(items,width){
  const total=items.reduce((n,i)=>n+i.str.length,0);let best=null;
@@ -95,10 +96,24 @@ function rimpReferees(lines){
  });
  return out.slice(0,5);
 }
+/* headings written the same way as the known ones are sections of the member's own */
+function rimpOwnHeads(raw){
+ const known=raw.filter(rimpHeading),styles=new Set(known.map(l=>rimpStyle.get(l)).filter(Boolean)),caps=s=>s===s.toUpperCase(),allCaps=known.length&&known.every(caps);
+ const count={};raw.forEach(l=>{const k=rimpStyle.get(l);count[k]=(count[k]||0)+1});const body=Object.keys(count).sort((a,b)=>count[b]-count[a])[0];
+ let started=false;const own=new Set();
+ raw.forEach((l,i)=>{if(rimpHeading(l)){started=true;return}
+  if(!started||l.length<4||l.length>45||l.split(/\s+/).length>5||/[\d@\t:,.;|]/.test(l)||RIMP_BULLET.test(l)||!/^[A-Z]/.test(l))return;
+  const st=rimpStyle.get(l),like=allCaps?caps(l)&&(!st||styles.has(st)):st!==body&&styles.has(st);
+  if(like&&!raw.slice(i+1,i+4).some(n=>RIMP_DATE.test(n)))own.add(i)});
+ return own;
+}
+const rimpTitle=s=>s.toLowerCase().replace(/(^|[\s/(-])([a-z])/g,(m,a,b)=>a+b.toUpperCase()).replace(/ (And|Of|The|In|For) /g,m=>m.toLowerCase());
 function rimpParse(raw){
- const sec={head:[]},skipped=[];let cur='head';
- raw.forEach(line=>{if(/(^|\|\s*)page \d+( of \d+)?$/i.test(line))return;const h=rimpHeading(line);
-  if(h){cur=h.key;if(h.key==='other')skipped.push(h.title);sec[cur]=sec[cur]||[];if(h.title.includes('language')&&h.key==='skills')sec.skills.push('Languages:')}else sec[cur].push(line)});
+ const sec={head:[]},skipped=[],extra=[],own=rimpOwnHeads(raw);let cur='head',box=null;
+ raw.forEach((line,i)=>{if(/(^|\|\s*)page \d+( of \d+)?$/i.test(line))return;const h=rimpHeading(line);
+  if(own.has(i)||(h&&h.key==='other')){box={title:rimpCut(rimpTitle(h?h.title:line.trim()),60),lines:[]};extra.push(box)}
+  else if(h){box=null;cur=h.key;sec[cur]=sec[cur]||[];if(h.title.includes('language')&&h.key==='skills')sec.skills.push('Languages:')}
+  else(box?box.lines:sec[cur]).push(line)});
  const top=sec.head.concat(sec.contact||[]),all=top.join('\n'),r={};
  const email=(all.match(RIMP_EMAIL)||[''])[0];
  const phone=((all.replace(email,'').match(RIMP_PHONE))||[''])[0];if(phone)r.phone=rimpCut(phone,40);
@@ -116,6 +131,8 @@ function rimpParse(raw){
  if(ex.length)r.experience=ex;if(ed.length)r.education=ed;if(rf.length)r.referees=rf;
  const list=(k,n)=>{const v=rimpJoin(sec[k]||[]).map(rimpClean).filter(Boolean).join('\n');if(v)r[k]=rimpCut(v,n)};
  list('certifications',800);list('skills',800);
+ const more=extra.map(x=>({title:x.title,text:rimpCut(rimpJoin(x.lines).map(rimpClean).filter(Boolean).join('\n'),2000)})).filter(x=>x.text);
+ if(more.length)r.extra=more.slice(0,8);more.slice(8).forEach(x=>skipped.push(x.title));
  return{resume:r,skipped};
 }
 
@@ -125,14 +142,14 @@ async function rimpReadPdf(file){
  await rimpLoadLib();pdfjsLib.GlobalWorkerOptions.workerSrc=RIMP_LIB+'pdf.worker.min.js';
  const doc=await pdfjsLib.getDocument({data:await file.arrayBuffer(),isEvalSupported:false}).promise,lines=[];
  for(let n=1;n<=Math.min(doc.numPages,8);n++){const page=await doc.getPage(n),tc=await page.getTextContent();
-  lines.push(...rimpPage(tc.items.filter(i=>i.str&&i.str.trim()).map(i=>({str:i.str,x:i.transform[4],y:i.transform[5],w:i.width,h:Math.abs(i.transform[3])||i.height||10})),page.getViewport({scale:1}).width))}
+  lines.push(...rimpPage(tc.items.filter(i=>i.str&&i.str.trim()).map(i=>({str:i.str,x:i.transform[4],y:i.transform[5],w:i.width,h:Math.abs(i.transform[3])||i.height||10,font:i.fontName})),page.getViewport({scale:1}).width))}
  return lines;
 }
 async function pdImportResume(input){
  const file=input.files&&input.files[0];input.value='';if(!file)return;
  const msg=t=>{const m=document.getElementById('pdimp');if(m){m.className='msg';m.textContent=t}},uid=U.uid;
  if(file.size>8*1024*1024)return msg('That file is larger than 8 MB. Choose a smaller PDF.');
- try{msg('Your Digital Twin is reading your resume…');
+ try{msg('Your Digital Twin is reading your resume…');rimpStyle.clear();
   const lines=await rimpReadPdf(file);
   if(lines.join('').length<80)return msg('No text found. This PDF looks like a scan or photo. Upload one exported from Word, Google Docs or a CV builder.');
   const found=rimpParse(lines),keys=Object.keys(found.resume);

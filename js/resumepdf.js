@@ -32,6 +32,7 @@ function resumePdfBuild(d){
  if(ed.length){section('Education');ed.forEach((x,i)=>{if(i)y-=7;entry(x.qualification||x.school,x.period,x.qualification?x.school:'')})}
  if(ce.length){section('Certifications and Training');ce.forEach(bullet)}
  if(sk.length){section('Skills and Languages');sk.forEach(bullet)}
+ (r.extra||[]).forEach(s=>{section(s.title);lines(s.text).forEach(bullet)});
  if(rf.length){
   const col=(CW-20)/2,cell=x=>[[x.name,2],[x.occupation,3],[x.phone&&'Tel: '+x.phone,1],[x.email,1]].filter(a=>a[0]).flatMap(a=>rpdfWrap(a[0],10,a[1]===2,col).map(l=>[l,a[1]]));
   const pairs=[];for(let i=0;i<rf.length;i+=2)pairs.push(rf.slice(i,i+2).map(cell));
