@@ -33,6 +33,9 @@ const MT_ICE=[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.c
 const MT_MAKERS=['admin','cfo','secretary','cio'];   /* officers who may schedule, host and speak. The Auditor joins as a listener (independent oversight). */
 const MT_RX={thumb:'👍',clap:'👏',heart:'❤️',laugh:'😂',wow:'😮',party:'🎉'};
 const MT_ROLES={admin:'Administrator',cfo:'CFO',secretary:'Secretary',auditor:'Auditor',cio:'CIO',committee:'Committee',member:'Member'};
+let mtView='up';
+const mtSetView=v=>{mtView=v;if(typeof render==='function')render()};
+const mtRel=ms=>{const a=new Date(mtDayKey(ms)+'T00:00:00Z'),b=new Date(mtDayKey(Date.now())+'T00:00:00Z'),n=Math.round((a-b)/864e5);return n<=0?'Today':n===1?'Tomorrow':'In '+n+' days'};
 let mtList=[],mtUn=null,mtKey='',mtFormOpen=false,mtBusy=false,mtTick=null,mtExp={},mtAtt={};
 
 const mtMaker=()=>!!me&&MT_MAKERS.includes(me.role);
@@ -165,25 +168,27 @@ function meetingsPage(){
  const live=mtList.filter(m=>m.status==='live'),
   up=mtList.filter(m=>m.status==='scheduled'&&mtEnd(m)>Date.now()).sort((a,b)=>mtMs(a)-mtMs(b)),
   past=mtList.filter(m=>!live.includes(m)&&!up.includes(m)).sort((a,b)=>mtMs(b)-mtMs(a)).slice(0,12);
+ const held=mtList.filter(m=>m.status==='ended').length,
+  stats=`<div class="mt-stats"><div class="${live.length?'on':''}"><b>${live.length}</b><span>Live now</span></div><div><b>${up.length}</b><span>Upcoming</span></div><div><b>${held}</b><span>Held</span></div></div>`;
  const intro=workspacePageIntro('SERVICES','Meetings','Join club meetings by audio from your phone or computer, with no other app needed. Officers schedule the meetings.');
  const btn=mtMaker()?`<div class="mt-bar"><button class="mt-sched${mtFormOpen?' on':''}" onclick="mtToggleForm()">${mtFormOpen?'Close form':'＋ Schedule a meeting'}</button></div>`:'';
- const hero=live.length?live.map(m=>mtHero(m,true)).join(''):(up[0]?mtHero(up[0],false):'');
+ const liveHero=live.map(m=>mtHero(m,true)).join(''),next=live.length?'':(up[0]?mtHero(up[0],false):'');
  const rest=live.length?up:up.slice(1);
  let groups='',last='';
  rest.forEach(m=>{const d=mtDayLabel(mtMs(m));if(d!==last){groups+=`<h4 class="mt-day">${d}</h4>`;last=d}groups+=mtCard(m)});
- const nothing=!live.length&&!up.length;
- return `<div class="workspace-page mt">${intro}${btn}${mtFormOpen&&mtMaker()?mtForm():''}${hero}`
-  +(nothing?`<div class="mt-empty"><span class="mt-empty-i">${mtI('cal',26)}</span><b>No meetings are scheduled yet</b><small>${mtMaker()?'Tap <b>Schedule a meeting</b> to add one.':'You will see new meetings here as soon as an officer schedules them.'}</small></div>`:'')
-  +(rest.length?`<section class="mt-sec"><h3 class="mt-h">Upcoming</h3>${groups}</section>`:'')
-  +(past.length?`<section class="mt-sec"><h3 class="mt-h">Past meetings</h3>${past.map(m=>mtCard(m)).join('')}</section>`:'')
-  +mtMore()+`</div>`;
+ const nothing=!live.length&&!up.length,view=mtView==='past'?'past':'up';
+ const tabs=`<div class="mt-tabs" role="tablist"><div role="tab" tabindex="0" class="${view==='up'?'on':''}" aria-selected="${view==='up'}" onclick="mtSetView('up')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();mtSetView('up')}">${mtI('cal',16)}Upcoming<em>${up.length}</em></div><div role="tab" tabindex="0" class="${view==='past'?'on':''}" aria-selected="${view==='past'}" onclick="mtSetView('past')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();mtSetView('past')}">${mtI('notes',16)}Past meetings<em>${past.length}</em></div></div>`;
+ const upBody=(nothing?`<div class="mt-empty"><span class="mt-empty-i">${mtI('cal',26)}</span><b>No meetings are scheduled yet</b><small>${mtMaker()?'Tap <b>Schedule a meeting</b> to add one.':'You will see new meetings here as soon as an officer schedules them.'}</small></div>`:'')+next+(rest.length?`<section class="mt-sec"><h3 class="mt-h">${live.length?'Upcoming':'Later'}</h3>${groups}</section>`:'');
+ const pastBody=past.length?`<section class="mt-sec">${past.map(m=>mtCard(m)).join('')}</section>`:`<div class="mt-empty"><span class="mt-empty-i">${mtI('notes',26)}</span><b>No past meetings yet</b><small>Held meetings and their minutes will appear here.</small></div>`;
+ return `<div class="workspace-page mt">${intro}${stats}${btn}${mtFormOpen&&mtMaker()?mtForm():''}${liveHero}${tabs}${view==='up'?upBody:pastBody}`+mtMore()+`</div>`;
 }
 
 /* Every other meeting feature, showing only what this person's role may open. */
+const MT_LK={cal:'cal',minutes:'notes',vote:'check',resView:'list',secMeetings:'users',schedule:'clock',agenda:'list',secretaryAttendance:'check',checkin:'hand',absences:'clock',auditMeetings:'notes'};
 function mtMore(){
  const L2=[['cal','Calendar & apologies','Meeting dates; send an apology'],['minutes','Meeting minutes','Read recorded minutes'],['vote','Check in & voting','Attendance and motions'],['resView','Resolutions & actions','Decisions from meetings'],['secMeetings','Meetings overview','Secretary tools'],['schedule','Schedule & send','Calendar invitations'],['agenda','Meeting agendas','Prepare agendas'],['secretaryAttendance','Attendance register','Record attendance'],['checkin','Start & end polls','Meeting check-in polls'],['absences','Absence & compliance','Missed meetings'],['auditMeetings','Meetings & minutes','Officer oversight']].filter(x=>canAccessTab(x[0]));
  if(!L2.length)return '';
- return `<section class="mt-sec"><h3 class="mt-h">More for meetings</h3><div class="mt-links">${L2.map(x=>`<button type="button" class="mt-lk" onclick="goTab('${x[0]}')"><span><b>${x[1]}</b><small>${x[2]}</small></span>${mtI('chev',18)}</button>`).join('')}</div></section>`;
+ return `<section class="mt-sec"><h3 class="mt-h">More for meetings</h3><div class="mt-links">${L2.map(x=>`<button type="button" class="mt-lk" onclick="goTab('${x[0]}')"><span class="mt-lki">${mtI(MT_LK[x[0]]||'list',20)}</span><span class="mt-lkt"><b>${x[1]}</b><small>${x[2]}</small></span></button>`).join('')}</div></section>`;
 }
 
 function mtCard(m,isLive){
@@ -200,7 +205,7 @@ function mtCard(m,isLive){
   more=`<div class="mt-more"><h5>Attendance${a&&a!=='load'?' ('+a.length+')':''}</h5>${!a||a==='load'?'<p class="s">Loading…</p>':a.length?`<ul class="mt-att">${a.map(x=>`<li><b>${esc(x.name||'Member')}</b><span>joined ${mtHM(x.joinedMs)}${x.lastMs&&x.lastMs-x.joinedMs>6e4?' · about '+Math.max(1,Math.round((x.lastMs-x.joinedMs)/6e4))+' min':''}</span></li>`).join('')}</ul>`:'<p class="s">Nobody joined this meeting.</p>'}</div>`;
  }
  return `<article class="mt-card${isLive?' live':''}${dim?' dim':''}"><div class="mt-date"><b>${p.d}</b><span>${p.m}</span></div>
- <div class="mt-body"><h4>${esc(m.title||'Meeting')}</h4>
+ <div class="mt-body">${!dim&&m.status==='scheduled'?`<span class="mt-rel">${mtRel(s)}</span>`:''}<h4>${esc(m.title||'Meeting')}</h4>
  <p class="mt-when">${mtDay(s)} · ${mtHM(s)}–${mtHM(mtEnd(m))} EAT · ${Number(m.durationMin)||60} min</p>
  <p class="mt-host"><span class="mt-hav" style="${mtAvStyle(m.hostUid||m.hostName)}">${esc(mtInit(m.hostName))}</span>Hosted by ${esc(m.hostName||'an officer')}${(m.speakers||[]).length>1?' · '+(m.speakers.length)+' speakers':''}</p>
  ${ag.length?`<ol class="mt-ag">${ag.slice(0,4).map(x=>`<li>${esc(x)}</li>`).join('')}${ag.length>4?`<li class="more">+${ag.length-4} more</li>`:''}</ol>`:''}

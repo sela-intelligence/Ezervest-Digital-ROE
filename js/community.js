@@ -32,8 +32,43 @@ const CM_TI={
  twin:CM_SVG('<path d="M12 21v-8"/><path d="M12 13c0-4 2.6-6.5 7-6.5 0 4-2.6 6.5-7 6.5z"/><path d="M12 15c0-3-2-5-5.5-5 0 3 2 5 5.5 5z"/>'),
 
  biz:CM_SVG('<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5.9 1.1.9 1.7V16h5.4v-.5c0-.6.3-1.2.9-1.7A6 6 0 0 0 12 3z"/>'),
- dir:CM_SVG('<circle cx="12" cy="8" r="3.4"/><path d="M5 20c0-3.9 3.1-6.5 7-6.5s7 2.6 7 6.5"/>')
-},CM_LABEL={home:'Community',today:'Today',book:'Book club',refl:'Reflections',circ:'Study circles',msg:'Messages',me:'My activity',biz:'Business proposal'};
+ dir:CM_SVG('<circle cx="12" cy="8" r="3.4"/><path d="M5 20c0-3.9 3.1-6.5 7-6.5s7 2.6 7 6.5"/>'),
+ mtg:CM_SVG('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/>'),
+ lit:CM_SVG('<path d="M2.5 9.5L12 5l9.5 4.5L12 14z"/><path d="M6.5 11.8V16c0 1.2 2.5 2.5 5.5 2.5s5.5-1.3 5.5-2.5v-4.2M21.5 9.5V15"/>')
+},CM_LABEL={home:'Community',today:'Today',book:'Book club',refl:'Reflections',circ:'Study circles',msg:'Messages',me:'My activity',biz:'Business proposal',lit:'Financial Literacy'};
+/* Financial Literacy Series: members read published sessions (upcoming + notes from previous sessions) */
+let cmLitS,cmLitLoading=false,cmLitErr='',cmLitOpen='';
+function cmLitLoad(force){if(cmLitLoading||(cmLitS!==undefined&&!force))return;cmLitLoading=true;
+ db.collection('literacySessions').where('published','==',true).get().then(q=>{cmLitS=q.docs.map(d=>Object.assign({id:d.id},d.data()));cmLitErr=''}).catch(e=>{cmLitS=cmLitS||[];cmLitErr='Could not load sessions. Please try again.'}).finally(()=>{cmLitLoading=false;if(typeof tab!=='undefined'&&tab==='com'&&(cmTab==='lit'||cmTab==='home')){const a=document.activeElement;if(!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))render()}})}
+const cmLitToday=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())};
+const cmLitKey=x=>String(x.date||'')+' '+String(x.time||'');
+function cmLitSplit(){const t=cmLitToday(),a=cmLitS||[];return{up:a.filter(x=>x.date>=t).sort((p,q)=>cmLitKey(p).localeCompare(cmLitKey(q))),past:a.filter(x=>x.date<t).sort((p,q)=>cmLitKey(q).localeCompare(cmLitKey(p)))}}
+function cmLitDate(x,long){const d=new Date(x.date+'T00:00:00');return isNaN(d)?esc(x.date):d.toLocaleDateString('en-GB',long?{weekday:'long',day:'numeric',month:'long',year:'numeric'}:{day:'numeric',month:'short',year:'numeric'})}
+function cmLitBadge(x){const d=new Date(x.date+'T00:00:00');if(isNaN(d))return '';return `<span class="lt-date" aria-hidden="true"><i>${d.toLocaleDateString('en-GB',{month:'short'}).toUpperCase()}</i><b>${d.getDate()}</b></span>`}
+const cmLitMeta=x=>`<div class="lt-meta"><span>${CM_LI.cal}${cmLitDate(x,true)}</span>${x.time?`<span>${CM_LI.clock}${esc(x.time)}</span>`:''}${x.presenter?`<span>${CM_LI.user}${esc(x.presenter)}</span>`:''}</div>`;
+const CM_LI={cal:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',clock:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',user:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.9 3.1-6.5 7-6.5s7 2.6 7 6.5"/></svg>'};
+function cmLitOpenToggle(id){cmLitOpen=cmLitOpen===id?'':id;render()}
+let cmLitView='';
+function cmLitSet(v){cmLitView=v;cmLitOpen='';render()}
+function cmLitIn(x){const t=new Date(cmLitToday()+'T00:00:00'),d=new Date(x.date+'T00:00:00'),n=Math.round((d-t)/864e5);return n<=0?'Today':n===1?'Tomorrow':'In '+n+' days'}
+function cmLit(){
+ cmLitLoad();
+ if(cmLitS===undefined)return `<div class="cx-hero lt-hero"><h2>Financial Literacy</h2><p>Loading sessions…</p></div>`;
+ const {up,past}=cmLitSplit(),withNotes=past.filter(x=>x.notes&&x.notes.trim()).length,view=cmLitView||(up.length||!past.length?'up':'past');
+ const next=up[0],rest=up.slice(1);
+ const reg=(x,c)=>`<a class="lt-btn${c?' '+c:''}" href="literacy.html" target="_blank" rel="noopener">Register for free <span aria-hidden="true">→</span></a>`;
+ const feat=x=>`<article class="lt-feat"><span class="lt-pill">NEXT SESSION · ${cmLitIn(x).toUpperCase()}</span><h4>${esc(x.title)}</h4>${cmLitMeta(x)}${x.topic?`<p class="lt-ftopic">${esc(x.topic)}</p>`:''}${reg(x,'gold')}</article>`;
+ const upCard=x=>`<article class="lt-card">${cmLitBadge(x)}<div class="lt-body"><span class="lt-in">${cmLitIn(x)}</span><h4>${esc(x.title)}</h4>${cmLitMeta(x)}${x.topic?`<p class="lt-topic">${esc(x.topic)}</p>`:''}${reg(x)}</div></article>`;
+ const pastCard=x=>{const open=cmLitOpen===x.id,n=(x.notes||'').trim(),has=!!n,pv=n.length>110?n.slice(0,110).replace(/\s+\S*$/,'')+'…':n;
+  return `<article class="lt-card lt-past${open?' on':''}"><div role="button" tabindex="0" class="lt-head" aria-expanded="${open}" onclick="cmLitOpenToggle('${esc(x.id)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();cmLitOpenToggle('${esc(x.id)}')}">${cmLitBadge(x)}<span class="lt-body"><h4>${esc(x.title)}</h4><span class="lt-sub">${cmLitDate(x)}${x.presenter?' · '+esc(x.presenter):''}</span>${!open&&has?`<span class="lt-pv">${esc(pv.replace(/\s+/g,' '))}</span>`:''}</span><span class="lt-chev" aria-hidden="true">›</span></div>${open?`<div class="lt-notes">${x.topic?`<p class="lt-topic">${esc(x.topic)}</p>`:''}${has?`<h5>Session notes</h5><div class="lt-text">${esc(x.notes)}</div>`:'<p class="lt-empty">Notes for this session have not been added yet.</p>'}</div>`:''}</article>`};
+ const tab=(v,l,n)=>`<div role="tab" tabindex="0" aria-selected="${view===v}" class="lt-t${view===v?' on':''}" onclick="cmLitSet('${v}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();cmLitSet('${v}')}">${l}<em>${n}</em></div>`;
+ const body=view==='up'
+  ?(up.length?feat(next)+(rest.length?`<h3 class="cx-grp">Also coming up</h3>${rest.map(upCard).join('')}`:''):'<div class="lt-none"><b>No upcoming sessions yet</b><span>New sessions are announced regularly. Please check back soon.</span></div>')
+  :(past.length?past.map(pastCard).join(''):'<div class="lt-none"><b>No previous sessions yet</b><span>Notes will appear here after each session.</span></div>');
+ return `<div class="cx-hero lt-hero"><span class="lt-eyebrow">FREE · OPEN TO EVERYONE</span><h2>Financial Literacy</h2><p>Sessions on saving, investing and building generational wealth.</p><div class="lt-stats"><div><b>${up.length}</b><span>Upcoming</span></div><div><b>${past.length}</b><span>Held</span></div><div><b>${withNotes}</b><span>With notes</span></div></div></div>
+${cmLitErr?`<p class="lt-err">${esc(cmLitErr)}</p>`:''}
+<div class="lt-tabs" role="tablist">${tab('up','Upcoming',up.length)}${tab('past','Previous',past.length)}</div>
+<div class="lt-sec" role="tabpanel">${body}</div>`}
 function cmBack(){
  if(cmTab==='circ'&&cmCircle){cmCircle='';cmRe();jumpTop();return}
  if(cmTab==='msg'&&cmThread){cmThread='';cmRe();jumpTop();return}
@@ -42,6 +77,11 @@ function cmBack(){
 const cmBar=()=>`<button type="button" class="cx-back" onclick="cmBack()" aria-label="Back to ${cmTab==='circ'&&cmCircle?'study circles':cmTab==='msg'&&cmThread?'messages':'Community home'}"><span aria-hidden="true">‹</span>${cmTab==='circ'&&cmCircle?'Study circles':cmTab==='msg'&&cmThread?'Messages':'Community'}</button>`;
 /* one dashboard tile: tone = navy | gold | blue */
 const cmTile=(cls,tone,icon,title,sub,badge,go)=>`<button type="button" class="cx-tile ${cls||''} t-${tone}" onclick="${go}"><span class="cx-ti" aria-hidden="true">${icon}</span><span class="cx-tt"><b>${title}</b><small>${sub}</small></span>${badge?`<em class="cx-tb${tone==='feat'?'':' bl'}" aria-label="${badge}">${badge}</em>`:'<span class="cx-tg" aria-hidden="true">›</span>'}</button>`;
+function cmLitSub(){cmLitLoad();if(cmLitS===undefined)return 'Sessions & notes';const {up,past}=cmLitSplit();return up.length?'Next: '+cmLitDate(up[0]):past.length?vcPlural(past.length,'past session')+' · notes':'Sessions & notes'}
+function cmMtgSub(){try{if(typeof mtList==='undefined'||!mtList.length)return 'Join by audio · minutes';
+ if(mtList.some(m=>m.status==='live'))return 'Live now';
+ const up=mtList.filter(m=>m.status==='scheduled'&&mtEnd(m)>Date.now()).sort((a,b)=>mtMs(a)-mtMs(b))[0];
+ return up?'Next: '+mtDayLabel(mtMs(up)):'No meetings scheduled'}catch(e){return 'Join by audio · minutes'}}
 function cmHome(D,need){
  const cs=circles.length,ms=cmConvs().length,soc=cmCanSocial(),cur=D.A.length?cmCum(D.A,ym(new Date())):null,stg=cur?cmStage(cur.gp):0,nxt=CM_ST[stg+1];
  const twin=!cur?'Starts with your first entry':CM_ST[stg][1]+(nxt?' · '+(nxt[0]-cur.gp)+' pts to '+nxt[1].toLowerCase():' · fully grown');
@@ -50,8 +90,8 @@ function cmHome(D,need){
  return `<div class="cx-hero"><h2>Community</h2><p><span class="cx-dot${need?' n':''}" aria-hidden="true">${need||'✓'}</span>${need?`${vcPlural(need,'thing')} waiting for you today.`:'You are up to date.'}</p></div>
 <div class="cx-grid">${cmTile(soc?'':'wide','navy',CM_TI.today,'Today',need?`${need} waiting${nextEv?' · next: '+nextEv:''}`:(nextEv?'Next: '+nextEv:'Surveys, votes and events'),need,"cmSet('today')")}${soc?cmTile('','navy',CM_TI.biz,'Business Proposal','Pitch an idea for investment',0,"cmSet('biz')"):''}</div>
 <h3 class="cx-grp">Learn</h3><div class="cx-grid">${cmTile('','navy',CM_TI.book,'Book club',D.win?'Reading: '+esc(D.win.p.title):D.my?'You have voted ✓':D.rank.length?vcPlural(D.rank.length,'book')+' to vote on':'Suggest a book',0,"cmSet('book')")}${cmTile('','navy',CM_TI.refl,'Reflections',D.al.refl?[D.al.likes&&vcPlural(D.al.likes,'new like'),D.al.comments&&vcPlural(D.al.comments,'new comment')].filter(Boolean).join(' · '):D.refl.length?D.refl.length+' shared':'Share what you learn',D.al.refl,"cmSet('refl')")}</div>
-<h3 class="cx-grp">Connect</h3><div class="cx-grid">${cmTile('','gold',CM_TI.circ,'Study circles',D.al.circ?'New in your circles':cs?vcPlural(cs,'circle'):'Start the first one',D.al.circ,"cmSet('circ')")}${cmTile('','gold',CM_TI.msg,'Messages',!soc?'Members only':D.al.msg?D.al.msg+' new':ms?vcPlural(ms,'chat'):'Talk privately',D.al.msg,"cmSet('msg')")}${cmTile('wide','gold',CM_TI.dir,'Member directory','Find and meet fellow members',0,"goTab('ppl')")}</div>
-<h3 class="cx-grp">Growth</h3><div class="cx-grid">${cmTile('wide','blue',CM_TI.me,'My activity',D.bd.length?vcPlural(D.bd.length,'badge'):'Earn your first badge',0,"cmSet('me')")}</div>`;
+<h3 class="cx-grp">Connect</h3><div class="cx-grid">${cmTile('','gold',CM_TI.circ,'Study circles',D.al.circ?'New in your circles':cs?vcPlural(cs,'circle'):'Start the first one',D.al.circ,"cmSet('circ')")}${cmTile('','gold',CM_TI.msg,'Messages',!soc?'Members only':D.al.msg?D.al.msg+' new':ms?vcPlural(ms,'chat'):'Talk privately',D.al.msg,"cmSet('msg')")}${cmTile('','gold',CM_TI.dir,'Member directory','Find and meet fellow members',0,"goTab('ppl')")}${cmTile('','gold',CM_TI.lit,'Financial Literacy',cmLitSub(),0,"cmSet('lit')")}</div>
+<h3 class="cx-grp">Growth</h3><div class="cx-grid">${cmTile('','blue',CM_TI.me,'My activity',D.bd.length?vcPlural(D.bd.length,'badge'):'Earn your first badge',0,"cmSet('me')")}${cmTile('','blue',CM_TI.mtg,'Meetings',cmMtgSub(),0,"goTab('meetings')")}</div>`;
 }
 function cmFilt(f){cmFilter=f;render()}
 function cmRing(p,val,lab,c){const r=26,L=2*Math.PI*r,d=Math.max(0,Math.min(1,p))*L;return `<div class="cm-ring"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="${r}" class="bg"/><circle cx="32" cy="32" r="${r}" class="fg" style="stroke:${c};stroke-dasharray:${d.toFixed(1)} ${L.toFixed(1)}${d<=0?';stroke-opacity:0':''}"/></svg><b>${val}</b><span>${lab}</span></div>`}
@@ -86,7 +126,7 @@ function com(){
  if(cmUid!==U.uid){cmUid=U.uid;cmTab='home';cmFilter='all';cmFlash='';cmD={bt:'',ba:'',rt:'',rb:'',x:{}};cmOpen='';cmReply='';cmCircle='';cmCNew=false;cmThread='';cmNew=false;cmCmp='';cmJi=-1;cmJc=''}else if(!cmNoSave)cmSave();
  cmNoSave=false;const D=cmData(),fl=cmFlash;cmFlash='';
  const need=D.sv+D.vt+(D.canV&&!D.my&&D.rank.length?1:0)+D.unread;
- const page=cmTab==='book'?cmBook(D):cmTab==='refl'?cmRefl(D):cmTab==='me'?cmMe(D):cmTab==='circ'?cmCirc(D):cmTab==='msg'?cmMsg(D):cmTab==='today'?cmToday(D,need):cmTab==='biz'?cmBiz(D):'';
+ const page=cmTab==='book'?cmBook(D):cmTab==='refl'?cmRefl(D):cmTab==='me'?cmMe(D):cmTab==='circ'?cmCirc(D):cmTab==='msg'?cmMsg(D):cmTab==='today'?cmToday(D,need):cmTab==='biz'?cmBiz(D):cmTab==='lit'?cmLit():'';
  const flash=fl?`<div class="vc-flash" role="status">${esc(fl)}</div>`:'';
  if(cmTab==='home'||!page)return `<div class="vc cm cx cx-home">${flash}${cmHome(D,need)}</div>`;
  return `<div class="vc cm cx cx-page">${cmBar()}<div role="region" aria-label="${CM_LABEL[cmTab]||'Community'}">${flash}${page}</div></div>`;
