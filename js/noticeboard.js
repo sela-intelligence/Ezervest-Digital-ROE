@@ -123,7 +123,8 @@ function nbCard(x,i,n,preview){
  const act=preview?'':(x.action?`<button type="button" class="mv-btn gold" onclick="goTab('${x.action[1]}')">${esc(x.action[0])}</button>`:`<button type="button" class="mv-btn gold" onclick="nbOpen()">Read notice</button>`),
   tag=esc(x.label)+(n>1?` · ${i+1}/${n}`:''),
   tap=preview?'':' role="button" tabindex="0" onclick="nbOpen()" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();nbOpen()}"';
- return `<div class="mv-next nb-next"><span class="mv-next-ico">${nbSvg(x.tone==='important'?'important':x.kind)}</span><div class="mv-next-body"${tap}><p class="mv-eyebrow light">${tag}</p><b>${esc(x.title)}</b><span>${esc(nbPlain(x.body))}</span></div>${act}</div>`;
+ const ty=x.tone==='important'?'important':(x.kind||'news');
+ return `<div class="mv-next nb-next nb-t-${esc(ty)}"><span class="mv-next-ico">${nbSvg(x.tone==='important'?'important':x.kind)}</span><div class="mv-next-body"${tap}><p class="mv-eyebrow light">${tag}</p><b>${esc(x.title)}</b><span>${esc(nbPlain(x.body))}</span></div>${act}</div>`;
 }
 function nbInner(){
  const items=nbItems();if(!items.length)return null;
@@ -149,7 +150,7 @@ function nbStep(d){if(NB.busy)return;const it=nbItems();if(it.length<2)return;le
 /* full message in a simple sheet */
 function nbOpen(){
  const it=nbItems(),x=it.find(v=>v.id===NB.id);if(!x)return;NB.open=1;NB.paused=1;nbClose(1);
- const m=document.createElement('div');m.id='nbModal';m.className='nb-modal';m.onclick=e=>{if(e.target===m)nbClose()};
+ const m=document.createElement('div');m.id='nbModal';m.className='nb-modal nb-t-'+(x.tone==='important'?'important':(x.kind||'news'));m.onclick=e=>{if(e.target===m)nbClose()};
  const act=x.action?`<button type="button" class="mv-btn gold" onclick="nbClose();goTab('${x.action[1]}')">${esc(x.action[0])}</button>`:'',
   dis=x.dismissible?`<button type="button" class="mv-btn" onclick="nbDismiss('${esc(x.id)}')">Dismiss</button>`:'';
  m.innerHTML=`<div class="nb-sheet" role="dialog" aria-modal="true" aria-label="${esc(x.title)}"><div class="nb-sh-top"><span class="nb-sh-ico">${nbSvg(x.tone==='important'?'important':x.kind)}</span><div><p class="nb-sh-tag">${esc(x.label)}${x.when?' · '+esc(x.when):''}</p><h3>${esc(x.title)}</h3></div><button type="button" class="nb-sh-x" aria-label="Close" onclick="nbClose()">×</button></div><div class="nb-full">${nbRich(x.body)}</div><div class="nb-sh-act">${act}${dis}<button type="button" class="mv-btn" onclick="nbClose()">Close</button></div></div>`;
