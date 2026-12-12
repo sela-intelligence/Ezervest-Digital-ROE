@@ -1,0 +1,23 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Financial Literacy Series | Ezervest</title><link rel="icon" href="logo.jpg">
+<style>*{box-sizing:border-box}body{margin:0}</style><link rel="stylesheet" href="brand.css"></head><body class="pg-public"><header class="site-header"><div class="head"><img class="logo" src="logo.jpg" alt="Ezervest logo" width="48" height="48"><div><div class="brand">EZERVEST</div><div class="tag">CERTIFICATE VERIFICATION</div></div></div></header>
+<main class="pg-narrow"><section class="pg-hero"><p class="pg-kicker">FREE · OPEN TO EVERYONE</p><h1>Financial Literacy Series</h1><p>Online sessions on saving, investing and building generational wealth. Open to members and non-members. Register below and we will email you the details.</p></section>
+<div id="list"><section class="card"><p>Loading sessions…</p></section></div>
+<nav class="nf-actions" aria-label="More pages"><a class="btn-ghost" href="portal.html">Member Portal</a><a class="btn-ghost" href="verify.html">Verify a certificate</a></nav>
+<p class="pg-foot">Ezervest · Building Generational Wealth<br>READ. ATTEND. SAVE. INVEST. GROW.</p></main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+firebase.initializeApp({apiKey:"AIzaSyBdLzN1n5iyP9AECpLOfydZxXW8g1cGZhc",projectId:"ezervest-digital-roe-be93f",appId:"1:804776204820:web:d785b7d7d4b8188161e501"});
+const db=firebase.firestore(),$=id=>document.getElementById(id);
+function el(t,txt,cls){const e=document.createElement(t);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e}
+function fmt(d,t){try{return new Date(d+'T00:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+(t?' · '+t:'')}catch(_){return d}}
+function card(s){const c=el('section',null,'card');c.appendChild(el('h2',s.title));c.appendChild(el('p',fmt(s.date,s.time)));if(s.presenter)c.appendChild(el('p','Presenter: '+s.presenter));if(s.topic)c.appendChild(el('p',s.topic));
+ const f=el('form');f.innerHTML='<label>Full name<input name="n" maxlength="120" required autocomplete="name"></label><label>Email<input name="e" type="email" maxlength="160" required autocomplete="email"></label><label>Phone (optional)<input name="p" maxlength="40" autocomplete="tel" inputmode="tel"></label><input name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true"><button class="primary">Register for free</button>';
+ const m=el('div',null,'c');f.onsubmit=async ev=>{ev.preventDefault();const n=f.n.value.trim(),e=f.e.value.trim().toLowerCase(),p=f.p.value.trim();if(f.website.value)return;
+  m.className='c';m.textContent='Registering…';
+  try{const d={sessionId:s.id,name:n,email:e,createdAt:firebase.firestore.FieldValue.serverTimestamp()};if(p)d.phone=p;await db.collection('literacyRegistrations').doc(s.id+'_'+e).set(d);m.className='c ok';m.textContent='You are registered. We will email you the details before the session.';f.reset()}
+  catch(x){m.className='c bad';m.textContent=x.code==='permission-denied'?'This email may already be registered for this session, or registration has closed. Please check your details.':'Could not register. Please try again.'}};
+ c.appendChild(f);c.appendChild(m);return c}
+(async()=>{const box=$('list');try{const snap=await db.collection('literacySessions').where('published','==',true).get(),today=new Date().toISOString().slice(0,10),rows=snap.docs.map(d=>Object.assign({id:d.id},d.data())).filter(s=>s.date>=today).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));
+ box.innerHTML='';if(!rows.length){const c=el('section',null,'card');c.appendChild(el('p','No sessions are open for registration right now. Please check back soon.'));box.appendChild(c);return}rows.forEach(s=>box.appendChild(card(s)))}
+ catch(_){box.innerHTML='';const c=el('section',null,'card');c.appendChild(el('p','Could not load sessions. Please try again later.'));box.appendChild(c)}})();
+</script></body></html>
