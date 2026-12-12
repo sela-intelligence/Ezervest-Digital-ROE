@@ -41,5 +41,26 @@ describe('Storage rules (meeting minutes)', () => {
     await assertFails(uploadBytes(ref(st('sec1'), 'meeting-minutes/sec1/seed.pdf'), pdf, meta));
     await assertFails(deleteObject(ref(st('sec1'), 'meeting-minutes/sec1/seed.pdf')));
   });
+  // Private-message attachments (message-files/{uid}/...)
+  const small = new Uint8Array([1, 2, 3]);
+  it('active member can upload a voice note, photo and PDF into own message-files folder', async () => {
+    await assertSucceeds(uploadBytes(ref(st('mem1'), 'message-files/mem1/v1.webm'), small, { contentType: 'audio/webm' }));
+    await assertSucceeds(uploadBytes(ref(st('mem1'), 'message-files/mem1/p1.jpg'), small, { contentType: 'image/jpeg' }));
+    await assertSucceeds(uploadBytes(ref(st('cfo1'), 'message-files/cfo1/d1.pdf'), small, { contentType: 'application/pdf' }));
+  });
+  it('message uploads are refused for other folders, pending users, risky types and big files', async () => {
+    await assertFails(uploadBytes(ref(st('mem1'), 'message-files/cfo1/x.webm'), small, { contentType: 'audio/webm' }));
+    await assertFails(uploadBytes(ref(st('pend1'), 'message-files/pend1/x.webm'), small, { contentType: 'audio/webm' }));
+    await assertFails(uploadBytes(ref(st('mem1'), 'message-files/mem1/x.html'), small, { contentType: 'text/html' }));
+    await assertFails(uploadBytes(ref(st('mem1'), 'message-files/mem1/x.svg'), small, { contentType: 'image/svg+xml' }));
+    await assertFails(uploadBytes(ref(st('mem1'), 'message-files/mem1/big.pdf'), new Uint8Array(10 * 1024 * 1024 + 1), { contentType: 'application/pdf' }));
+  });
+  it('only the sender can read a message file through the rules; files cannot be overwritten or deleted', async () => {
+    await assertSucceeds(uploadBytes(ref(st('mem1'), 'message-files/mem1/own.webm'), small, { contentType: 'audio/webm' }));
+    await assertSucceeds(getBytes(ref(st('mem1'), 'message-files/mem1/own.webm')));
+    await assertFails(getBytes(ref(st('cfo1'), 'message-files/mem1/own.webm')));
+    await assertFails(uploadBytes(ref(st('mem1'), 'message-files/mem1/own.webm'), small, { contentType: 'audio/webm' }));
+    await assertFails(deleteObject(ref(st('mem1'), 'message-files/mem1/own.webm')));
+  });
   it('any other path is closed', async () => assertFails(uploadBytes(ref(st('sec1'), 'other/x.pdf'), pdf, meta)));
 });

@@ -1442,8 +1442,10 @@ service cloud.firestore {
     // Private messages: only the sender and the recipient can read a message. Messages cannot be edited or deleted.
     match /messages/{id} {
       allow read: if isAdmin() || signedIn() && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
+      // Text messages, plus voice notes and file attachments. An attachment message carries kind ('audio' or 'file') and the
+      // file fields; the file itself lives in Storage under message-files/{sender uid}/ (see storage.rules). Max 10 MB.
       allow create: if activeNonAuditor()
-        && request.resource.data.keys().hasOnly(['from', 'fromName', 'to', 'toName', 'body', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['from', 'fromName', 'to', 'toName', 'body', 'createdAt', 'kind', 'fileUrl', 'filePath', 'fileName', 'fileType', 'fileSize', 'duration'])
         && request.resource.data.keys().hasAll(['from', 'fromName', 'to', 'toName', 'body', 'createdAt'])
         && request.resource.data.from == request.auth.uid
         && request.resource.data.fromName == mname()
@@ -1452,7 +1454,21 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/members/$(request.resource.data.to)).data.status == 'active'
         && get(/databases/$(database)/documents/members/$(request.resource.data.to)).data.role != 'auditor'
         && request.resource.data.toName == get(/databases/$(database)/documents/members/$(request.resource.data.to)).data.name
-        && request.resource.data.body is string && request.resource.data.body.size() >= 1 && request.resource.data.body.size() <= 500
+        && request.resource.data.body is string && request.resource.data.body.size() <= 500
+        && (request.resource.data.body.size() >= 1 || request.resource.data.keys().hasAny(['kind']))
+        && (!request.resource.data.keys().hasAny(['kind', 'fileUrl', 'filePath', 'fileName', 'fileType', 'fileSize', 'duration'])
+            || (request.resource.data.keys().hasAll(['kind', 'fileUrl', 'filePath', 'fileName', 'fileType', 'fileSize'])
+                && request.resource.data.kind in ['audio', 'file']
+                && request.resource.data.fileUrl is string && request.resource.data.fileUrl.size() <= 2000
+                && request.resource.data.fileUrl.matches('https://firebasestorage\\.googleapis\\.com/.*')
+                && request.resource.data.filePath is string
+                && request.resource.data.filePath.matches('message-files/' + request.auth.uid + '/.*')
+                && request.resource.data.fileName is string && request.resource.data.fileName.size() >= 1 && request.resource.data.fileName.size() <= 150
+                && request.resource.data.fileType is string && request.resource.data.fileType.size() <= 100
+                && request.resource.data.fileSize is number && request.resource.data.fileSize > 0 && request.resource.data.fileSize <= 10485760
+                && (!request.resource.data.keys().hasAny(['duration'])
+                    || (request.resource.data.kind == 'audio' && request.resource.data.duration is number
+                        && request.resource.data.duration >= 0 && request.resource.data.duration <= 600))))
         && request.resource.data.createdAt == request.time;
       // Receipts: only the recipient may add deliveredAt (their portal received it) and readAt (they opened it), each once.
       // Nothing else on a message can ever change, and the sender cannot set either.
