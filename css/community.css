@@ -593,3 +593,88 @@
 #app .vc .cc-b .cc-gone{font-style:italic;opacity:.8}
 #app .vc .cc-b p+p,#app .vc .cc-b .cc-au+p,#app .vc .cc-b .cc-file+p,#app .vc .cc-b .cc-img+p{margin-top:6px}
 #app .vc:has(.cc-att:not([hidden])) .cc-bubbles,#app .vc:has(.cc-upw:not(:empty)) .cc-bubbles{height:clamp(150px,calc(100dvh - 480px),500px);min-height:150px}
+
+/* ===== Messages: chat-app list (WhatsApp-class) ===== */
+#app .wa-top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:14px 18px 16px;border-radius:20px;background:var(--ez-grad-blue,linear-gradient(135deg,#031A4B,#062B72 48%,#0D3990));color:#fff;position:relative;overflow:hidden;box-shadow:0 8px 22px rgba(6,43,114,.16)}
+#app .wa-top::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--ez-grad-gold,linear-gradient(90deg,#C89021,#E6AE35,#F5CD62))}
+#app .wa-top span{display:block;font-size:11px;font-weight:800;letter-spacing:.14em;color:#F3CB6A}
+#app .wa-top b{display:block;font-size:26px;line-height:1.15}
+#app .wa-top small{font-size:13px;font-weight:700;padding:4px 12px;border-radius:99px;background:rgba(255,255,255,.14);white-space:nowrap}
+#app .wa-top+*{margin-top:12px}
+#app .wa-search{display:block;width:100%;box-sizing:border-box;min-height:46px;margin:12px 0 0;padding:0 18px;border:1px solid #DCE5F5;border-radius:99px;background:#F1F5FC;font:inherit;font-size:16px;color:#071F4D}
+#app .wa-search:focus{outline:2px solid #0D3990;background:#fff}
+#app .wa-chips{display:flex;gap:8px;margin:10px 0 4px}
+#app .wa-chip{appearance:none;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 16px;border:1px solid #C9D6F2;border-radius:99px;background:#fff;color:#062B72;font:700 14px/1 inherit;cursor:pointer}
+#app .wa-chip em{font-style:normal;font-size:12px;padding:2px 7px;border-radius:99px;background:#E0A830;color:#062B72}
+#app .wa-chip[aria-pressed=true]{background:#062B72;border-color:#062B72;color:#fff}
+/* rows run edge to edge with a hairline between them; min-width:0 stops long text pushing the row off screen */
+#app .wa-list{display:block;margin:6px -4px 0;padding-bottom:96px}
+#app .wa-row{appearance:none;display:flex;align-items:center;gap:14px;width:100%;box-sizing:border-box;min-width:0;min-height:72px;margin:0;padding:10px 6px;border:0;border-radius:0;background:transparent;text-align:left;color:#071F4D;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#app .wa-row+.wa-row{box-shadow:inset 0 1px 0 #E6EDFB;background-clip:padding-box}
+#app .wa-row:active,#app .wa-row:hover{background:#F1F5FC}
+#app .wa-row:focus-visible{outline:3px solid #E0A830;outline-offset:-3px;border-radius:12px}
+#app .wa-av{flex:none;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;color:#fff;font-size:21px;font-weight:700}
+#app .wa-mid{flex:1;min-width:0;display:grid;gap:3px}
+#app .wa-l1,#app .wa-l2{display:flex;align-items:center;gap:10px;min-width:0}
+#app .wa-l1 b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16.5px;font-weight:700;color:#071F4D}
+#app .wa-tm{flex:none;font-size:12px;color:#5b6779}
+#app .wa-pv{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14.5px;color:#5b6779}
+#app .wa-tk{display:inline-flex;vertical-align:middle;margin-right:5px}
+#app .wa-tk .cc-tk{margin:0}
+#app .wa-dr{color:#B3261E;font-weight:700}
+#app .wa-bd{flex:none;font-style:normal;min-width:22px;height:22px;padding:0 7px;box-sizing:border-box;display:grid;place-items:center;border-radius:99px;background:#E0A830;color:#062B72;font-size:12.5px;font-weight:800}
+#app .wa-row.un .wa-l1 b{color:#062B72}
+#app .wa-row.un .wa-tm{color:#8A5F0E;font-weight:700}
+#app .wa-row.un .wa-pv{color:#071F4D;font-weight:650}
+#app .wa-pick{margin-top:12px;padding:12px 14px 4px;border:1px solid #DCE5F5;border-radius:20px;background:#fff;box-shadow:0 8px 22px rgba(6,43,114,.10)}
+#app .wa-pk{display:flex;align-items:center;justify-content:space-between}
+#app .wa-pk b{font-size:17px;color:#062B72}
+#app .wa-x{appearance:none;display:grid;place-items:center;width:40px;height:40px;border:0;border-radius:50%;background:#F1F5FC;color:#062B72;cursor:pointer}
+#app .wa-pick .wa-list{max-height:46vh;overflow-y:auto;padding-bottom:8px;margin-top:4px}
+#app .wa-fab{appearance:none;position:fixed;z-index:55;right:max(16px,calc(50% - 264px));bottom:calc(92px + env(safe-area-inset-bottom,0px));display:inline-flex;align-items:center;gap:10px;min-height:56px;padding:0 22px 0 18px;border:0;border-radius:18px;background:#0D3990;color:#fff;font:700 15.5px/1 inherit;cursor:pointer;box-shadow:0 10px 26px rgba(6,43,114,.38),0 0 0 3px rgba(224,168,48,.55)}
+#app .wa-fab:active{transform:scale(.97)}
+/* open chat: back arrow and avatar in the header */
+#app .cc-th .wa-bk{appearance:none;flex:none;display:grid;place-items:center;width:36px;height:44px;margin:0 -4px 0 -8px;border:0;background:transparent;color:#fff;font-size:34px;line-height:1;cursor:pointer}
+#app .cc-th .wa-av{width:42px;height:42px;font-size:18px;box-shadow:0 0 0 2px #F3CB6A}
+
+/* beat the portal's global button skin (portal.css) */
+#app#app .portal-content .vc.cx.cx.cx.cx.cx.cx.cx.cx .wa-row{display:flex!important;min-height:72px!important;padding:10px 6px!important;border:0!important;border-radius:0!important;background:transparent!important;color:#071F4D!important;font:inherit!important;box-shadow:none}
+#app#app .portal-content .vc.cx.cx.cx.cx.cx.cx.cx.cx .wa-row+.wa-row{box-shadow:inset 0 1px 0 #E6EDFB!important;margin-left:0}
+#app#app .portal-content .vc.cx.cx.cx.cx.cx.cx.cx.cx .wa-row:active,#app .portal-content .vc.cx.cx.cx.cx.cx.cx.cx.cx .wa-row:hover{background:#F1F5FC!important}
+#app#app .portal-content .vc.cx.cx.cx.cx.cx.cx.cx.cx .wa-chip{min-height:36px!important;padding:0 16px!important;border:1px solid #C9D6F2!important;border-radius:99px!important;background:#EEF3FC!important;color:#062B72!important;font:700 14px/1 -apple-system,"Segoe UI",Arial,sans-serif!important}
+#app#app .portal-content .vc.cx.cx.cx.cx.cx.cx.cx.cx .wa-chip[aria-pressed=true]{background:#062B72!important;border-color:#062B72!important;color:#fff!important}
+#app#app .portal-content .vc.cx.cx.cx.cx.cx.cx.cx.cx .wa-fab{min-height:56px!important;padding:0 22px 0 18px!important;border:0!important;border-radius:18px!important;background:#0D3990!important;color:#fff!important;font:700 15.5px/1 -apple-system,"Segoe UI",Arial,sans-serif!important}
+#app#app .portal-content .vc.cx.cx.cx.cx.cx.cx.cx.cx .wa-x{min-height:40px!important;padding:0!important;border:0!important;border-radius:50%!important;background:#F1F5FC!important;color:#062B72!important}
+#app#app .portal-content .vc.cx.cx.cx.cx.cx.cx.cx.cx .cc-th .wa-bk{min-height:44px!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;color:#fff!important;font-size:34px!important}
+#app#app .portal-content .vc.cx.cx.cx.cx.cx.cx.cx.cx .wa-row .wa-l1 b{font-size:16.5px!important}
+
+/* ===== Open chat: WhatsApp-class conversation ===== */
+#app .cc-bubbles{height:clamp(260px,calc(100dvh - 350px),680px);padding:14px 10px;gap:6px;border-radius:18px;border:1px solid #DCE5F5;background-color:#E8EEF9;background-image:radial-gradient(rgba(13,57,144,.07) 1.2px,transparent 1.4px),radial-gradient(rgba(224,168,48,.10) 1.2px,transparent 1.4px);background-size:22px 22px,22px 22px;background-position:0 0,11px 11px}
+#app .cc-b{position:relative;max-width:80%;padding:7px 11px 6px;border-radius:14px 14px 14px 4px;background:#fff;color:#071F4D;box-shadow:0 1px 1.5px rgba(6,43,114,.18)}
+#app .cc-b.me{border-radius:14px 14px 4px 14px;background:#0D3990;color:#fff}
+#app .cc-b.cont{margin-top:-2px;border-radius:14px}
+#app .cc-b:not(.cont){margin-top:6px}
+/* tails on the first bubble of a run */
+#app .cc-b:not(.cont)::before{content:"";position:absolute;top:0;width:10px;height:12px;background:#fff;left:-6px;clip-path:polygon(100% 0,100% 100%,0 0)}
+#app .cc-b.me:not(.cont)::before{left:auto;right:-6px;background:#0D3990;clip-path:polygon(0 0,100% 0,0 100%)}
+#app .cc-b:not(.cont){border-top-left-radius:4px}
+#app .cc-b.me:not(.cont){border-top-left-radius:14px;border-top-right-radius:4px}
+#app .cc-b p{font-size:15px;line-height:1.38}
+#app .cc-b>small{text-align:right;margin-top:2px;font-size:11px;opacity:.6}
+#app .cc-day span{background:#fff;color:#42537A;box-shadow:0 1px 1.5px rgba(6,43,114,.14);padding:4px 14px}
+#app .cc-new span{background:#FBF0D3;padding:3px 12px;border-radius:99px;color:#7A5A00}
+/* header: brand bar, sticks while you scroll the page */
+#app .cc-th{position:sticky;top:0;z-index:20;margin-bottom:8px}
+/* composer: white pill, round send / mic */
+#app .vc .cc-field textarea{border:1px solid #CCD8F0;background:#fff;min-height:46px;padding:12px 16px;box-shadow:0 1px 3px rgba(6,43,114,.08)}
+#app .vc .cc-field textarea:focus{outline:2px solid #0D3990}
+#app .vc .cc-send{width:48px;height:48px;box-shadow:0 0 0 2px rgba(224,168,48,.6),0 4px 10px rgba(6,43,114,.25)}
+#app .cc-comp{margin-top:10px;padding:8px;border-radius:24px;background:#F1F5FC}
+@media(prefers-color-scheme:dark){#app .cc-bubbles{background-color:#0F1B33;border-color:#24365F;background-image:radial-gradient(rgba(255,255,255,.04) 1.2px,transparent 1.4px)}#app .cc-b:not(.me){background:#1D2F57;color:#EAF0FB}#app .cc-b:not(.me):not(.cont)::before{background:#1D2F57}#app .cc-day span{background:#1D2F57;color:#C9D6F2}#app .cc-comp{background:#14213F}}
+/* flat bubbles (replace the older bordered / gradient look) and header text fit */
+#app .vc .cc-bubbles .cc-b{border:0;box-shadow:0 1px 1.5px rgba(6,43,114,.18);background:#fff}
+#app .vc .cc-bubbles .cc-b.me{border:0;background:#0D3990;color:#fff}
+#app .vc .cc-bubbles .cc-b:not(.cont)::before{background:#fff}
+#app .vc .cc-bubbles .cc-b.me:not(.cont)::before{background:#0D3990}
+#app .cc-th>span:last-child{flex:1;min-width:0}
+@media(prefers-color-scheme:dark){#app .vc .cc-bubbles .cc-b:not(.me){background:#1D2F57}#app .vc .cc-bubbles .cc-b:not(.me):not(.cont)::before{background:#1D2F57}}
