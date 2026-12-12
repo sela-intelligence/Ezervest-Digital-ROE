@@ -274,3 +274,17 @@ ol.nb-list li::before{background:#fff;color:var(--nb-deep)}
 .nbx .nbx-chip.nbx-important{background:#FBE3E6;color:#A3162A}
 .nbx .nbx-chip.nbx-news,.nbx .nbx-chip.nbx-meeting{background:#E1E8F7;color:#0A2A68}
 .nbx .nbx-chip.nbx-book{background:#F3DDE6;color:#7E0F22}
+
+/* 11. Brand gold on details only (never as a background): top bar, label chip, icon tile, headings, bullets, detail icons, dots, button */
+.nb-k-important,.nb-k-news,.nb-k-meeting,.nb-k-book,.nb-k-saving,.nb-k-subscription,.nb-k-fine{--nb-accent:#EDBB4A;--nb-tint:rgba(237,187,74,.2)}
+.nb::before{background:linear-gradient(90deg,#C89021,#EDBB4A 55%,rgba(237,187,74,.15))}
+.nb.nb-important .nb-chip,.nb:not(.nb-important) .nb-chip{background:#EDBB4A;color:#062B72}
+.nb.nb-important .nb-ico,.nb .nb-ico{background:linear-gradient(135deg,#C89021,#EDBB4A);color:#062B72}
+.nb .nb-h{border-left-color:#EDBB4A}
+ol.nb-list li::before{background:#EDBB4A;color:#062B72}
+.nb .nb-fi{background:rgba(237,187,74,.2);color:#EDBB4A}
+.nb.nb-important .nb-total,.nb .nb-total{background:rgba(237,187,74,.2);color:#EDBB4A}
+.nb.nb-important .nb-act,.nb:not(.nb-important) .nb-act{background:linear-gradient(135deg,#C89021,#EDBB4A);color:#062B72;box-shadow:0 8px 18px rgba(0,0,0,.28)}
+.nb .nb-brand svg{color:#EDBB4A}
+.nb .nb-body{scrollbar-color:#EDBB4A transparent}
+.nb .nb-fact{box-shadow:inset 3px 0 0 #EDBB4A}
