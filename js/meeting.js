@@ -29,7 +29,18 @@ const MT_TZ='Africa/Kampala',MT_OPEN_BEFORE=10,MT_ROOM_READY=true,MT_MAX_PEOPLE=
 /* MT_OPEN_BEFORE: the host can start the room this many minutes before the scheduled time.
    MT_ICE: STUN servers are free. For members on strict networks (about 1 in 10) add a TURN server here, e.g.
    {urls:'turn:turn.example.com:3478',username:'user',credential:'secret'}. */
-const MT_ICE=[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}];
+let MT_ICE=[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}];
+/* Cloudflare TURN: short-lived credentials from the getTurnCredentials Cloud Function (see functions/index.js).
+   If the call fails, the STUN servers above are still used, so nothing breaks. */
+async function mtLoadIce(){
+ try{
+  if(!firebase.functions)return;
+  const call=firebase.app().functions('us-central1').httpsCallable('getTurnCredentials');
+  const r=await Promise.race([call(),new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),5000))]);
+  const l=r&&r.data&&r.data.iceServers;
+  if(Array.isArray(l)&&l.length)MT_ICE=l.concat(MT_ICE.filter(x=>/stun\.l\.google/.test(JSON.stringify(x.urls))));
+ }catch(e){console.warn('turn',e&&e.code||e&&e.message||e)}
+}
 const MT_MAKERS=['admin','cfo','secretary','cio'];   /* officers who may schedule, host and speak. The Auditor joins as a listener (independent oversight). */
 const MT_RX={thumb:'👍',clap:'👏',heart:'❤️',laugh:'😂',wow:'😮',party:'🎉'};
 const MT_ROLES={admin:'Administrator',cfo:'CFO',secretary:'Secretary',auditor:'Auditor',cio:'CIO',committee:'Committee',member:'Member'};
@@ -416,6 +427,7 @@ async function mtEnter(id,role,mic,ctx){
   if(!R.ctx){try{const AC=window.AudioContext||window.webkitAudioContext;R.ctx=AC?new AC():null;if(R.ctx&&R.ctx.state==='suspended')R.ctx.resume().catch(()=>{})}catch(e){R.ctx=null}}
   else if(R.ctx.state==='suspended')R.ctx.resume().catch(()=>{});
   if(R.mic)mtMeter(U.uid,R.mic);
+  await mtLoadIce();
   const mid=db.collection('audioMeetings').doc(id);
   const pref=mid.collection('participants').doc(U.uid);
   try{await pref.delete()}catch(e){}
