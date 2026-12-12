@@ -39,6 +39,8 @@ describe('Professional development rules', () => {
     const ref1 = { name: 'A B', occupation: 'Manager', phone: '0700000000', email: 'a@b.com' };
     await assertSucceeds(setDoc(ref(db('mem2'), 'mem2'), { resume: { referees: [ref1] }, updatedAt: serverTimestamp() }));
     await assertFails(setDoc(ref(db('mem2'), 'mem2'), { resume: { referees: [ref1, ref1, ref1, ref1, ref1, ref1] }, updatedAt: serverTimestamp() }));
+    await assertSucceeds(setDoc(ref(db('mem2'), 'mem2'), { resume: { languages: [{ name: 'English', level: 'Fluent' }, { name: 'Luganda', level: 'Native' }] }, updatedAt: serverTimestamp() }));
+    await assertFails(setDoc(ref(db('mem2'), 'mem2'), { resume: { languages: Array(16).fill({ name: 'X', level: 'Basic' }) }, updatedAt: serverTimestamp() }));
   });
   it('active member can save up to 20 career stages but not 21', async () => {
     const st = { title: 'ACCA', date: '2028-01-01', note: 'Level 2' };

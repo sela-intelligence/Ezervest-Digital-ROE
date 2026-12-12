@@ -1277,12 +1277,13 @@ service cloud.firestore {
     function pdText(m, k, max) { return !(k in m) || (m[k] is string && m[k].size() <= max); }
     function pdResumeOk(r) {
       return r is map
-        && r.keys().hasOnly(['headline', 'summary', 'phone', 'location', 'links', 'certifications', 'experience', 'education', 'referees', 'skills', 'extra'])
+        && r.keys().hasOnly(['headline', 'summary', 'phone', 'location', 'links', 'certifications', 'experience', 'education', 'referees', 'skills', 'languages', 'extra'])
         && pdText(r, 'headline', 120) && pdText(r, 'summary', 1500) && pdText(r, 'phone', 40)
         && pdText(r, 'location', 120) && pdText(r, 'links', 400) && pdText(r, 'certifications', 800) && pdText(r, 'skills', 800)
         && (!('experience' in r) || (r.experience is list && r.experience.size() <= 15))
         && (!('education' in r) || (r.education is list && r.education.size() <= 10))
         && (!('referees' in r) || (r.referees is list && r.referees.size() <= 5))
+        && (!('languages' in r) || (r.languages is list && r.languages.size() <= 15))
         && (!('extra' in r) || (r.extra is list && r.extra.size() <= 8));
     }
     function pdPathwayOk(p) {
