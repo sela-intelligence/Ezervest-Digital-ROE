@@ -31,7 +31,8 @@ function resumePdfBuild(d){
  if(ex.length){section('Work Experience');ex.forEach((x,i)=>{if(i)y-=9;entry(x.title||x.org,x.period,x.title?x.org:'');const dl=lines(x.details);if(dl.length){y-=2;dl.forEach(bullet)}})}
  if(ed.length){section('Education');ed.forEach((x,i)=>{if(i)y-=7;entry(x.qualification||x.school,x.period,x.qualification?x.school:'')})}
  if(ce.length){section('Certifications and Training');ce.forEach(bullet)}
- if(sk.length){section('Skills and Languages');sk.forEach(bullet)}
+ if(sk.length){section('Skills');sk.forEach(bullet)}
+ if((r.languages||[]).length){section('Languages');r.languages.forEach(x=>bullet(x.name+' - '+x.level))}
  (r.extra||[]).forEach(s=>{section(s.title);lines(s.text).forEach(bullet)});
  if(rf.length){
   const col=(CW-20)/2,cell=x=>[[x.name,2],[x.occupation,3],[x.phone&&'Tel: '+x.phone,1],[x.email,1]].filter(a=>a[0]).flatMap(a=>rpdfWrap(a[0],10,a[1]===2,col).map(l=>[l,a[1]]));

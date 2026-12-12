@@ -37,7 +37,8 @@ const RIMP_HEADS=[
  ['experience',/^((work|professional|employment|relevant|career|working) )?(experience|history)$|^employment$|^work experience and internships$|^internships?$|^volunteer(ing)?( experience)?$/],
  ['education',/^(education|academic)( (background|history|qualifications?|and training))?$|^qualifications?$|^academics$/],
  ['certifications',/^(certifications?|certificates?|training|courses|professional (qualifications|development|training|certifications?)|licen[cs]es)( (and|&) (training|courses|certifications?|licen[cs]es|workshops))?$|^trainings?( (and|&) workshops)?$/],
- ['skills',/^((key|core|technical|professional|computer|soft) )?(skills|competenc(ies|es)|strengths)( (and|&) (abilities|competencies|languages))?$|^languages?( spoken)?$/],
+ ['languages',/^(languages?( (spoken|known|proficiency|skills))?|language (skills|proficiency))$/],
+ ['skills',/^((key|core|technical|professional|computer|soft) )?(skills|competenc(ies|es)|strengths)( (and|&) (abilities|competencies|languages))?$/],
  ['referees',/^(referees?|references?)$/],
  ['contact',/^(contact( (details|information|me))?|personal (details|information|data)|bio ?data)$/],
  ['other',/^(hobbies|interests|hobbies (and|&) interests|projects|awards|achievements|publications|memberships?|affiliations|declaration|leadership( experience)?|activities)( (and|&) \w+)?$/]];
@@ -108,11 +109,20 @@ function rimpOwnHeads(raw){
  return own;
 }
 const rimpTitle=s=>s.toLowerCase().replace(/(^|[\s/(-])([a-z])/g,(m,a,b)=>a+b.toUpperCase()).replace(/ (And|Of|The|In|For) /g,m=>m.toLowerCase());
+/* Languages section -> [{name, level}]. Reads "English (Fluent)", "English - native", "Swahili: basic" or a bare name. */
+function rimpLanguages(lines){
+ const lv=t=>{t=(t||'').toLowerCase();return /native|mother|first language|bilingual/.test(t)?'Native':/fluent|excellent|advanced|proficient|c[12]\b/.test(t)?'Fluent':/professional|working|good|upper|b2/.test(t)?'Professional':/conversation|intermediate|fair|b1/.test(t)?'Conversational':/basic|beginner|elementary|limited|a[12]\b/.test(t)?'Basic':''};
+ const out=[];rimpJoin(lines).map(rimpClean).filter(Boolean).forEach(l=>l.split(/[,;\u2022]|\s{2,}/).forEach(p=>{p=p.trim();if(!p)return;
+  const m=p.match(/^([A-Za-z][A-Za-z .'-]{1,38}?)\s*(?:[(:\u2013\u2014-]\s*(.+?)\)?)?$/);if(!m)return;
+  const name=m[1].trim();if(name.split(/\s+/).length>3||out.some(x=>x.name.toLowerCase()===name.toLowerCase()))return;
+  out.push({name,level:lv(m[2])||'Conversational'})}));
+ return out.slice(0,15);
+}
 function rimpParse(raw){
  const sec={head:[]},skipped=[],extra=[],own=rimpOwnHeads(raw);let cur='head',box=null;
  raw.forEach((line,i)=>{if(/(^|\|\s*)page \d+( of \d+)?$/i.test(line))return;const h=rimpHeading(line);
   if(own.has(i)||(h&&h.key==='other')){box={title:rimpCut(rimpTitle(h?h.title:line.trim()),60),lines:[]};extra.push(box)}
-  else if(h){box=null;cur=h.key;sec[cur]=sec[cur]||[];if(h.title.includes('language')&&h.key==='skills')sec.skills.push('Languages:')}
+  else if(h){box=null;cur=h.key;sec[cur]=sec[cur]||[];}
   else(box?box.lines:sec[cur]).push(line)});
  const top=sec.head.concat(sec.contact||[]),all=top.join('\n'),r={};
  const email=(all.match(RIMP_EMAIL)||[''])[0];
@@ -131,6 +141,7 @@ function rimpParse(raw){
  if(ex.length)r.experience=ex;if(ed.length)r.education=ed;if(rf.length)r.referees=rf;
  const list=(k,n)=>{const v=rimpJoin(sec[k]||[]).map(rimpClean).filter(Boolean).join('\n');if(v)r[k]=rimpCut(v,n)};
  list('certifications',800);list('skills',800);
+ const lg=rimpLanguages(sec.languages||[]);if(lg.length)r.languages=lg;
  const more=extra.map(x=>({title:x.title,text:rimpCut(rimpJoin(x.lines).map(rimpClean).filter(Boolean).join('\n'),2000)})).filter(x=>x.text);
  if(more.length)r.extra=more.slice(0,8);more.slice(8).forEach(x=>skipped.push(x.title));
  return{resume:r,skipped};
