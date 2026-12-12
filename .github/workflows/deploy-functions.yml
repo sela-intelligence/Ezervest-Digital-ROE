@@ -1,0 +1,43 @@
+# Manual only: Actions tab > "Deploy Cloud Functions" > Run workflow.
+# Needs these repository secrets (Settings > Secrets and variables > Actions):
+#   FIREBASE_SERVICE_ACCOUNT  (already added for the other workflow)
+#   CF_TURN_KEY_ID            Cloudflare TURN key ID
+#   CF_TURN_API_TOKEN         Cloudflare TURN API token
+# The service account also needs rights to deploy functions and write secrets
+# (Cloud Functions Admin, Secret Manager Admin, Service Account User, Cloud Build Editor, Artifact Registry Writer).
+name: Deploy Cloud Functions
+
+on:
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 20
+
+      - name: Save service account key
+        env:
+          SA_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: printf '%s' "$SA_KEY" > "$RUNNER_TEMP/sa.json"
+
+      - name: Install function dependencies
+        run: npm install --prefix functions
+
+      - name: Save Cloudflare TURN secrets
+        env:
+          GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/sa.json
+          CF_TURN_KEY_ID: ${{ secrets.CF_TURN_KEY_ID }}
+          CF_TURN_API_TOKEN: ${{ secrets.CF_TURN_API_TOKEN }}
+        run: |
+          printf '%s' "$CF_TURN_KEY_ID" | npx --yes firebase-tools@13 functions:secrets:set CF_TURN_KEY_ID --data-file - --project ezervest-digital-roe-be93f --force --non-interactive
+          printf '%s' "$CF_TURN_API_TOKEN" | npx --yes firebase-tools@13 functions:secrets:set CF_TURN_API_TOKEN --data-file - --project ezervest-digital-roe-be93f --force --non-interactive
+
+      - name: Deploy functions
+        env:
+          GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/sa.json
+        run: npx --yes firebase-tools@13 deploy --only functions --project ezervest-digital-roe-be93f --non-interactive --force
