@@ -110,8 +110,11 @@
 #app .np-page .np-progress i{display:block;height:5px;border-radius:5px;background:#dfe7f6}
 #app .np-page .np-progress i.on{background:linear-gradient(90deg,#C89021,#EDBB4A)}
 #app .np-page .np-net-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:8px 0 34px}
-#app .np-page .np-net-row .np-network-card.np-net{display:grid;place-items:center;min-height:0;aspect-ratio:3/2;padding:0;gap:0;border:1px solid #dde6f6;border-radius:22px;background:#fff;box-shadow:0 1px 2px rgba(6,43,114,.05),0 14px 34px rgba(6,43,114,.10);-webkit-tap-highlight-color:transparent}
-#app .np-page .np-net-row .np-network-card.np-net::before{left:0;right:0;top:0;bottom:auto;width:auto;height:7px}
+#app .np-page .np-net-row .np-network-card.np-net{display:grid;place-items:center;min-height:0;aspect-ratio:3/2;padding:0;gap:0;border:0;border-radius:22px;background:transparent;box-shadow:none;-webkit-tap-highlight-color:transparent;cursor:pointer}
+#app .np-page .np-net-row .np-network-card.np-net::before{display:none}
+/* beats the shared #app button rule in css/portal.css (uses !important) so the logos sit with no box */
+#app .np-page .np-net-row button.np-net.np-net.np-net.np-net.np-net.np-net.np-net.np-net.np-net.np-net.np-net.np-net,#app .np-page .np-net-row button.np-net.np-net.np-net.np-net.np-net.np-net.np-net.np-net.np-net.np-net.np-net.np-net:hover,#app .np-page .np-net-row button.np-net.np-net.np-net.np-net.np-net.np-net.np-net.np-net.np-net.np-net.np-net.np-net:focus,#app .np-page .np-net-row button.np-net.np-net.np-net.np-net.np-net.np-net.np-net.np-net.np-net.np-net.np-net.np-net:active{border:0!important;background:transparent!important;box-shadow:none!important;padding:0!important;min-height:0!important}
+#app .np-page .np-net-row .np-network-card.np-net:hover{box-shadow:none;transform:scale(1.04)}
 #app .np-page .np-net-row .np-net-logo{width:auto;height:auto;border:0;border-radius:0;background:transparent;box-shadow:none}
 #app .np-page .np-net-row .np-net-logo svg{width:min(24vw,104px);height:min(24vw,104px);max-width:100%}
 #app .np-page .np-net-row .np-network-card.np-net:active{transform:scale(.97)}
