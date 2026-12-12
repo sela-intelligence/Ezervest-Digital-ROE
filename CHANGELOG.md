@@ -1,5 +1,13 @@
 # Changelog
 
+## v27 (2026-12-12) - Notice board on every member's home page, and admin announcements
+- **New banner at the top of the member Overview** (`js/noticeboard.js`, `css/noticeboard.css`): compact, one notice at a time, with Previous / Next, dots and a gentle 9-second auto-advance (paused on hover, touch or "Read more"; off for people who prefer reduced motion). Order: important announcements, other announcements from the last 14 days, then the member's own reminders.
+- **Reminders (calculated from records the member can already read):** monthly saving still due, annual subscription still due, an unexcused absence with no fine record yet (fines), and a meeting in the next 7 days. Reminders and ordinary announcements can be dismissed (saved on that device; reminders return the next day or month). Important notices cannot be dismissed.
+- **Admin: new Announcements page** (Officer tools; also a tile on the admin dashboard). Post a notice with a type (Important, News, Book of the month, Meeting), title, message and how long it stays visible, with a live preview. The administrator can remove notices. The Secretary can still post meeting notices from the agenda screens.
+- **`firestore.rules`:** `announcements` now accepts kind `important` and an optional `expiresAt` (must be a timestamp in the future). Nothing else about announcements changed. **Deploy the rules before posting an important notice.**
+- Latest-announcements query raised from 5 to 10 so an important notice is not pushed out by routine ones (`js/core.js`, `js/secview.js`).
+- New tests: `announcements.rules.test.js`. **Not run here:** `npm test` (needs the emulators) and a live Firebase session. The banner logic was run in a stubbed environment only.
+
 ## v26.1 (2026-12-11) - Fix: polls rules test crashed before any test could run
 - `polls.rules.test.js`: the "poll content is validated" group called `db('sec1')` while mocha was still collecting tests, before the emulator environment existed, so `npm test` stopped with "Cannot read properties of undefined (reading 'authenticatedContext')". The connection is now created in a `before()` hook. No rules or website code changed.
 - Because that error stopped every test file from running, other problems in the rules tests may show up on the next CI run; they were hidden until now.

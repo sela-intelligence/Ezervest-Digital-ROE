@@ -440,11 +440,13 @@ service cloud.firestore {
     match /announcements/{id} {
       allow read: if active() || isAdmin();
       allow create: if (isAdmin() || (active() && role() == 'secretary'))
-        && request.resource.data.keys().hasOnly(['title', 'body', 'kind', 'createdBy', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['title', 'body', 'kind', 'createdBy', 'createdAt', 'expiresAt'])
         && request.resource.data.keys().hasAll(['title', 'body', 'kind', 'createdBy', 'createdAt'])
         && request.resource.data.title is string && request.resource.data.title.size() <= 120
         && request.resource.data.body is string && request.resource.data.body.size() <= 1000
-        && request.resource.data.kind in ['news', 'book', 'meeting']
+        && request.resource.data.kind in ['news', 'book', 'meeting', 'important']
+        && (!('expiresAt' in request.resource.data)
+            || (request.resource.data.expiresAt is timestamp && request.resource.data.expiresAt > request.time))
         && request.resource.data.createdBy == request.auth.uid
         && request.resource.data.createdAt == request.time;
       allow update, delete: if isAdmin();
