@@ -1,12 +1,12 @@
-/* NOTICE BOARD: the compact "Important notices" banner at the top of every member's home page.
+/* NOTICE BOARD: the notice card at the top of every member's home page, styled exactly like the "Your next step" card.
    - Shows ONE notice at a time: admin announcements first (important ones first), then the member's own reminders
-     (monthly saving, annual subscription, fines, upcoming meeting). Members can step with Previous / Next or the dots;
-     it also advances by itself every 9 seconds, and pauses while the member is hovering, touching or reading.
+     (monthly saving, annual subscription, fines, upcoming meeting). Notices slide off to the left every 9 seconds and the
+     next slides in; it pauses while the member is hovering, touching or reading. Tap a notice to read it in full.
    - Reminders are calculated from records the member can already read. Nothing here writes financial data.
    - Admin: "Announcements" page (adminNotices) posts to the existing `announcements` collection.
    Edit-safe: this file only wraps home() and adds adminNoticesPage(); it does not change any other screen. */
 
-window.NB=window.NB||{id:'',paused:0,open:0,all:null,loading:0};
+window.NB=window.NB||{id:'',paused:0,open:0,all:null,loading:0,busy:0};
 
 /* ---------- small helpers ---------- */
 const nbKey=()=>'ezNB:'+(U&&U.uid||'x');
@@ -112,17 +112,18 @@ function nbItems(){
  return all.filter(x=>!(x.dismissible&&gone[x.id]));
 }
 
-/* ---------- rendering ---------- */
+/* ---------- rendering ----------
+   The board is built from the same markup as the "Your next step" card (.mv-next), so it has the same size, colours and layout:
+   icon tile | label + title + one-line summary | gold button. Every 9 seconds the current notice slides off to the left
+   and the next one slides in from the right. Tap a notice (or "Read notice") to open the full message. */
+function nbPlain(body){
+ return String(body||'').replace(/\r/g,'').split('\n').map(l=>l.trim().replace(/^#{1,3}\s+/,'').replace(/^(?:[-•*–]|\d+[.)])\s+/,'').replace(/\*\*/g,'')).filter(Boolean).join(' · ');
+}
 function nbCard(x,i,n,preview){
- const nav=n>1?`<span class="nb-navs"><button type="button" class="nb-nav" aria-label="Previous notice" onclick="nbStep(-1)">‹</button><button type="button" class="nb-nav" aria-label="Next notice" onclick="nbStep(1)">›</button></span>`:'',
-  dots=n>1?`<div class="nb-dots" role="tablist" aria-label="Choose notice">${Array.from({length:n},(_,k)=>`<button type="button" class="nb-dot${k===i?' on':''}" role="tab" aria-selected="${k===i}" aria-label="Notice ${k+1} of ${n}" onclick="nbGo(${k})"></button>`).join('')}</div><span class="nb-count">${i+1} of ${n}</span>`:'',
-  act=x.action&&!preview?`<button type="button" class="nb-act" onclick="goTab('${x.action[1]}')">${esc(x.action[0])} <span aria-hidden="true">→</span></button>`:'';
- return `${preview?'':`<div class="nb-head"><span class="nb-brand">${nbSvg('news')}<b>Notice board</b></span>${n>1?`<span class="nb-total">${n} notices</span>`:''}${nav}</div>`}
-<div class="nb-card"><div class="nb-top"><div class="nb-ico">${nbSvg(x.tone==='important'?'important':x.kind)}</div>
-<div class="nb-hd"><p class="nb-eyebrow"><span class="nb-chip">${esc(x.label)}</span>${x.when?`<i>${esc(x.when)}</i>`:''}</p><b class="nb-title">${esc(x.title)}</b></div></div>
-<div class="nb-body" tabindex="0">${nbRich(x.body)}</div>${act?`<div class="nb-actions">${act}</div>`:''}
-${x.dismissible&&!preview?`<button type="button" class="nb-x" aria-label="Dismiss this notice" onclick="nbDismiss('${esc(x.id)}')">×</button>`:''}</div>
-${preview||!dots?'':`<div class="nb-foot">${dots}</div>`}`;
+ const act=preview?'':(x.action?`<button type="button" class="mv-btn gold" onclick="goTab('${x.action[1]}')">${esc(x.action[0])}</button>`:`<button type="button" class="mv-btn gold" onclick="nbOpen()">Read notice</button>`),
+  tag=esc(x.label)+(n>1?` · ${i+1}/${n}`:''),
+  tap=preview?'':' role="button" tabindex="0" onclick="nbOpen()" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();nbOpen()}"';
+ return `<div class="mv-next nb-next"><span class="mv-next-ico">${nbSvg(x.tone==='important'?'important':x.kind)}</span><div class="mv-next-body"${tap}><p class="mv-eyebrow light">${tag}</p><b>${esc(x.title)}</b><span>${esc(nbPlain(x.body))}</span></div>${act}</div>`;
 }
 function nbInner(){
  const items=nbItems();if(!items.length)return null;
@@ -131,24 +132,35 @@ function nbInner(){
 }
 function nbHTML(){
  const r=nbInner();if(!r)return '';
- return `<section id="nb" class="nb nb-${r.tone} nb-k-${esc(r.kind||'news')}" role="region" aria-roledescription="carousel" aria-label="Important notices" onmouseenter="NB.paused=1" onmouseleave="NB.paused=0" onfocusin="NB.paused=1" onfocusout="NB.paused=0" ontouchstart="NB.paused=1" ontouchend="setTimeout(function(){NB.paused=0},6000)"><div class="nb-slide" aria-live="polite">${r.html}</div></section>`;
+ return `<section id="nb" class="nb" role="region" aria-roledescription="carousel" aria-label="Notice board" onmouseenter="NB.paused=1" onmouseleave="NB.paused=0" onfocusin="NB.paused=1" onfocusout="NB.paused=0" ontouchstart="NB.paused=1" ontouchend="setTimeout(function(){NB.paused=0},6000)"><div class="nb-slide" aria-live="polite">${r.html}</div></section>`;
 }
-/* a soft fade at the bottom of the message shows that there is more to scroll to */
-function nbHint(){try{document.querySelectorAll('.nb-body').forEach(b=>b.classList.toggle('more',b.scrollHeight-b.scrollTop-b.clientHeight>6))}catch(_){}}
-document.addEventListener('scroll',e=>{if(e.target&&e.target.classList&&e.target.classList.contains('nb-body'))nbHint()},true);
-window.addEventListener('resize',nbHint);
-function nbPaint(){
+function nbHint(){}
+const nbReduced=()=>window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* dir: 1 = slide the next notice in from the right; 0 = swap at once */
+function nbPaint(dir){
  const el=$('nb');if(!el)return;const r=nbInner();
  if(!r){el.remove();return}
- el.className='nb nb-'+r.tone+' nb-k-'+(r.kind||'news');const s=el.querySelector('.nb-slide');s.innerHTML=r.html;s.classList.remove('nb-in');void s.offsetWidth;s.classList.add('nb-in');nbHint();
+ const s=el.querySelector('.nb-slide');if(!s)return;
+ if(!dir||nbReduced()||!s.firstElementChild){s.innerHTML=r.html;return}
+ if(NB.busy)return;NB.busy=1;s.classList.add('nb-out');
+ setTimeout(()=>{s.innerHTML=r.html;s.classList.remove('nb-out');s.classList.add('nb-pre');void s.offsetWidth;s.classList.remove('nb-pre');NB.busy=0},430);
 }
-function nbStep(d){const it=nbItems();if(it.length<2)return;let i=it.findIndex(x=>x.id===NB.id);if(i<0)i=0;NB.id=it[(i+d+it.length)%it.length].id;NB.open=0;nbPaint()}
-function nbGo(k){const it=nbItems();if(it[k]){NB.id=it[k].id;NB.open=0;nbPaint()}}
-function nbToggle(){NB.open=NB.open?0:1;NB.paused=NB.open;nbPaint()}
-function nbDismiss(id){const o=nbRead();o[id]=Date.now();nbWrite(o);NB.open=0;nbPaint()}
-/* automatic rotation: one notice at a time, every 9 seconds; off for people who prefer reduced motion */
+function nbStep(d){if(NB.busy)return;const it=nbItems();if(it.length<2)return;let i=it.findIndex(x=>x.id===NB.id);if(i<0)i=0;NB.id=it[(i+d+it.length)%it.length].id;nbPaint(1)}
+/* full message in a simple sheet */
+function nbOpen(){
+ const it=nbItems(),x=it.find(v=>v.id===NB.id);if(!x)return;NB.open=1;NB.paused=1;nbClose(1);
+ const m=document.createElement('div');m.id='nbModal';m.className='nb-modal';m.onclick=e=>{if(e.target===m)nbClose()};
+ const act=x.action?`<button type="button" class="mv-btn gold" onclick="nbClose();goTab('${x.action[1]}')">${esc(x.action[0])}</button>`:'',
+  dis=x.dismissible?`<button type="button" class="mv-btn" onclick="nbDismiss('${esc(x.id)}')">Dismiss</button>`:'';
+ m.innerHTML=`<div class="nb-sheet" role="dialog" aria-modal="true" aria-label="${esc(x.title)}"><div class="nb-sh-top"><span class="nb-sh-ico">${nbSvg(x.tone==='important'?'important':x.kind)}</span><div><p class="nb-sh-tag">${esc(x.label)}${x.when?' · '+esc(x.when):''}</p><h3>${esc(x.title)}</h3></div><button type="button" class="nb-sh-x" aria-label="Close" onclick="nbClose()">×</button></div><div class="nb-full">${nbRich(x.body)}</div><div class="nb-sh-act">${act}${dis}<button type="button" class="mv-btn" onclick="nbClose()">Close</button></div></div>`;
+ document.body.appendChild(m);document.addEventListener('keydown',nbEsc);
+}
+function nbEsc(e){if(e.key==='Escape')nbClose()}
+function nbClose(keep){const m=document.getElementById('nbModal');if(m)m.remove();document.removeEventListener('keydown',nbEsc);if(!keep){NB.open=0;NB.paused=0}}
+function nbDismiss(id){const o=nbRead();o[id]=Date.now();nbWrite(o);nbClose();nbPaint(0)}
+/* automatic rotation: every 9 seconds the notice slides off and the next slides in; stops while reading, hovering or touching */
 if(!window.__nbTimer){window.__nbTimer=setInterval(()=>{try{
- if(NB.paused||NB.open||document.hidden||!$('nb')||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))return;nbStep(1)}catch(_){}},9000)}
+ if(NB.paused||NB.open||document.hidden||!$('nb'))return;nbStep(1)}catch(_){}},9000)}
 
 /* put the banner at the very top of the member Overview */
 (function(){const base=home;home=function(){const h=base.apply(this,arguments);try{const b=nbHTML();if(b){setTimeout(nbHint,0);setTimeout(nbHint,400)}return b?h.replace('<div class="mv">','<div class="mv">'+b):h}catch(e){console.warn('Notice board skipped:',e);return h}}})();
@@ -160,7 +172,7 @@ function nbDraft(){
  const k=($('nbk')||{}).value||'important',t=(($('nbt')||{}).value||'').trim(),b=(($('nbb')||{}).value||'').trim();
  return {id:'draft',kind:k,tone:k==='important'?'important':'news',label:k==='important'?'IMPORTANT':({book:'BOOK OF THE MONTH',meeting:'MEETING'}[k]||'ANNOUNCEMENT'),when:nbFmt(new Date()),title:t||'Your title appears here',body:b||'Your message appears here.',dismissible:k!=='important'};
 }
-function nbPreview(){const p=$('nbPrev');if(!p)return;const d=nbDraft();p.className='nb nb-preview nb-'+d.tone+' nb-k-'+d.kind;p.querySelector('.nb-slide').innerHTML=nbCard(d,0,1,true);nbHint();const c=$('nbCnt');if(c)c.textContent=(($('nbb')||{}).value||'').length+' / 1000'}
+function nbPreview(){const p=$('nbPrev');if(!p)return;const d=nbDraft();p.className='nb nb-preview';p.querySelector('.nb-slide').innerHTML=nbCard(d,0,1,true);const c=$('nbCnt');if(c)c.textContent=(($('nbb')||{}).value||'').length+' / 1000'}
 /* composer helpers: add a layout line at the cursor, or start from a ready-made event layout */
 function nbInsert(txt){
  const t=$('nbb');if(!t)return;const v=t.value,a=t.selectionStart==null?v.length:t.selectionStart,b=t.selectionEnd==null?a:t.selectionEnd,
@@ -205,7 +217,7 @@ function adminNoticesPage(){
 <p class="nbx-hint">Start a line with <b>#</b> for a heading, <b>-</b> for a bullet, or <b>Date:</b> <b>Time:</b> <b>Venue:</b> for event details. Leave a blank line between paragraphs.</p></div>
 <label class="s nbx-wide">Keep it visible for<select id="nbd"><option value="1">1 day</option><option value="3">3 days</option><option value="7" selected>7 days</option><option value="14">14 days</option><option value="30">30 days</option></select></label></div>
 <p class="nbx-prev-label">Preview <span>how members will see it</span></p>
-<section id="nbPrev" class="nb nb-important nb-k-important nb-preview"><div class="nb-slide">${nbCard(nbDraft(),0,1,true)}</div></section>
+<section id="nbPrev" class="nb nb-preview"><div class="nb-slide">${nbCard(nbDraft(),0,1,true)}</div></section>
 <button id="nbgo" type="button" class="p w nbx-post" onclick="nbPost()">Post to all members</button><div id="nbmsg" class="msg"></div></section>
 <section class="workspace-section nbx-posted"><div class="nbx-head"><span class="nbx-step">2</span><div><h3>Posted announcements</h3><p>${list.length?nLive+' live · '+(list.length-nLive)+' ended':'Nothing posted yet'}</p></div></div><div class="nbx-list">${rows}</div></section></div>`;
 }
