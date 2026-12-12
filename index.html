@@ -132,7 +132,7 @@ canvas{width:100%;height:180px;border:1.5px dashed #9aaac3;border-radius:11px;ba
 <div class="grid"><div class="field"><label>Date (EAT)</label><input id="date" readonly></div><div class="field"><label>Time (EAT)</label><input id="time" readonly></div></div>
 <div class="actions"><button class="primary" type="submit" id="submitBtn">Submit signed ROE</button><button class="secondary" type="button" onclick="window.print()">Print / Save a copy</button></div><div id="status" class="status"></div></section>
 
-<div class="nav"><button type="button" class="primary" id="nextBtn">Next →</button></div>
+<div class="nav"><button type="button" class="secondary" id="backBtn">← Back</button><button type="button" class="primary" id="nextBtn">Next →</button></div>
 <div id="navStatus" class="status"></div>
 </form>
 <footer>Ezervest • Building Generational Wealth<br>READ. ATTEND. SAVE. INVEST. GROW.</footer></main>
@@ -152,7 +152,7 @@ function friendly(e){return ({'auth/email-already-in-use':'This email already ha
 const pages=[...document.querySelectorAll('.page')];let cur=0;
 function go(i){cur=Math.max(0,Math.min(pages.length-1,i));pages.forEach((p,k)=>p.classList.toggle('on',k===cur));
 $('stepLabel').textContent='Step '+(cur+1)+' of '+pages.length+' — '+pages[cur].dataset.t;$('bar').style.width=((cur+1)/pages.length*100)+'%';
-$('nextBtn').style.display=cur===pages.length-1?'none':'';$('navStatus').className='status';
+$('backBtn').style.visibility=cur?'visible':'hidden';$('nextBtn').style.display=cur===pages.length-1?'none':'';$('navStatus').className='status';
 if(cur===pages.length-1)clock();window.scrollTo({top:$('form').offsetTop-10,behavior:'smooth'})}
 /* Native back/forward buttons move between the form pages */
 (function(){const base=go;let fromPop=false;history.replaceState({roe:0},'');try{history.scrollRestoration='manual'}catch(e){}
@@ -160,6 +160,7 @@ const label=()=>{document.title='Step '+(cur+1)+' of '+pages.length+' - '+pages[
 const focusStep=()=>{const h=pages[cur].querySelector('h2');if(h){h.setAttribute('tabindex','-1');try{h.focus({preventScroll:true})}catch(e){}}};
 go=function(i){const prev=cur;base(i);label();if(cur!==prev)focusStep();if(!fromPop&&cur!==prev){try{history.pushState({roe:cur},'')}catch(e){}}};
 window.addEventListener('popstate',function(e){if(!e.state||typeof e.state.roe!=='number')return;fromPop=true;try{base(e.state.roe);label();focusStep()}finally{fromPop=false}});label();})();
+$('backBtn').onclick=()=>{if(history.state&&history.state.roe>0)history.back();else go(cur-1)};
 $('nextBtn').onclick=()=>{for(const el of pages[cur].querySelectorAll('input,select')){if(!el.checkValidity()){el.reportValidity();return}}
 if(pages[cur].querySelector('[name="agreement"]')&&((_o)=>_o==null?void 0:_o.value)(document.querySelector('input[name="agreement"]:checked'))!=='YES'){msg('navStatus','You must select YES to continue. A NO response cannot be submitted as an accepted ROE.');return}go(cur+1)};
 

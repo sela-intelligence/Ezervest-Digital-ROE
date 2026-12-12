@@ -9,7 +9,7 @@ The portal now behaves like a normal website and like an installed app, on every
 - **Real links.** Bottom bar, drawer and Menu page items are `<a href="#page">`: copy link, open in new tab (Ctrl/Cmd/middle-click). A normal tap still navigates in place.
 - **Scroll position** is remembered per history entry; Back returns to where you were. A new page opens at the top.
 - **Page title** follows the page (`Ezervest | Money`), a screen-reader announcement is made, and keyboard focus moves to the new page.
-- **No in-app Back/Next controls.** All Back arrows and buttons (page headers, Community, NowPay, governing documents, vote and poll sheets, 404, the installed-app top-bar arrow and its edge-swipe) were removed. Only the phone's or browser's own back, forward and swipe-back navigate. The two data-entry wizards (ROE form, business proposal) keep a Next button because it validates and saves each step.
+- **Installed app** (no browser buttons): a Back arrow in the top bar (replaces the logo on narrow phones) and a swipe from the left edge. Not shown in a normal browser.
 - **Signed out:** Back/Forward never run signed-in code (this used to be able to throw an error); signing out clears the page address.
 - **verify.html**: each checked code is a history entry (`?c=CODE`); Back/Forward move between them; links to Member Portal and Rules of Engagement.
 - **404.html**: "Go back" button when there is history.
