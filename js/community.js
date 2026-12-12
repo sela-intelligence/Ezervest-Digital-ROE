@@ -439,11 +439,18 @@ function cmAlerts(){
  z.circ=circles.filter(c=>cmIn(c.id)).reduce((a,c)=>a+cmCircUn(c.id),0);z.total=z.msg+z.refl+z.circ;return z;
 }
 /* paint a blue number at the top right of the Services button and of every Community entry (Services page, menu, drawer) */
+/* messages icon in the top bar (every page): opens Chats, shows the unread count */
+function topMsgBtn(){
+ try{if(typeof U==='undefined'||!U||!me||!cmCanSocial())return '';const n=cmAlerts().msg;
+  return `<button type="button" class="top-msg" onclick="cmGoMsg()" aria-label="Messages${n?', '+n+' unread':''}" title="Messages"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/></svg>${n?`<em class="ez-nb">${n>99?'99+':n}</em>`:''}</button>`}catch(_){return ''}
+}
+function cmGoMsg(){if(typeof tab!=='undefined'&&tab!=='com')goTab('com');cmSet('msg')}
 function cmBadgeSync(){
  try{
   if(typeof U==='undefined'||!U||!me)return;
   const al=cmAlerts(),set=(el,n)=>{let b=el.querySelector(':scope>.ez-nb');if(!n){if(b)b.remove();return}if(!b){b=document.createElement('em');b.className='ez-nb';el.appendChild(b)}b.textContent=n>99?'99+':String(n);b.setAttribute('aria-label',n+' new')};
   document.querySelectorAll('.bottom-nav-item[onclick*="ovServices"],[onclick*="goTab(\'com\')"]').forEach(e=>set(e,al.total));
+  const tm=document.querySelector('.top-msg');if(tm)set(tm,al.msg);
  }catch(_){}
 }
 async function cmAlertPoll(){
