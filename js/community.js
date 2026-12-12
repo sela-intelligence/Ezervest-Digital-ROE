@@ -303,13 +303,38 @@ function twinPage(){
  const D=cmData();
  return `<div class="vc cm cx cx-page tz"><div role="region" aria-label="My Twin">${cmJourney(D)}</div></div>`;
 }
+function cmTwinMark(st,shares,pc){
+ /* Homescreen mark: a flat, geometric tree inside its own progress ring. The ring shows progress to the next stage; gold fruit are shares (up to 8). */
+ const GY=96,TH=[0,0,28,40,48,54][st],TW=[0,0,5,7,9,11][st],CR=[0,0,16,21,25,26][st],R=56,C=2*Math.PI*R,wood='#E3BD72';
+ const crown=(x,cy,r)=>`<circle cx="${(x-r*.7).toFixed(1)}" cy="${(cy+r*.25).toFixed(1)}" r="${(r*.7).toFixed(1)}" fill="#3FAE87"/><circle cx="${(x+r*.7).toFixed(1)}" cy="${(cy+r*.25).toFixed(1)}" r="${(r*.7).toFixed(1)}" fill="#3FAE87"/><circle cx="${x}" cy="${cy.toFixed(1)}" r="${r}" fill="#62CFA8"/><circle cx="${(x-r*.3).toFixed(1)}" cy="${(cy-r*.3).toFixed(1)}" r="${(r*.42).toFixed(1)}" fill="#8FE3C4" opacity=".7"/>`;
+ const trunk=(x,th,tw)=>`<path d="M${x-tw/2} ${GY}L${x-tw*.3} ${GY-th}H${x+tw*.3}L${x+tw/2} ${GY}Z" fill="${wood}"/>`;
+ let g='<ellipse cx="60" cy="97" rx="30" ry="3" fill="#fff" opacity=".16"/>';
+ if(st===0){
+  g+='<path d="M32 97Q60 76 88 97Z" fill="#fff" opacity=".14"/><ellipse cx="60" cy="86" rx="9" ry="6" fill="#F0BC48" transform="rotate(-18 60 86)"/><ellipse cx="57" cy="84" rx="3" ry="1.8" fill="#fff" opacity=".55" transform="rotate(-18 57 84)"/>';
+ }else if(st===1){
+  g+='<path d="M60 97V62" stroke="#62CFA8" stroke-width="3.5" stroke-linecap="round" fill="none"/><ellipse cx="47" cy="62" rx="12" ry="6.5" fill="#62CFA8" transform="rotate(-30 47 62)"/><ellipse cx="73" cy="55" rx="12" ry="6.5" fill="#8FE3C4" transform="rotate(30 73 55)"/>';
+ }else{
+  if(st===5)[29,91].forEach(x=>{g+=trunk(x,26,4.5)+crown(x,GY-26-5,13)});
+  const cy=GY-TH-CR*.35;
+  g+=trunk(60,TH,TW);
+  if(st>=3)g+=`<path d="M60 ${GY-TH*.55}l-${(CR*.45).toFixed(1)} -${(TH*.2).toFixed(1)}M60 ${GY-TH*.65}l${(CR*.45).toFixed(1)} -${(TH*.22).toFixed(1)}" stroke="${wood}" stroke-width="${Math.max(2,TW*.35)}" stroke-linecap="round" fill="none"/>`;
+  if(st>=4)g+=`<path d="M${60-TW*.5} ${GY}q-${TW*.6} 1 -${TW} 4M${60+TW*.5} ${GY}q${TW*.6} 1 ${TW} 4" stroke="${wood}" stroke-width="2.4" stroke-linecap="round" fill="none"/>`;
+  g+=crown(60,cy,CR);
+  const F=[[-.55,-.1],[.2,-.6],[.6,.05],[-.15,.3],[.4,.5],[-.7,.4],[0,-.1],[.3,-.3]];
+  F.slice(0,Math.min(shares,8)).forEach(d=>{g+=`<circle cx="${(60+d[0]*CR*1.05).toFixed(1)}" cy="${(cy+d[1]*CR*.9).toFixed(1)}" r="3" fill="#F0BC48" stroke="#fff" stroke-width="1" stroke-opacity=".85"/>`});
+ }
+ const arc=pc>0?`<circle cx="60" cy="60" r="${R}" fill="none" stroke="#F0BC48" stroke-width="4" stroke-linecap="round" stroke-dasharray="${(C*Math.min(100,Math.max(3,pc))/100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 60 60)"/>`:'';
+ return `<svg viewBox="0 0 120 120" class="twm-svg" aria-hidden="true" focusable="false"><defs><clipPath id="twmC"><circle cx="60" cy="60" r="47"/></clipPath></defs><circle cx="60" cy="60" r="${R}" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="4"/>${arc}<circle cx="60" cy="60" r="47" fill="#fff" fill-opacity=".07"/><g clip-path="url(#twmC)">${g}</g></svg>`;
+}
 function cmTwinCard(D){
- /* Homescreen My Twin card: one calm card - picture, stage, progress, one line of guidance. */
+ /* Homescreen My Twin card: stage, progress to the next stage, and the three numbers that grow it. */
  const empty=!D.A.length,c=empty?null:cmCum(D.A,ym(new Date())),st=empty?0:cmStage(c.gp),nx=CM_ST[st+1],
   pc=empty?0:nx?Math.round((c.gp-CM_ST[st][0])*100/(nx[0]-CM_ST[st][0])):100,
-  name=empty?'Your journey starts here':CM_ST[st][1],
-  cap=empty?'Your Twin starts growing once your first entry is approved.':nx?`${nx[0]-c.gp} more points to become a ${nx[1].toLowerCase()}`:'Fully grown';
- return `<button type="button" class="tm" onclick="goTab('twin')" aria-label="My Twin: ${esc(name)}. ${esc(cap)} Open my journey"><span class="tm-pic">${cmTree(st,empty?0:c.shares)}</span><span class="tm-body"><small class="tm-eye">MY TWIN</small><b class="tm-name${empty?' sm':''}">${esc(name)}</b>${empty?'':`<span class="tm-bar" aria-hidden="true"><i style="width:${Math.max(4,pc)}%"></i></span>`}<span class="tm-cap">${esc(cap)}</span></span></button>`;
+  name=empty?'Your Twin is waiting':CM_ST[st][1],
+  cap=empty?'It starts growing once your first entry is approved.':nx?`${nx[0]-c.gp} ${nx[0]-c.gp===1?'point':'points'} to ${nx[1].toLowerCase()}.`:'Fully grown. Keep it thriving.',
+  steps=CM_ST.map((x,j)=>`<i class="${j<st?'d':j===st?'c':''}"></i>`).join(''),
+  stats=empty?'':`<span class="twm-stats"><span><b>${c.gp}</b><small>Growth points</small></span><span><b>${c.shares}</b><small>Shares held</small></span><span><b>${c.svM}</b><small>Months saving</small></span></span>`;
+ return `<button type="button" class="twm" onclick="goTab('twin')" aria-label="My Twin, stage ${st+1} of ${CM_ST.length}: ${esc(name)}. ${esc(cap)} Open my journey"><span class="twm-head"><b>My Twin</b><span class="twm-view">View journey<i aria-hidden="true">›</i></span></span><span class="twm-hero"><span class="twm-text"><b class="twm-name">${esc(name)}</b><span class="twm-steps" aria-hidden="true">${steps}</span><span class="twm-cap">${esc(cap)}</span></span><span class="twm-mark">${cmTwinMark(st,empty?0:c.shares,pc)}</span></span>${stats}</button>`;
 }
 
 /* ---------- Reflections: reactions, comments, replies ---------- */
