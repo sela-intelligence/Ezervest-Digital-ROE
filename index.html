@@ -59,7 +59,7 @@ canvas{width:100%;height:180px;border:1.5px dashed #9aaac3;border-radius:11px;ba
   <div class="completion-top"><div class="success-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.2 4.2L19.5 6.8"/></svg></div><div><div class="completion-kicker">SUBMISSION CONFIRMED</div><h2 id="completionTitle">Thank you — your ROE is submitted</h2><p class="completion-lead">Ezervest has received your signed ROE. No further submission is required.</p></div></div>
   <div class="receipt-panel"><div class="receipt-label">SUBMISSION STATUS</div><div class="receipt-status"><span class="status-dot"></span> Received and recorded</div><p id="doneText" class="receipt-copy"></p></div>
   <div class="completion-section"><h3>Next steps</h3><div class="next-step"><span class="step-number">01</span><div><b>Keep your membership details up to date</b><p>If any information in your submission needs correction, contact the Ezervest Secretary.</p></div></div><div class="next-step"><span class="step-number">02</span><div><b>Continue to your member space</b><p>Visit the Member Portal for your Ezervest membership information and updates.</p></div></div></div>
-  <div class="completion-actions"><a class="portal-cta" href="portal.html">Open the Member Portal <span aria-hidden="true">→</span></a><p class="secure-note"><span aria-hidden="true">▣</span> Your signed ROE is retained as an Ezervest membership record.</p></div>
+  <div class="completion-actions"><a class="portal-cta" href="portal.html">Open the Member Portal</a><p class="secure-note"><span aria-hidden="true">▣</span> Your signed ROE is retained as an Ezervest membership record.</p></div>
   <div class="completion-footer">EZERVEST <span>•</span> BUILDING GENERATIONAL WEALTH</div>
 </section>
 <section class="card" id="adminCard" hidden><h2>Administrator — ROE submissions</h2><p class="sub">Restricted to the verified administrator account.</p><div class="actions" style="margin-top:0"><button class="secondary" id="refreshAdmin" type="button">Refresh records</button></div><div id="adminStatus" class="small"></div>
@@ -132,7 +132,7 @@ canvas{width:100%;height:180px;border:1.5px dashed #9aaac3;border-radius:11px;ba
 <div class="grid"><div class="field"><label>Date (EAT)</label><input id="date" readonly></div><div class="field"><label>Time (EAT)</label><input id="time" readonly></div></div>
 <div class="actions"><button class="primary" type="submit" id="submitBtn">Submit signed ROE</button><button class="secondary" type="button" onclick="window.print()">Print / Save a copy</button></div><div id="status" class="status"></div></section>
 
-<div class="nav"><button type="button" class="secondary" id="backBtn">← Back</button><button type="button" class="primary" id="nextBtn">Next →</button></div>
+<div class="nav"><button type="button" class="primary" id="nextBtn">Continue</button></div>
 <div id="navStatus" class="status"></div>
 </form>
 <footer>Ezervest • Building Generational Wealth<br>READ. ATTEND. SAVE. INVEST. GROW.</footer></main>
@@ -152,7 +152,7 @@ function friendly(e){return ({'auth/email-already-in-use':'This email already ha
 const pages=[...document.querySelectorAll('.page')];let cur=0;
 function go(i){cur=Math.max(0,Math.min(pages.length-1,i));pages.forEach((p,k)=>p.classList.toggle('on',k===cur));
 $('stepLabel').textContent='Step '+(cur+1)+' of '+pages.length+' — '+pages[cur].dataset.t;$('bar').style.width=((cur+1)/pages.length*100)+'%';
-$('backBtn').style.visibility=cur?'visible':'hidden';$('nextBtn').style.display=cur===pages.length-1?'none':'';$('navStatus').className='status';
+$('nextBtn').style.display=cur===pages.length-1?'none':'';$('navStatus').className='status';
 if(cur===pages.length-1)clock();window.scrollTo({top:$('form').offsetTop-10,behavior:'smooth'})}
 /* Native back/forward buttons move between the form pages */
 (function(){const base=go;let fromPop=false;history.replaceState({roe:0},'');try{history.scrollRestoration='manual'}catch(e){}
@@ -160,7 +160,6 @@ const label=()=>{document.title='Step '+(cur+1)+' of '+pages.length+' - '+pages[
 const focusStep=()=>{const h=pages[cur].querySelector('h2');if(h){h.setAttribute('tabindex','-1');try{h.focus({preventScroll:true})}catch(e){}}};
 go=function(i){const prev=cur;base(i);label();if(cur!==prev)focusStep();if(!fromPop&&cur!==prev){try{history.pushState({roe:cur},'')}catch(e){}}};
 window.addEventListener('popstate',function(e){if(!e.state||typeof e.state.roe!=='number')return;fromPop=true;try{base(e.state.roe);label();focusStep()}finally{fromPop=false}});label();})();
-$('backBtn').onclick=()=>{if(history.state&&history.state.roe>0)history.back();else go(cur-1)};
 $('nextBtn').onclick=()=>{for(const el of pages[cur].querySelectorAll('input,select')){if(!el.checkValidity()){el.reportValidity();return}}
 if(pages[cur].querySelector('[name="agreement"]')&&((_o)=>_o==null?void 0:_o.value)(document.querySelector('input[name="agreement"]:checked'))!=='YES'){msg('navStatus','You must select YES to continue. A NO response cannot be submitted as an accepted ROE.');return}go(cur+1)};
 
