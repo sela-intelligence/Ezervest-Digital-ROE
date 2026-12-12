@@ -2259,3 +2259,13 @@ body:has(#app .portal-layout){background:var(--mv-bg)!important;font-family:-app
 button.danger{background:#fde8e5;color:#852b20;border:1px solid #f3c4bd;margin-left:6px}
 button.danger:hover{background:#f9d3cd}
 @media print{.no-print{display:none!important}}
+
+/* ===== Resume and Professional Development action buttons ===== */
+#app .pd-acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%}
+#app .pd-acts>.pri,#app .pd-acts>:only-child{grid-column:1/-1}
+#app .pd-acts>.mv-btn{width:100%;margin:0}
+#app .pd-acts:empty{display:none}
+#app .pd .pd-bar .pd-back{margin-right:auto}
+#app .pd .pd-bar .pd-bar-t{order:2}
+#app .pd .pd-bar .pd-bar-a{order:3;margin:0;width:100%;flex:0 0 100%}
+@media(min-width:641px){#app .pd-acts{display:flex;flex-wrap:wrap}#app .pd-acts>.mv-btn{width:auto}}
