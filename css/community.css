@@ -419,3 +419,69 @@
 #app .tm-cap{display:block;font-size:13px;line-height:1.4;color:#5A6885}
 #app .tm-go{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#F3F6FB;color:#0B2A6F;font-size:22px;line-height:1}
 @media (max-width:360px){#app .tm-pic{flex-basis:80px;width:80px}}
+/* ---------- Financial Literacy page (Community > Financial Literacy) ---------- */
+#app .cx .lt-sec{margin:0 0 22px}
+#app .cx .lt-sec .cx-grp em{font-style:normal;font-size:11px;font-weight:700;letter-spacing:0;margin-left:8px;padding:2px 8px;border-radius:999px;background:var(--ez-gold-100,#FBF0D3);color:var(--ez-gold-700,#8A5F0E);vertical-align:2px}
+#app .cx .lt-card{position:relative;display:flex;gap:14px;align-items:flex-start;background:#fff;border:1px solid var(--ez-line,#E1E9F7);border-radius:18px;padding:18px 16px 16px;margin:0 0 12px;box-shadow:var(--ez-shadow,0 10px 28px rgba(6,43,114,.07));overflow:hidden}
+#app .cx .lt-card:not(.lt-past):before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(180deg,#0D3990,#E0A830)}
+#app .cx .lt-date{flex:none;width:58px;border-radius:13px;overflow:hidden;text-align:center;background:var(--ez-navy-50,#F3F6FD);border:1px solid var(--ez-navy-200,#C9D6F2)}
+#app .cx .lt-date i{display:block;font-style:normal;background:var(--ez-grad-blue);color:#fff;font-size:10px;font-weight:700;letter-spacing:.14em;padding:4px 0}
+#app .cx .lt-date b{display:block;font-size:24px;line-height:1;color:var(--ez-navy-800,#062B72);padding:7px 0 8px;font-weight:700}
+#app .cx .lt-body{flex:1;min-width:0;text-align:left}
+#app .cx .lt-body h4{margin:0 0 6px;font-size:17px;line-height:1.25;color:var(--ez-navy-800,#062B72);font-weight:700}
+#app .cx .lt-meta{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--ez-muted,#56688A)}
+#app .cx .lt-meta span{display:inline-flex;align-items:center;gap:6px}
+#app .cx .lt-meta svg{width:14px;height:14px;fill:none;stroke:var(--ez-gold-600,#C89021);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#app .cx .lt-topic{margin:10px 0 0;padding:10px 12px;background:var(--ez-gold-50,#FEF8E8);border-left:3px solid var(--ez-gold-500,#E0A830);border-radius:0 10px 10px 0;font-size:14px;line-height:1.5;color:var(--ez-text,#1D2C4D)}
+#app .cx .lt-btn{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:11px 18px;border-radius:12px;background:var(--ez-grad-blue);color:#fff!important;text-decoration:none;font-weight:700;font-size:14px;box-shadow:0 8px 18px rgba(6,43,114,.24)}
+#app .cx .lt-btn span{color:var(--ez-gold-300,#F3CB6A)}
+#app .cx .lt-past{display:block;padding:0}
+#app .cx .lt-head{display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;border:0;background:transparent;cursor:pointer;text-align:left;color:inherit;font:inherit}
+#app .cx .lt-head .lt-date{width:50px}
+#app .cx .lt-head .lt-date b{font-size:20px;padding:5px 0 6px}
+#app .cx .lt-head .lt-body h4{margin:0 0 2px;font-size:15.5px}
+#app .cx .lt-sub{display:block;font-size:12.5px;color:var(--ez-muted,#56688A)}
+#app .cx .lt-tag{flex:none;font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px;background:var(--ez-navy-50,#F3F6FD);color:var(--ez-muted,#56688A);border:1px solid var(--ez-line,#E1E9F7)}
+#app .cx .lt-tag.y{background:var(--ez-gold-100,#FBF0D3);color:var(--ez-gold-700,#8A5F0E);border-color:var(--ez-gold-300,#F3CB6A)}
+#app .cx .lt-chev{flex:none;font-size:22px;color:var(--ez-navy-500,#1B4DB3);transition:transform .18s}
+#app .cx .lt-past.on .lt-chev{transform:rotate(90deg)}
+#app .cx .lt-past.on{border-color:var(--ez-navy-200,#C9D6F2)}
+#app .cx .lt-notes{padding:2px 16px 18px;border-top:1px solid var(--ez-line,#E1E9F7);margin-top:0}
+#app .cx .lt-notes h5{margin:16px 0 8px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ez-gold-700,#8A5F0E)}
+#app .cx .lt-text{white-space:pre-wrap;font-size:14.5px;line-height:1.65;color:var(--ez-text,#1D2C4D)}
+#app .cx .lt-empty{margin:14px 0 0;font-size:14px;color:var(--ez-muted,#56688A)}
+#app .cx .lt-none{display:grid;gap:4px;text-align:center;padding:24px 18px;border:1.5px dashed var(--ez-navy-200,#C9D6F2);border-radius:18px;background:var(--ez-navy-50,#F3F6FD);color:var(--ez-muted,#56688A);font-size:14px}
+#app .cx .lt-none b{font-size:16px;color:var(--ez-navy-800,#062B72)}
+#app .cx .lt-err{padding:12px 14px;border-radius:12px;background:var(--mv-warnbg,#FBECE6);color:var(--mv-warn,#A8431F);font-weight:600;font-size:14px}
+
+/* ---------- Financial Literacy page: v2 (hero stats, tabs, featured session) ---------- */
+#app .cx .lt-hero{padding:22px 20px 22px}
+#app .cx .lt-hero:before{content:"";position:absolute;right:-70px;top:-90px;width:230px;height:230px;border-radius:50%;border:30px solid rgba(255,255,255,.06);pointer-events:none}
+#app .cx .lt-eyebrow{display:inline-block;margin-bottom:8px;padding:4px 10px;border-radius:999px;border:1px solid rgba(240,188,72,.45);background:rgba(240,188,72,.14);color:var(--ez-gold-300,#F3CB6A);font-size:10.5px;font-weight:700;letter-spacing:.16em}
+#app .cx .lt-hero h2{font-size:26px}
+#app .cx .lt-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+#app .cx .lt-stats div{padding:10px 6px;border-radius:14px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);text-align:center}
+#app .cx .lt-stats b{display:block;font-size:22px;line-height:1.1;color:#fff}
+#app .cx .lt-stats span{display:block;margin-top:2px;font-size:11px;font-weight:600;letter-spacing:.06em;color:var(--ez-navy-200,#C9D6F2)}
+#app .cx .lt-tabs{display:flex;gap:4px;padding:5px;margin:0 0 16px;background:var(--ez-navy-50,#F3F6FD);border:1px solid var(--ez-line,#E1E9F7);border-radius:14px}
+#app .cx .lt-tabs .lt-t{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;border:0;background:transparent;border-radius:10px;padding:11px 8px;font:inherit;font-size:13.5px;font-weight:600;color:var(--ez-muted,#56688A);cursor:pointer;transition:all .16s}
+#app .cx .lt-tabs .lt-t em{font-style:normal;font-size:11px;font-weight:700;min-width:20px;padding:1px 6px;border-radius:999px;background:var(--ez-line,#E1E9F7);color:var(--ez-navy-800,#062B72)}
+#app .cx .lt-tabs .lt-t.on{background:#fff;color:var(--ez-navy-800,#062B72);font-weight:700;box-shadow:var(--ez-shadow-sm,0 2px 8px rgba(6,43,114,.08))}
+#app .cx .lt-tabs .lt-t.on em{background:var(--ez-gold-100,#FBF0D3);color:var(--ez-gold-700,#8A5F0E)}
+#app .cx .lt-feat{position:relative;overflow:hidden;margin:0 0 20px;padding:22px 20px 20px;border-radius:22px;color:#fff;background:var(--ez-grad-blue);box-shadow:0 14px 32px rgba(6,43,114,.26)}
+#app .cx .lt-feat:after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--ez-grad-gold)}
+#app .cx .lt-pill{display:inline-block;padding:5px 11px;border-radius:999px;background:var(--ez-grad-gold);color:#3A2A05;font-size:10.5px;font-weight:800;letter-spacing:.12em}
+#app .cx .lt-feat h4{margin:12px 0 8px;font-size:22px;line-height:1.2;color:#fff;font-weight:700}
+#app .cx .lt-feat .lt-meta{color:var(--ez-navy-200,#C9D6F2);font-size:13.5px;gap:6px 16px}
+#app .cx .lt-feat .lt-meta svg{stroke:var(--ez-gold-300,#F3CB6A)}
+#app .cx .lt-ftopic{margin:14px 0 0;padding-left:12px;border-left:3px solid var(--ez-gold-400,#F0BC48);font-size:14.5px;line-height:1.55;color:#E7EEFB}
+#app .cx .lt-btn.gold{background:var(--ez-grad-gold);color:#3A2A05!important;box-shadow:0 10px 22px rgba(0,0,0,.25)}
+#app .cx .lt-btn.gold span{color:#3A2A05}
+#app .cx .lt-in{display:inline-block;margin:0 0 6px;padding:2px 9px;border-radius:999px;background:var(--ez-gold-100,#FBF0D3);color:var(--ez-gold-700,#8A5F0E);font-size:11px;font-weight:700}
+#app .cx .lt-pv{display:block;margin-top:5px;font-size:13px;line-height:1.45;color:var(--ez-text,#1D2C4D);opacity:.8}
+#app .cx .lt-head{align-items:flex-start}
+#app .cx .lt-chev{align-self:center}
+@media(min-width:760px){#app .cx .lt-feat{padding:28px 28px 26px}#app .cx .lt-feat h4{font-size:26px}}
+#app .cx .lt-tabs .lt-t{cursor:pointer;user-select:none}
+#app .cx .lt-head{cursor:pointer;box-sizing:border-box;padding:16px}
+#app .cx .lt-head:focus-visible,#app .cx .lt-tabs .lt-t:focus-visible{outline:3px solid var(--ez-gold-500,#E0A830);outline-offset:2px}
