@@ -678,3 +678,19 @@
 #app .vc .cc-bubbles .cc-b.me:not(.cont)::before{background:#0D3990}
 #app .cc-th>span:last-child{flex:1;min-width:0}
 @media(prefers-color-scheme:dark){#app .vc .cc-bubbles .cc-b:not(.me){background:#1D2F57}#app .vc .cc-bubbles .cc-b:not(.me):not(.cont)::before{background:#1D2F57}}
+
+/* ===== Messages icon in the top bar ===== */
+#app#app .top-msg{position:relative;appearance:none;flex:none;display:grid;place-items:center;width:42px;height:42px;min-height:42px;padding:0;border:1px solid #DCE5F5;border-radius:12px;background:#fff;color:#0D3990;cursor:pointer}
+#app#app .top-msg:active{background:#F1F5FC}
+#app#app .top-msg .ez-nb{position:absolute;top:-5px;right:-5px;left:auto;box-sizing:border-box;min-width:18px;height:18px;padding:0 4px;border:2px solid #fff;border-radius:99px;background:#E0A830;color:#062B72!important;font-size:10.5px;line-height:14px;font-weight:800}
+@media(max-width:420px){
+ #app#app .portal-topbar{padding-left:10px!important;padding-right:10px!important;gap:6px!important}
+ #app#app .portal-brand{gap:7px}
+ #app#app .portal-brand img{width:34px!important;height:34px!important}
+ #app#app .portal-brand-copy b{font-size:14px!important;letter-spacing:.07em!important}
+ #app#app .portal-brand-copy small{font-size:8.5px!important;letter-spacing:.15em!important}
+ #app#app .header-actions{gap:6px!important}
+ #app#app .header-actions .signout{padding:0 9px!important;font-size:12.5px!important}
+ #app#app .header-actions .menu-toggle{width:40px;padding:0!important}
+ #app#app .top-msg{width:40px;height:40px;min-height:40px}
+}
