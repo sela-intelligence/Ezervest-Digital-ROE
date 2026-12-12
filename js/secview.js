@@ -5,7 +5,7 @@
 function secQuery(n){
  const g=c=>db.collection(c),sec=['secretary','admin'].includes(me.role);
  if(n==='events')return g('events').orderBy('start');
- if(n==='anns')return g('announcements').orderBy('createdAt','desc').limit(5);
+ if(n==='anns')return g('announcements').orderBy('createdAt','desc').limit(10);
  if(n==='minutes')return g('minutes').orderBy('createdAt','desc').limit(200);
  if(n==='agendas')return sec?g('agendas').orderBy('createdAt','desc').limit(100):g('agendas').where('status','==','published');
  if(n==='resolutions')return g('resolutions').orderBy('date','desc').limit(200);

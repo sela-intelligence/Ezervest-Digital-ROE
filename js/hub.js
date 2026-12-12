@@ -110,6 +110,7 @@ function adminHub(){
    ['adminMembers','♙','Members',d.act.length+' active','Participation and member tools',d.un.length?d.un.length+' no saving':''],
    ['adminGovern','▣','Governance',d.docsDone+'/'+DOCS.length+' confirmed','Confirmations and formal reviews',d.openRev?d.openRev+' open':''],
    ['adminCerts','▧','Certificates & exports',validCerts+' valid','Issue, revoke and export records',''],
+   ['adminNotices','✦','Announcements',anns.length+' recent','Post notices to every member\'s home page',''],
    ['off','✓','Approvals & notices',queue.length+' waiting','Review submitted records',queue.length?'Review':''],
    ['cioInv','◈','Investments',investments.length+' records','Register and reporting','']]});
 }
