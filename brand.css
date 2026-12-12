@@ -674,3 +674,19 @@ body.workspace-drawer-open{overflow:hidden}
 #app a.menu-page-item{color:inherit;text-align:left;box-sizing:border-box}
 .ez-sr-only{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 #app .portal-content:focus{outline:none}
+
+/* =========================================================
+   FRESH NAVY CARDS — NowPay hub and "Your next step" share one
+   navy surface. Same Ezervest navy, cleaner finish: no glow
+   blobs or rings, a crisp top highlight and the gold logo tab.
+   ========================================================= */
+:root{--ez-card-navy:linear-gradient(135deg,#041A4B 0%,#062B72 58%,#0D3990 100%)}
+#app .mv-next,#app .np-hub.np-hub{
+  background:var(--ez-card-navy)!important;
+  border:0!important;border-radius:20px!important;color:#fff!important;
+  box-shadow:0 1px 0 rgba(255,255,255,.14) inset,0 14px 32px rgba(6,43,114,.24)!important}
+#app .mv-next:before{display:none!important}
+#app .np-hub.np-hub::after{
+  content:"";position:absolute;pointer-events:none;z-index:1;left:26px;top:0;right:auto;bottom:auto;
+  width:58px;height:4px;border:0;border-radius:0 0 5px 5px;background:var(--ez-grad-gold);box-shadow:0 2px 10px rgba(224,168,48,.55)}
+#app .np-hub.np-hub:hover{box-shadow:0 1px 0 rgba(255,255,255,.14) inset,0 18px 38px rgba(6,43,114,.3)!important}
