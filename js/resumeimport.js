@@ -1,5 +1,6 @@
-/* Import an existing PDF resume: read it on the member's own device, sort it into sections,
-   and open the resume form for checking. Nothing is saved until the member taps Save. */
+/* Import an existing resume in ANY format (PDF, Word, photo or scan, text...): js/resumeread.js turns the file into lines of text,
+   this file sorts the lines into resume sections and opens the resume form for checking. It all runs on the member's own device.
+   Nothing is saved until the member taps Save. */
 const RIMP_LIB='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
 let pdDraft=null,pdImportNote='';
 const rimpStyle=new Map(); /* line text -> font and size, used to spot headings we don't know by name */
@@ -33,15 +34,15 @@ function rimpPage(items,width){
 
 /* ---- 2. lines -> resume fields ---- */
 const RIMP_HEADS=[
- ['summary',/^(professional |career |personal |executive )?(summary|profile|objective|statement)$|^about( me)?$/],
- ['experience',/^((work|professional|employment|relevant|career|working) )?(experience|history)$|^employment$|^work experience and internships$|^internships?$|^volunteer(ing)?( experience)?$/],
- ['education',/^(education|academic)( (background|history|qualifications?|and training))?$|^qualifications?$|^academics$/],
- ['certifications',/^(certifications?|certificates?|training|courses|professional (qualifications|development|training|certifications?)|licen[cs]es)( (and|&) (training|courses|certifications?|licen[cs]es|workshops))?$|^trainings?( (and|&) workshops)?$/],
- ['languages',/^(languages?( (spoken|known|proficiency|skills))?|language (skills|proficiency))$/],
- ['skills',/^((key|core|technical|professional|computer|soft) )?(skills|competenc(ies|es)|strengths)( (and|&) (abilities|competencies|languages))?$/],
- ['referees',/^(referees?|references?)$/],
- ['contact',/^(contact( (details|information|me))?|personal (details|information|data)|bio ?data)$/],
- ['other',/^(hobbies|interests|hobbies (and|&) interests|projects|awards|achievements|publications|memberships?|affiliations|declaration|leadership( experience)?|activities)( (and|&) \w+)?$/]];
+ ['summary',/^(professional |career |personal |executive |profile )?(summary|profile|objective|statement|overview)$|^about( me)?$|^career objectives?$|^(a )?brief (profile|introduction)$|^who i am$|^profil(e professionnel)?$|^resume$|^resumen( profesional)?$|^perfil( profesional)?$|^objetivo( profesional)?$|^sobre mim$|^objectif( professionnel)?$/],
+ ['experience',/^((work|professional|employment|relevant|career|working) )?(experience|history)$|^employment$|^work experience and internships$|^internships?$|^volunteer(ing)?( experience)?$|^(professional|career|work|employment) (background|record)$|^(work|employment) (and|&) \w+$|^experience professionnelle$|^parcours professionnel$|^experiences? professionnelles?$|^experiencia( laboral| profesional)?$|^experiencia profissional$|^historial (laboral|profesional)$/],
+ ['education',/^(education|academic)( (background|history|qualifications?|and training|record))?$|^qualifications?$|^academics$|^education (and|&) (training|qualifications?|certifications?)$|^(educational|academic) (background|qualifications?|profile)$|^formation(s)?( academique| et diplomes)?$|^etudes( et formations?)?$|^diplomes$|^educacion$|^formacion( academica)?$|^estudios$|^formacao( academica)?$|^educacao$/],
+ ['certifications',/^(certifications?|certificates?|training|courses|professional (qualifications|development|training|certifications?)|licen[cs]es)( (and|&) (training|courses|certifications?|licen[cs]es|workshops))?$|^trainings?( (and|&) workshops)?$|^(courses|workshops|seminars)( (and|&) \w+)?$|^certificats?$|^certificaciones$|^cursos$/],
+ ['languages',/^(languages?( (spoken|known|proficiency|skills))?|language (skills|proficiency))$|^langues?$|^idiomas?$|^sprachen$/],
+ ['skills',/^((key|core|technical|professional|computer|soft|relevant|personal|additional|other) )?(skills|competenc(ies|es)|strengths|abilities|proficienc(y|ies))( (and|&) (abilities|competencies|languages|expertise|tools|strengths|attributes))?$|^(areas? of )?expertise$|^technical proficienc(y|ies)$|^tools( (and|&) technologies)?$|^technologies$|^skills? (summary|set)$|^competences$|^competences cles$|^competencias( clave)?$|^habilidades$|^aptitudes$|^habilidades (tecnicas|y competencias)$/],
+ ['referees',/^(referees?|references?|professional references?|character references?)$|^references? (available )?on request$|^referencias?$|^references? professionnelles?$|^refer[eê]ncias$/],
+ ['contact',/^(contact( (details|information|info|me))?|personal (details|information|data|particulars|profile)|bio ?data|particulars|get in touch)$|^coordonnees$|^datos personales$|^contacto$|^dados pessoais$/],
+ ['other',/^(hobbies|interests|hobbies (and|&) interests|projects|awards|achievements|publications|memberships?|affiliations|declaration|leadership( experience)?|activities|key achievements|honou?rs( (and|&) awards)?|community( service| involvement)?|extracurricular( activities)?|volunteer work|centres? d interet|loisirs|intereses|aficiones|interesses)( (and|&) \w+)?$/]];
 const RIMP_EMAIL=/[\w.+-]+@[\w-]+(\.[\w-]+)+/,RIMP_PHONE=/(\+?\(?\d[\d ()\-.]{7,}\d)/,RIMP_LINK=/(https?:\/\/\S+|www\.\S+|linkedin\.com\/\S+|github\.com\/\S+)/i;
 const RIMP_MON='(?:(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\.?,? *|\\d{1,2}[\\/.])?';
 const RIMP_DATE=new RegExp('\\(?\\b'+RIMP_MON+'(?:19|20)\\d\\d(?:\\s*(?:-|–|—|to|until)\\s*(?:'+RIMP_MON+'(?:19|20)\\d\\d|present|current|date|now|today|to date))?\\b\\)?','i');
@@ -51,7 +52,7 @@ const rimpClean=l=>l.replace(RIMP_BULLET,'').replace(/\t/g,' ').trim();
 function rimpHeading(line){
  let s=line.replace(/\t/g,' ').trim();if(s.length>60)return null;
  if(/^(\S ){3,}\S/.test(s))s=s.replace(/ {2,}/g,'|').replace(/ /g,'').replace(/\|/g,' ');
- s=s.toLowerCase().replace(/^[^a-z]+|[^a-z]+$/g,'').replace(/\s+/g,' ');
+ s=s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/['’]/g,' ').replace(/^[^a-z]+|[^a-z]+$/g,'').replace(/\s+/g,' ');
  const h=RIMP_HEADS.find(h=>h[1].test(s)||(h[0]!=='other'&&h[1].test(s.replace(/ /g,''))));return h?{key:h[0],title:s}:null;
 }
 /* join lines that the PDF wrapped */
@@ -66,7 +67,7 @@ function rimpEntries(lines){
   const rest=split(lines[d.i].replace(d.m,'\t'));let parts=rest.slice(),start=d.i,end=d.i+1;
   if(!rest.length){while(start-1>=floor&&d.i-start<2&&short(start-1))start--;parts=lines.slice(start,d.i).flatMap(split);
    while(parts.length<2&&end<d.i+3&&short(end)&&!(parts.length&&RIMP_DATE.test(lines[end+1]||'')))parts.push(...split(lines[end++]))}
-  else if(rest.length<2){if(short(end)&&!RIMP_DATE.test(lines[end+1]||''))parts.push(...split(lines[end++]));else if(start-1>=floor&&short(start-1)){start--;parts=split(lines[start]).concat(rest)}}
+  else if(rest.length<2&&!/^[^,\d]{3,70},\s+\S/.test(rest[0]||'')){if(short(end)&&!RIMP_DATE.test(lines[end+1]||''))parts.push(...split(lines[end++]));else if(start-1>=floor&&short(start-1)){start--;parts=split(lines[start]).concat(rest)}}
   floor=end;return{start,end,parts,period:d.m.replace(/[()]/g,'').trim()};
  });
  if(found.length&&found[0].start>0)found[0].lead=lines.slice(0,found[0].start);
@@ -75,13 +76,14 @@ function rimpEntries(lines){
 function rimpExperience(lines){
  let e=rimpEntries(lines);
  if(!e.length&&lines.length)e=[{parts:[rimpClean(lines[0])],period:'',body:lines.slice(1)}];
+ e.forEach(x=>{if(x.parts.length===1){const m=x.parts[0].match(/^(.{3,70}?),\s+(.{3,})$/);if(m&&!/\d/.test(m[1]))x.parts=[m[1],m[2]]}});
  return e.map(x=>({title:rimpCut(x.parts[0],100),org:rimpCut(x.parts.slice(1).join(', '),100),period:rimpCut(x.period,40),details:rimpCut(rimpJoin(x.body).map(rimpClean).filter(Boolean).join('\n'),1500)})).filter(x=>x.title||x.org).slice(0,15);
 }
 function rimpEducation(lines){
  const school=/universit|school|college|institute|academy|polytechnic|seminary/i;
  let e=rimpEntries(lines);
  if(!e.length){e=[];const l=lines.map(rimpClean);for(let i=0;i<l.length;i+=2)e.push({parts:l.slice(i,i+2),period:'',body:[]})}
- return e.map(x=>{const p=x.parts.concat(x.body.map(rimpClean).filter(s=>s.length<=80)),s=p.find(v=>school.test(v))||'',q=p.find(v=>v!==s)||'';return{school:rimpCut(s,120),qualification:rimpCut(q,120),period:rimpCut(x.period,40)}}).filter(x=>x.school||x.qualification).slice(0,10);
+ return e.map(x=>{const p=(x.parts.length===1?x.parts[0].split(/,\s+/):x.parts).concat(x.body.map(rimpClean).filter(s=>s.length<=80)),s=p.find(v=>school.test(v))||'',q=p.find(v=>v!==s)||'';return{school:rimpCut(s,120),qualification:rimpCut(q,120),period:rimpCut(x.period,40)}}).filter(x=>x.school||x.qualification).slice(0,10);
 }
 function rimpReferees(lines){
  const left=[],right=[];lines.forEach(l=>{const p=l.split('\t');left.push(p[0]);if(p[1])right.push(p.slice(1).join(' '))});
@@ -120,14 +122,32 @@ function rimpLanguages(lines){
 }
 function rimpParse(raw){
  const sec={head:[]},skipped=[],extra=[],own=rimpOwnHeads(raw);let cur='head',box=null;
- raw.forEach((line,i)=>{if(/(^|\|\s*)page \d+( of \d+)?$/i.test(line))return;const h=rimpHeading(line);
+ raw.forEach((line,i)=>{if(/(^|\|\s*)page \d+( of \d+)?$/i.test(line))return;let h=rimpHeading(line);
+  /* a heading written in front of its content on one line, e.g. "Skills: Excel, Word, Budgeting" */
+  if(!h){const m=line.match(/^([A-Za-zÀ-ÿ &/']{3,34}?)\s*[:\-–—]\s+(.{2,})$/);const hh=m&&rimpHeading(m[1]);
+   if(hh&&hh.key!=='other'&&hh.key!=='contact'&&!own.has(i)){box=null;cur=hh.key;sec[cur]=sec[cur]||[];sec[cur].push(m[2]);return}}
   if(own.has(i)||(h&&h.key==='other')){box={title:rimpCut(rimpTitle(h?h.title:line.trim()),60),lines:[]};extra.push(box)}
   else if(h){box=null;cur=h.key;sec[cur]=sec[cur]||[];}
   else(box?box.lines:sec[cur]).push(line)});
+ /* no recognisable headings at all (or experience and education never named): sort the dated entries by what they look like */
+ if(!sec.experience&&!sec.education){
+  const SCH=/universit|school|college|institute|academy|polytechnic|seminary|bachelor|master|\bb\.?sc\b|\bm\.?sc\b|\bph\.?d\b|\bdiploma\b|\bdegree\b|\bcertificate in\b|high school|secondary|\bsss?\b|\buace\b|\buce\b|a-level|o-level|\bmba\b/i;
+  const all0=sec.head.filter((l,k)=>k>0&&!/^(tel|phone|mobile|e-?mail|address|dob|date of birth|nationality|gender|marital|linkedin)\b/i.test(l)&&!RIMP_EMAIL.test(l)),
+   first=all0.findIndex(l=>RIMP_DATE.test(l)&&!RIMP_BULLET.test(l)&&l.length<120);
+  if(first>=0){
+   const hasText=all0[first].replace(RIMP_DATE,'').replace(/[\s\t|,–—()-]/g,'').length>3;let keep=0;
+   if(!hasText)while(keep<2&&first-keep-1>=0&&all0[first-keep-1].length<=80&&!RIMP_BULLET.test(all0[first-keep-1])&&!/[.;]$/.test(all0[first-keep-1]))keep++;
+   const body=all0.slice(first-keep),ents=rimpEntries(body);
+   if(ents.length){const ex=[],ed=[];
+    ents.forEach((e,k)=>{const seg=body.slice(k===0?0:e.start,k+1<ents.length?ents[k+1].start:body.length),head=seg.slice(0,3).join(' ');(SCH.test(head)&&!/\b(manager|officer|assistant|engineer|teacher|accountant|director|developer|analyst|supervisor)\b/i.test(seg[0]||'')?ed:ex).push(...seg)});
+    if(ex.length)sec.experience=ex;if(ed.length)sec.education=ed;
+    const used=new Set(ex.concat(ed));sec.head=sec.head.filter(l=>!used.has(l))}
+  }
+ }
  const top=sec.head.concat(sec.contact||[]),all=top.join('\n'),r={};
- const email=(all.match(RIMP_EMAIL)||[''])[0];
- const phone=((all.replace(email,'').match(RIMP_PHONE))||[''])[0];if(phone)r.phone=rimpCut(phone,40);
- const links=all.match(new RegExp(RIMP_LINK.source,'ig'));if(links)r.links=rimpCut(links.join(' '),400);
+ const wide=raw.slice(0,25).join('\n'),email=(all.match(RIMP_EMAIL)||wide.match(RIMP_EMAIL)||[''])[0];
+ const phone=((all.replace(email,'').match(RIMP_PHONE)||wide.replace(email,'').match(RIMP_PHONE))||[''])[0];if(phone)r.phone=rimpCut(phone,40);
+ const links=all.match(new RegExp(RIMP_LINK.source,'ig'))||wide.match(new RegExp(RIMP_LINK.source,'ig'));if(links)r.links=rimpCut(Array.from(new Set(links.filter(l=>!RIMP_EMAIL.test(l)))).join(' '),400);
  const bits=top.flatMap(l=>l.split(/\t|\s*[|•·●♦]\s*/)).map(s=>s.trim()).filter(Boolean);
  const contactish=s=>RIMP_EMAIL.test(s)||RIMP_PHONE.test(s)||RIMP_LINK.test(s)||/^(tel|phone|mobile|e-?mail|dob|date of birth|nationality|gender|marital|religion|curriculum vitae|resume|c\.?v\.?)\b/i.test(s);
  const loc=bits.find(s=>/^(address|location|residence)\s*:/i.test(s))||bits.find(s=>!contactish(s)&&s.length<60&&/^[A-Z][\w .'-]+,\s*[A-Z][\w .'-]+$/.test(s));
@@ -149,26 +169,26 @@ function rimpParse(raw){
 
 /* ---- 3. the upload button ---- */
 function rimpLoadLib(){return window.pdfjsLib?Promise.resolve():new Promise((ok,fail)=>{const s=document.createElement('script');s.src=RIMP_LIB+'pdf.min.js';s.onload=ok;s.onerror=()=>{s.remove();fail(new Error('Connect to the internet and try again.'))};document.head.appendChild(s)})}
-async function rimpReadPdf(file){
+async function rimpReadPdf(src){
  await rimpLoadLib();pdfjsLib.GlobalWorkerOptions.workerSrc=RIMP_LIB+'pdf.worker.min.js';
- const doc=await pdfjsLib.getDocument({data:await file.arrayBuffer(),isEvalSupported:false}).promise,lines=[];
- for(let n=1;n<=Math.min(doc.numPages,8);n++){const page=await doc.getPage(n),tc=await page.getTextContent();
+ const data=src&&src.arrayBuffer?await src.arrayBuffer():(src instanceof ArrayBuffer?src.slice(0):src),doc=await pdfjsLib.getDocument({data,isEvalSupported:false}).promise,lines=[];
+ for(let n=1;n<=Math.min(doc.numPages,10);n++){const page=await doc.getPage(n),tc=await page.getTextContent();
   lines.push(...rimpPage(tc.items.filter(i=>i.str&&i.str.trim()).map(i=>({str:i.str,x:i.transform[4],y:i.transform[5],w:i.width,h:Math.abs(i.transform[3])||i.height||10,font:i.fontName})),page.getViewport({scale:1}).width))}
  return lines;
 }
 async function pdImportResume(input){
  const file=input.files&&input.files[0];input.value='';if(!file)return;
  const msg=t=>{const m=document.getElementById('pdimp');if(m){m.className='msg';m.textContent=t}},uid=U.uid;
- if(file.size>8*1024*1024)return msg('That file is larger than 8 MB. Choose a smaller PDF.');
+ if(file.size>20*1024*1024)return msg('That file is larger than 20 MB. Choose a smaller file.');
  try{msg('Your Digital Twin is reading your resume…');rimpStyle.clear();
-  const lines=await rimpReadPdf(file);
-  if(lines.join('').length<80)return msg('No text found. This PDF looks like a scan or photo. Upload one exported from Word, Google Docs or a CV builder.');
+  const lines=await rimpReadAny(file,msg);
+  if(lines.join('').length<40)return msg('No readable text was found in that file. Try a clearer picture, or a PDF or Word file.');
   const found=rimpParse(lines),keys=Object.keys(found.resume);
-  if(!keys.length)return msg('Could not recognise any resume sections in this PDF. You can fill in the form instead.');
+  if(!keys.length)return msg('Could not recognise any resume sections in that file. You can fill in the form instead.');
   if(!U||U.uid!==uid||!pd)return;
   pdDraft=Object.assign({},pd.resume||{},found.resume);pdEdit=true;
   pdImportNote='Your resume has been sorted into the sections below. Check each one, correct anything out of place, then tap Save resume.'+(found.skipped.length?' Not imported: '+found.skipped.join(', ')+'.':'');
   render();jumpTop();
- }catch(e){msg('Could not read that PDF: '+(e&&e.name==='PasswordException'?'it is password protected.':(e&&e.message)||e))}
+ }catch(e){msg('Could not read that file: '+(e&&e.name==='PasswordException'?'it is password protected.':(e&&e.message)||e))}
 }
-function pdImportCard(){return `<section class="ac-card"><h4 class="pd-h4">Already have a resume?</h4><p class="ac-muted">Upload it as a PDF and your Digital Twin will sort it into sections for you to check.</p><label class="mv-btn" style="display:inline-block;cursor:pointer">Upload PDF resume<input type="file" accept="application/pdf,.pdf" hidden onchange="pdImportResume(this)"></label><div id="pdimp" class="msg" role="status"></div></section>`}
+function pdImportCard(){return `<section class="ac-card"><h4 class="pd-h4">Already have a resume?</h4><p class="ac-muted">Upload it in any format: PDF, Word, a photo or scan, or plain text. Your Digital Twin will sort it into sections for you to check.</p><label class="mv-btn" style="display:inline-block;cursor:pointer">Upload your resume<input type="file" hidden onchange="pdImportResume(this)"></label><div id="pdimp" class="msg" role="status"></div></section>`}
