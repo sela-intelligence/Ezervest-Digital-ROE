@@ -38,16 +38,18 @@ describe('Announcements and the notice board', () => {
     await assertFails(setDoc(doc(admin(), 'announcements', 'x7'), ann('adm1', { title: 'x'.repeat(121) })));
     await assertFails(setDoc(doc(admin(), 'announcements', 'x8'), ann('adm1', { body: 'x'.repeat(1001) })));
   });
-  const url = n => 'https://firebasestorage.googleapis.com/v0/b/demo.appspot.com/o/announcement-photos%2Fadm1%2F' + n + '.jpg?alt=media&token=t';
-  it('administrator can attach up to three photos from announcement-photos/', async () => {
+  const url = n => 'data:image/jpeg;base64,' + 'A'.repeat(1000 + n);
+  it('administrator can attach up to three embedded JPEG photos', async () => {
     await assertSucceeds(setDoc(doc(admin(), 'announcements', 'p1'), ann('adm1', { photos: [url(1)] })));
     await assertSucceeds(setDoc(doc(admin(), 'announcements', 'p2'), ann('adm1', { photos: [url(1), url(2), url(3)] })));
   });
-  it('more than three photos, a non-list, or links to other places are refused', async () => {
+  it('more than three photos, a non-list, an oversized or non-image photo is refused', async () => {
     await assertFails(setDoc(doc(admin(), 'announcements', 'p3'), ann('adm1', { photos: [url(1), url(2), url(3), url(4)] })));
     await assertFails(setDoc(doc(admin(), 'announcements', 'p4'), ann('adm1', { photos: url(1) })));
     await assertFails(setDoc(doc(admin(), 'announcements', 'p5'), ann('adm1', { photos: ['https://evil.example/x.jpg'] })));
     await assertFails(setDoc(doc(admin(), 'announcements', 'p6'), ann('adm1', { photos: [123] })));
+    await assertFails(setDoc(doc(admin(), 'announcements', 'p8'), ann('adm1', { photos: ['data:image/jpeg;base64,' + 'A'.repeat(250001)] })));
+    await assertFails(setDoc(doc(admin(), 'announcements', 'p9'), ann('adm1', { photos: ['data:text/html;base64,AAAA'] })));
   });
   it('a member still cannot post, even with photos', () => assertFails(setDoc(doc(db('mem1'), 'announcements', 'p7'), ann('mem1', { photos: [url(1)] }))));
   it('createdBy must be the signed-in poster', () => assertFails(setDoc(doc(admin(), 'announcements', 'x9'), ann('mem1'))));

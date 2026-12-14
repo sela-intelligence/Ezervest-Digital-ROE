@@ -437,10 +437,10 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
-    // an announcement photo is a download link to a file the portal stored under announcement-photos/ (see storage.rules)
+    // an announcement photo is a small JPEG embedded in the announcement itself (the portal shrinks it to about 140 KB first),
+    // so no file storage is needed. At most 3 per announcement, 250,000 characters each: well inside Firestore's 1 MB document limit.
     function annPhotoOk(u) {
-      return u is string && u.size() <= 700
-        && u.matches('https://firebasestorage\\.googleapis\\.com/v0/b/[^/]+/o/announcement-photos.*');
+      return u is string && u.size() <= 250000 && u.matches('data:image/jpeg;base64,.*');
     }
 
     match /announcements/{id} {
