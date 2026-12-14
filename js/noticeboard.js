@@ -72,7 +72,7 @@ function nbAnnouncements(list){
  (list||[]).forEach(a=>{
   const made=nbDate(a.createdAt),exp=nbDate(a.expiresAt),age=made?(now-made.getTime())/864e5:0,imp=a.kind==='important';
   if(exp?exp.getTime()<now:age>14)return;
-  out.push({id:'ann-'+a.id,kind:a.kind||'news',tone:imp?'important':'news',
+  const ed=nbDate(a.editedAt);out.push({id:'ann-'+a.id+(ed?'-e'+ed.getTime():''),kind:a.kind||'news',tone:imp?'important':'news',
    label:imp?'IMPORTANT':({book:'BOOK OF THE MONTH',meeting:'MEETING'}[a.kind]||'ANNOUNCEMENT'),
    when:made?nbFmt(made):'',title:a.title||'Announcement',body:a.body||'',photos:nbPhotos(a.photos),action:null,
    dismissible:!imp,rank:imp?0:1,t:made?made.getTime():now});
@@ -241,18 +241,40 @@ function nbTemplate(){
  const t=$('nbb');if(!t)return;if(t.value.trim()&&!confirm('Replace the message with the event layout?'))return;
  t.value='Please join us for the meeting.\nDate: \nTime: \nVenue: \nWhat to bring:\n- \n- \nDeadline: ';t.focus();nbPreview();
 }
+/* edit an announcement: it is loaded back into the form above; "Save changes" updates it in place */
+function nbEdit(id){
+ if(me.role!=='admin')return;
+ const a=(NB.all||anns).find(x=>x.id===id);if(!a)return;
+ NB.edit=id;NB.pics=nbPhotos(a.photos).map(u=>({url:u,name:''}));
+ render();
+ setTimeout(()=>{
+  const set=(i,v)=>{const e=$(i);if(e)e.value=v};
+  set('nbk',a.kind||'news');set('nbt',a.title||'');set('nbb',a.body||'');set('nbd','0');
+  nbPicsPaint();nbPreview();
+  const c=$('nbCompose');if(c)c.scrollIntoView({behavior:'smooth',block:'start'});
+ },30);
+}
+function nbCancelEdit(){NB.edit=null;NB.pics=[];render()}
 async function nbPost(){
  try{
   if(me.role!=='admin'&&me.role!=='secretary')throw'Only the administrator can post announcements.';
   const k=$('nbk').value,t=$('nbt').value.trim(),b=$('nbb').value.trim(),days=parseInt($('nbd').value,10)||7;
   if(!t||!b)throw'Enter a title and a message.';if(t.length>120||b.length>1000)throw'Title: 120 characters, message: 1000 characters at most.';
   const btn=$('nbgo');if(btn)btn.disabled=true;
-  const photos=NB.pics.map(p=>p.url),doc={title:t,body:b,kind:k,createdBy:U.uid,createdAt:TS(),expiresAt:firebase.firestore.Timestamp.fromDate(new Date(Date.now()+days*864e5))};
-  if(photos.length)doc.photos=photos;
-  await db.collection('announcements').add(doc);
+  const photos=NB.pics.map(p=>p.url);
+  if(NB.edit){
+   if(me.role!=='admin')throw'Only the administrator can edit announcements.';
+   const upd={title:t,body:b,kind:k,editedAt:TS(),photos:photos.length?photos:firebase.firestore.FieldValue.delete()},keep=$('nbd').value==='0';
+   if(!keep)upd.expiresAt=firebase.firestore.Timestamp.fromDate(new Date(Date.now()+days*864e5));
+   await db.collection('announcements').doc(NB.edit).update(upd);NB.edit=null;
+  }else{
+   const doc={title:t,body:b,kind:k,createdBy:U.uid,createdAt:TS(),expiresAt:firebase.firestore.Timestamp.fromDate(new Date(Date.now()+days*864e5))};
+   if(photos.length)doc.photos=photos;
+   await db.collection('announcements').add(doc);
+  }
   NB.pics=[];
   NB.all=null;NB.id='';await refresh();render();
- }catch(e){const btn=$('nbgo');if(btn){btn.disabled=false;btn.textContent='Post to all members'}note('nbmsg',e&&e.code&&/permission-denied|unauthorized/.test(e.code)?'You are not allowed to post this. Deploy the updated firestore.rules, then try again.':(e&&e.message)||e)}
+ }catch(e){const btn=$('nbgo');if(btn){btn.disabled=false;btn.textContent=NB.edit?'Save changes':'Post to all members'}note('nbmsg',e&&e.code&&/permission-denied|unauthorized/.test(e.code)?'You are not allowed to post this. Deploy the updated firestore.rules, then try again.':(e&&e.message)||e)}
 }
 async function nbRemove(id){
  if(me.role!=='admin')return;if(!confirm('Remove this announcement for every member?'))return;
@@ -266,10 +288,10 @@ function adminNoticesPage(){
  const nLive=list.filter(isLive).length,nImp=list.filter(a=>isLive(a)&&a.kind==='important').length;
  const kindName=k=>k==='important'?'Important':({book:'Book of the month',meeting:'Meeting'}[k]||'News');
  const rows=list.map(a=>{const made=nbDate(a.createdAt),exp=nbDate(a.expiresAt),live=isLive(a);
-  return `<div class="nbx-item"><span class="nbx-ico nbx-${esc(a.kind||'news')}">${nbSvg(a.kind==='important'?'important':(a.kind||'news'))}</span><div class="nbx-text"><b>${esc(a.title)}</b><span class="nbx-meta"><span class="nbx-chip nbx-${esc(a.kind||'news')}">${esc(kindName(a.kind))}</span>${made?nbFmt(made):'just now'}${exp?' · until '+nbFmt(exp):''}${nbPhotos(a.photos).length?' · '+nbPhotos(a.photos).length+' photo'+(nbPhotos(a.photos).length>1?'s':''):''}</span></div><div class="nbx-side"><span class="nbx-status ${live?'live':'ended'}">${live?'Live':'Ended'}</span>${me.role==='admin'?`<button type="button" class="nbx-remove" onclick="nbRemove('${esc(a.id)}')">Remove</button>`:''}</div></div>`}).join('')||'<p class="nbx-empty">No announcements yet. Post your first notice above.</p>';
+  return `<div class="nbx-item"><span class="nbx-ico nbx-${esc(a.kind||'news')}">${nbSvg(a.kind==='important'?'important':(a.kind||'news'))}</span><div class="nbx-text"><b>${esc(a.title)}</b><span class="nbx-meta"><span class="nbx-chip nbx-${esc(a.kind||'news')}">${esc(kindName(a.kind))}</span>${made?nbFmt(made):'just now'}${exp?' · until '+nbFmt(exp):''}${nbDate(a.editedAt)?' · edited':''}${nbPhotos(a.photos).length?' · '+nbPhotos(a.photos).length+' photo'+(nbPhotos(a.photos).length>1?'s':''):''}</span></div><div class="nbx-side"><span class="nbx-status ${live?'live':'ended'}">${live?'Live':'Ended'}</span>${me.role==='admin'?`<button type="button" class="nbx-edit" onclick="nbEdit('${esc(a.id)}')">Edit</button><button type="button" class="nbx-remove" onclick="nbRemove('${esc(a.id)}')">Remove</button>`:''}</div></div>`}).join('')||'<p class="nbx-empty">No announcements yet. Post your first notice above.</p>';
  return `<div class="workspace-page nbx">${workspacePageIntro('COMMUNICATION','Announcements','Post a notice that appears at the top of every member’s home page. Members see one notice at a time, together with their own reminders.')}
 <div class="nbx-stats"><div><b>${nLive}</b><span>Live now</span></div><div><b>${nImp}</b><span>Important</span></div><div><b>${list.length}</b><span>Total posted</span></div></div>
-<section class="workspace-section nbx-compose"><div class="nbx-head"><span class="nbx-step">1</span><div><h3>New announcement</h3><p>Write it, check the preview, then post.</p></div></div>
+<section id="nbCompose" class="workspace-section nbx-compose"><div class="nbx-head"><span class="nbx-step">1</span><div><h3>${NB.edit?'Edit announcement':'New announcement'}</h3><p>${NB.edit?'Change anything, check the preview, then save. Members see the updated version.':'Write it, check the preview, then post.'}</p></div></div>
 <div class="nbx-grid"><label class="s nbx-wide">Type<select id="nbk" onchange="nbPreview()">${NB_KINDS.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join('')}</select></label>
 <label class="s nbx-wide">Title<input id="nbt" maxlength="120" placeholder="Short, clear headline" oninput="nbPreview()"></label>
 <div class="nbx-wide nbx-msg"><label class="s">Message <span id="nbCnt" class="nbx-cnt">0 / 1000</span></label>
@@ -277,9 +299,9 @@ function adminNoticesPage(){
 <label class="s"><textarea id="nbb" rows="7" maxlength="1000" placeholder="Write the message. Use the buttons above to add a heading, bullets, or Date / Time / Venue lines." oninput="nbPreview()"></textarea></label>
 <p class="nbx-hint">Start a line with <b>#</b> for a heading, <b>-</b> for a bullet, or <b>Date:</b> <b>Time:</b> <b>Venue:</b> for event details. Leave a blank line between paragraphs.</p></div>
 <div class="nbx-wide nbx-photos"><label class="s">Photos <span class="nbx-cnt">optional · up to 3</span></label><div id="nbPics" class="nbx-pics">${nbPicsHTML()}</div><p class="nbx-hint">Members see the photos on the right-hand side of the announcement. Photos are resized and compressed automatically.</p></div>
-<label class="s nbx-wide">Keep it visible for<select id="nbd"><option value="1">1 day</option><option value="3">3 days</option><option value="7" selected>7 days</option><option value="14">14 days</option><option value="30">30 days</option></select></label></div>
+<label class="s nbx-wide">Keep it visible for<select id="nbd">${NB.edit?'<option value="0" selected>Keep the current dates</option>':''}<option value="1">1 day</option><option value="3">3 days</option><option value="7"${NB.edit?'':' selected'}>7 days</option><option value="14">14 days</option><option value="30">30 days</option></select></label></div>
 <p class="nbx-prev-label">Preview <span>how members will see it</span></p>
 <section id="nbPrev" class="nb nb-preview"><div class="nb-slide">${nbCard(nbDraft(),0,1,true)}</div></section>
-<button id="nbgo" type="button" class="p w nbx-post" onclick="nbPost()">Post to all members</button><div id="nbmsg" class="msg"></div></section>
+<button id="nbgo" type="button" class="p w nbx-post" onclick="nbPost()">${NB.edit?'Save changes':'Post to all members'}</button>${NB.edit?'<button type="button" class="nbx-cancel" onclick="nbCancelEdit()">Cancel editing</button>':''}<div id="nbmsg" class="msg"></div></section>
 <section class="workspace-section nbx-posted"><div class="nbx-head"><span class="nbx-step">2</span><div><h3>Posted announcements</h3><p>${list.length?nLive+' live · '+(list.length-nLive)+' ended':'Nothing posted yet'}</p></div></div><div class="nbx-list">${rows}</div></section></div>`;
 }
