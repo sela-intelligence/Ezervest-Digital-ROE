@@ -148,12 +148,17 @@ function nbPaint(dir){
 }
 function nbStep(d){if(NB.busy)return;const it=nbItems();if(it.length<2)return;let i=it.findIndex(x=>x.id===NB.id);if(i<0)i=0;NB.id=it[(i+d+it.length)%it.length].id;nbPaint(1)}
 /* full message in a simple sheet */
+function nbNav(d){const it=nbItems(),i=it.findIndex(v=>v.id===NB.id);if(it.length<2||i<0)return;NB.id=it[(i+d+it.length)%it.length].id;nbOpen();try{nbPaint(0)}catch(_){}}
 function nbOpen(){
- const it=nbItems(),x=it.find(v=>v.id===NB.id);if(!x)return;NB.open=1;NB.paused=1;nbClose(1);
+ const it=nbItems(),idx=it.findIndex(v=>v.id===NB.id),x=it[idx];if(!x)return;NB.open=1;NB.paused=1;nbClose(1);
  const m=document.createElement('div');m.id='nbModal';m.className='nb-modal nb-t-'+(x.tone==='important'?'important':(x.kind||'news'));m.onclick=e=>{if(e.target===m)nbClose()};
- const act=x.action?`<button type="button" class="mv-btn gold" onclick="nbClose();goTab('${x.action[1]}')">${esc(x.action[0])}</button>`:'',
-  dis=x.dismissible?`<button type="button" class="mv-btn" onclick="nbDismiss('${esc(x.id)}')">Dismiss</button>`:'';
- m.innerHTML=`<div class="nb-sheet" role="dialog" aria-modal="true" aria-label="${esc(x.title)}"><div class="nb-sh-top"><span class="nb-sh-ico">${nbSvg(x.tone==='important'?'important':x.kind)}</span><div><p class="nb-sh-tag">${esc(x.label)}${x.when?' · '+esc(x.when):''}</p><h3>${esc(x.title)}</h3></div><button type="button" class="nb-sh-x" aria-label="Close" onclick="nbClose()">×</button></div><div class="nb-full">${nbRich(x.body)}</div><div class="nb-sh-act">${act}${dis}<button type="button" class="mv-btn" onclick="nbClose()">Close</button></div></div>`;
+ /* one clear gold action: the notice's own action (Open calendar, View money...) or "Got it"; Dismiss/Close are quiet */
+ const main=x.action?`<button type="button" class="mv-btn gold" onclick="nbClose();goTab('${x.action[1]}')">${esc(x.action[0])}</button>`:`<button type="button" class="mv-btn gold" onclick="nbClose()">Got it</button>`,
+  dis=x.dismissible?`<button type="button" class="mv-btn nb-quiet" onclick="nbDismiss('${esc(x.id)}')">Dismiss</button>`:'',
+  cls=x.action?`<button type="button" class="mv-btn nb-quiet" onclick="nbClose()">Close</button>`:'',
+  arr='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">',
+  nav=it.length>1?`<div class="nb-nav"><button type="button" onclick="nbNav(-1)" aria-label="Previous notice">${arr}<path d="M15 6l-6 6 6 6"/></svg>Previous</button><span>${idx+1} of ${it.length}</span><button type="button" onclick="nbNav(1)" aria-label="Next notice">Next${arr}<path d="M9 6l6 6-6 6"/></svg></button></div>`:'';
+ m.innerHTML=`<div class="nb-sheet" role="dialog" aria-modal="true" aria-label="${esc(x.title)}"><div class="nb-grab" aria-hidden="true"></div><div class="nb-sh-top"><span class="nb-sh-ico">${nbSvg(x.tone==='important'?'important':x.kind)}</span><div><p class="nb-sh-tag"><span class="nb-chip">${esc(x.label)}</span>${x.when?'<span>'+esc(x.when)+'</span>':''}</p><h3>${esc(x.title)}</h3></div><button type="button" class="nb-sh-x" aria-label="Close" onclick="nbClose()">×</button></div><div class="nb-full">${nbRich(x.body)}</div>${nav}<div class="nb-sh-act">${main}${cls}${dis}</div></div>`;
  document.body.appendChild(m);document.addEventListener('keydown',nbEsc);
 }
 function nbEsc(e){if(e.key==='Escape')nbClose()}
