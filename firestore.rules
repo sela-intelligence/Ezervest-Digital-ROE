@@ -437,11 +437,22 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
+    // an announcement photo is a download link to a file the portal stored under announcement-photos/ (see storage.rules)
+    function annPhotoOk(u) {
+      return u is string && u.size() <= 700
+        && u.matches('https://firebasestorage\\.googleapis\\.com/v0/b/[^/]+/o/announcement-photos.*');
+    }
+
     match /announcements/{id} {
       allow read: if active() || isAdmin();
       allow create: if (isAdmin() || (active() && role() == 'secretary'))
-        && request.resource.data.keys().hasOnly(['title', 'body', 'kind', 'createdBy', 'createdAt', 'expiresAt'])
+        && request.resource.data.keys().hasOnly(['title', 'body', 'kind', 'createdBy', 'createdAt', 'expiresAt', 'photos'])
         && request.resource.data.keys().hasAll(['title', 'body', 'kind', 'createdBy', 'createdAt'])
+        && (!('photos' in request.resource.data)
+            || (request.resource.data.photos is list && request.resource.data.photos.size() <= 3
+                && (request.resource.data.photos.size() < 1 || annPhotoOk(request.resource.data.photos[0]))
+                && (request.resource.data.photos.size() < 2 || annPhotoOk(request.resource.data.photos[1]))
+                && (request.resource.data.photos.size() < 3 || annPhotoOk(request.resource.data.photos[2]))))
         && request.resource.data.title is string && request.resource.data.title.size() <= 120
         && request.resource.data.body is string && request.resource.data.body.size() <= 1000
         && request.resource.data.kind in ['news', 'book', 'meeting', 'important']

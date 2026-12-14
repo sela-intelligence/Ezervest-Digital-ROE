@@ -1,5 +1,5 @@
 rules_version = '2';
-// Firebase Storage rules. Meeting-minutes PDFs and private-message attachments (voice notes, photos, documents) are stored. Everything else is denied.
+// Firebase Storage rules. Meeting-minutes PDFs, announcement photos and private-message attachments (voice notes, photos, documents) are stored. Everything else is denied.
 // Membership and role are read from Firestore (members/{uid}), the same source as firestore.rules.
 service firebase.storage {
   match /b/{bucket}/o {
@@ -24,6 +24,20 @@ service firebase.storage {
         && request.resource.contentType == 'application/pdf'
         && request.resource.size > 0
         && request.resource.size <= 15 * 1024 * 1024;
+      allow update, delete: if false;
+    }
+
+    // Announcement photos: any active member (and the administrator) can see them; only the administrator or Secretary may add
+    // them, into their own folder, one new file at a time (never overwritten or deleted), JPEG/PNG/WebP, max 3 MB each.
+    // The portal shrinks every photo to about 1400 px before it is uploaded, so real files are far smaller than this limit.
+    match /announcement-photos/{uid}/{file} {
+      allow read: if isAdmin() || activeMember();
+      allow create: if resource == null
+        && (isAdmin() || isSecretary())
+        && uid == request.auth.uid
+        && request.resource.size > 0
+        && request.resource.size <= 3 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|png|webp)');
       allow update, delete: if false;
     }
 

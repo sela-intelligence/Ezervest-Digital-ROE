@@ -62,5 +62,17 @@ describe('Storage rules (meeting minutes)', () => {
     await assertFails(uploadBytes(ref(st('mem1'), 'message-files/mem1/own.webm'), small, { contentType: 'audio/webm' }));
     await assertFails(deleteObject(ref(st('mem1'), 'message-files/mem1/own.webm')));
   });
+  it('announcement photos: only the administrator or Secretary can add them (JPEG/PNG/WebP, 3 MB, own folder); members can see them', async () => {
+    const jpg = new Uint8Array([255, 216, 255, 224]), m = { contentType: 'image/jpeg' };
+    await assertSucceeds(uploadBytes(ref(st('sec1'), 'announcement-photos/sec1/a.jpg'), jpg, m));
+    await assertSucceeds(getBytes(ref(st('mem1'), 'announcement-photos/sec1/a.jpg')));
+    await assertFails(uploadBytes(ref(st('mem1'), 'announcement-photos/mem1/a.jpg'), jpg, m));
+    await assertFails(uploadBytes(ref(st('sec1'), 'announcement-photos/mem1/b.jpg'), jpg, m));
+    await assertFails(uploadBytes(ref(st('sec1'), 'announcement-photos/sec1/c.svg'), jpg, { contentType: 'image/svg+xml' }));
+    await assertFails(uploadBytes(ref(st('sec1'), 'announcement-photos/sec1/big.jpg'), new Uint8Array(3 * 1024 * 1024 + 1), m));
+    await assertFails(uploadBytes(ref(st('sec1'), 'announcement-photos/sec1/a.jpg'), jpg, m));
+    await assertFails(deleteObject(ref(st('sec1'), 'announcement-photos/sec1/a.jpg')));
+    await assertFails(getBytes(ref(st('pend1'), 'announcement-photos/sec1/a.jpg')));
+  });
   it('any other path is closed', async () => assertFails(uploadBytes(ref(st('sec1'), 'other/x.pdf'), pdf, meta)));
 });
