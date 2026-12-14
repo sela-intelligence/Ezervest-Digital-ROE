@@ -1,0 +1,26 @@
+/* Announcement pop-up redesign. Load AFTER noticeboard.css */
+.nb-sheet{max-height:94vh;max-height:94dvh}
+#nbModal .nb-sh-top{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px 12px;padding:12px 20px 16px;border-bottom:1px solid #E9EEF8}
+#nbModal .nb-sh-top>div{display:contents}
+#nbModal .nb-sh-top>:first-child{grid-column:1;grid-row:1;width:44px;height:44px}
+#nbModal .nb-sh-tag{grid-column:2;grid-row:1;margin:0;letter-spacing:.02em;text-transform:none;font-size:13px;gap:4px 10px}
+#nbModal .nb-sh-x{grid-column:3;grid-row:1;width:44px;height:44px}
+#nbModal .nb-sh-top h3{grid-column:1/-1;grid-row:2;margin:0;font-size:clamp(22px,6.4vw,28px);line-height:1.18;text-wrap:balance}
+#nbModal .nb-full{overflow-x:hidden;overflow-wrap:anywhere;padding:18px 20px 24px}
+#nbModal .nb-pics{float:none;width:100%;max-width:none;margin:0 0 18px;grid-template-columns:repeat(2,1fr)}
+#nbModal .nb-pics-1{grid-template-columns:1fr}
+#nbModal .nb-pics-3 .nb-pic:first-child{grid-column:1/-1}
+#nbModal .nb-pics-1 img,#nbModal .nb-pics-3 .nb-pic:first-child img{aspect-ratio:16/10}
+#nbModal .nb-full>p{font-size:17px;color:#1D2E58;max-width:65ch}
+.nb-src{display:flex;align-items:center;gap:12px;margin:18px 0;padding:14px 16px;border:1px solid #DCE4F5;border-left:4px solid #E6AE35;border-radius:14px;background:#F7F9FE;text-decoration:none;color:#062B72}
+.nb-src span{flex:1;min-width:0;line-height:1.35}
+.nb-src b{display:block;font-size:15px}.nb-src small{display:block;font-size:12.5px;color:#5C6B8C}
+.nb-src i{font-style:normal;font-weight:800;font-size:13px;color:#0D3990}
+.nb-src:focus-visible{outline:3px solid #E6AE35;outline-offset:2px}
+.nb-tags{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}
+.nb-tags span{padding:3px 12px;border-radius:999px;background:#EAF0FC;color:#0D3990;font-size:13px;font-weight:700}
+#nbModal .nb-nav{padding:10px 20px 0;border-top:1px solid #E9EEF8}
+#nbModal .nb-nav button{min-height:44px;border:0;background:transparent;padding:0 4px}
+#nbModal .nb-sh-act{border-top:0;flex-wrap:nowrap;padding-top:8px}
+#nbModal .nb-sh-act .mv-btn{flex:1 1 0;min-width:0}
+#nbModal .nb-sh-act .mv-btn.gold{flex:2 1 0}
