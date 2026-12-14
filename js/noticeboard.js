@@ -65,6 +65,8 @@ function nbRich(body){
 }
 
 /* ---------- announcements the member should see ---------- */
+/* photo links stored on an announcement: only https links, at most three */
+function nbPhotos(p){return Array.isArray(p)?p.filter(u=>typeof u==='string'&&/^https:\/\//.test(u)).slice(0,3):[]}
 function nbAnnouncements(list){
  const now=Date.now(),out=[];
  (list||[]).forEach(a=>{
@@ -72,7 +74,7 @@ function nbAnnouncements(list){
   if(exp?exp.getTime()<now:age>14)return;
   out.push({id:'ann-'+a.id,kind:a.kind||'news',tone:imp?'important':'news',
    label:imp?'IMPORTANT':({book:'BOOK OF THE MONTH',meeting:'MEETING'}[a.kind]||'ANNOUNCEMENT'),
-   when:made?nbFmt(made):'',title:a.title||'Announcement',body:a.body||'',action:null,
+   when:made?nbFmt(made):'',title:a.title||'Announcement',body:a.body||'',photos:nbPhotos(a.photos),action:null,
    dismissible:!imp,rank:imp?0:1,t:made?made.getTime():now});
  });
  return out.sort((x,y)=>x.rank-y.rank||y.t-x.t);
@@ -123,8 +125,9 @@ function nbCard(x,i,n,preview){
  const act=preview?'':(x.action?`<button type="button" class="mv-btn gold" onclick="goTab('${x.action[1]}')">${esc(x.action[0])}</button>`:`<button type="button" class="mv-btn gold" onclick="nbOpen()">Read notice</button>`),
   tag=esc(x.label)+(n>1?` · ${i+1}/${n}`:''),
   tap=preview?'':' role="button" tabindex="0" onclick="nbOpen()" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();nbOpen()}"';
- const ty=x.tone==='important'?'important':(x.kind||'news');
- return `<div class="mv-next nb-next nb-t-${esc(ty)}"><span class="mv-next-ico">${nbSvg(x.tone==='important'?'important':x.kind)}</span><div class="mv-next-body"${tap}><p class="mv-eyebrow light">${tag}</p><b>${esc(x.title)}</b><span>${esc(nbPlain(x.body))}</span></div>${act}</div>`;
+ const ty=x.tone==='important'?'important':(x.kind||'news'),ph=(x.photos||[]),
+  thumb=ph.length?`<div class="nb-thumb"${preview?'':' role="button" tabindex="0" aria-label="Open the announcement with its photos" onclick="nbOpen()"'}><img src="${esc(ph[0])}" alt="" loading="lazy">${ph.length>1?`<em>+${ph.length-1}</em>`:''}</div>`:'';
+ return `<div class="mv-next nb-next nb-t-${esc(ty)}${ph.length?' nb-has-photo':''}"><span class="mv-next-ico">${nbSvg(x.tone==='important'?'important':x.kind)}</span><div class="mv-next-body"${tap}><p class="mv-eyebrow light">${tag}</p><b>${esc(x.title)}</b><span>${esc(nbPlain(x.body))}</span></div>${thumb}${act}</div>`;
 }
 function nbInner(){
  const items=nbItems();if(!items.length)return null;
@@ -148,6 +151,14 @@ function nbPaint(dir){
 }
 function nbStep(d){if(NB.busy)return;const it=nbItems();if(it.length<2)return;let i=it.findIndex(x=>x.id===NB.id);if(i<0)i=0;NB.id=it[(i+d+it.length)%it.length].id;nbPaint(1)}
 /* full message in a simple sheet */
+/* photos in the full message: a column on the right-hand side, text flows beside it; tap a photo to see it full size */
+function nbPics(p){p=p||[];if(!p.length)return '';return `<div class="nb-pics nb-pics-${p.length}">${p.map((u,i)=>`<button type="button" class="nb-pic" aria-label="View photo ${i+1} of ${p.length}" onclick="nbZoom(${i})"><img src="${esc(u)}" alt="Announcement photo ${i+1}" loading="lazy"></button>`).join('')}</div>`}
+function nbZoom(i){
+ const x=nbItems().find(v=>v.id===NB.id);if(!x||!(x.photos||[])[i])return;
+ const z=document.createElement('div');z.id='nbZoom';z.className='nb-zoom';z.setAttribute('role','dialog');z.setAttribute('aria-label','Photo');
+ z.onclick=()=>z.remove();z.innerHTML=`<img src="${esc(x.photos[i])}" alt="Announcement photo ${i+1}"><button type="button" class="nb-zoom-x" aria-label="Close photo">×</button>`;
+ document.body.appendChild(z);
+}
 function nbNav(d){const it=nbItems(),i=it.findIndex(v=>v.id===NB.id);if(it.length<2||i<0)return;NB.id=it[(i+d+it.length)%it.length].id;nbOpen();try{nbPaint(0)}catch(_){}}
 function nbOpen(){
  const it=nbItems(),idx=it.findIndex(v=>v.id===NB.id),x=it[idx];if(!x)return;NB.open=1;NB.paused=1;nbClose(1);
@@ -158,11 +169,11 @@ function nbOpen(){
   cls=x.action?`<button type="button" class="mv-btn nb-quiet" onclick="nbClose()">Close</button>`:'',
   arr='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">',
   nav=it.length>1?`<div class="nb-nav"><button type="button" onclick="nbNav(-1)" aria-label="Previous notice">${arr}<path d="M15 6l-6 6 6 6"/></svg>Previous</button><span>${idx+1} of ${it.length}</span><button type="button" onclick="nbNav(1)" aria-label="Next notice">Next${arr}<path d="M9 6l6 6-6 6"/></svg></button></div>`:'';
- m.innerHTML=`<div class="nb-sheet" role="dialog" aria-modal="true" aria-label="${esc(x.title)}"><div class="nb-grab" aria-hidden="true"></div><div class="nb-sh-top"><span class="nb-sh-ico">${nbSvg(x.tone==='important'?'important':x.kind)}</span><div><p class="nb-sh-tag"><span class="nb-chip">${esc(x.label)}</span>${x.when?'<span>'+esc(x.when)+'</span>':''}</p><h3>${esc(x.title)}</h3></div><button type="button" class="nb-sh-x" aria-label="Close" onclick="nbClose()">×</button></div><div class="nb-full">${nbRich(x.body)}</div>${nav}<div class="nb-sh-act">${main}${cls}${dis}</div></div>`;
+ m.innerHTML=`<div class="nb-sheet" role="dialog" aria-modal="true" aria-label="${esc(x.title)}"><div class="nb-grab" aria-hidden="true"></div><div class="nb-sh-top"><span class="nb-sh-ico">${nbSvg(x.tone==='important'?'important':x.kind)}</span><div><p class="nb-sh-tag"><span class="nb-chip">${esc(x.label)}</span>${x.when?'<span>'+esc(x.when)+'</span>':''}</p><h3>${esc(x.title)}</h3></div><button type="button" class="nb-sh-x" aria-label="Close" onclick="nbClose()">×</button></div><div class="nb-full">${nbPics(x.photos)}${nbRich(x.body)}</div>${nav}<div class="nb-sh-act">${main}${cls}${dis}</div></div>`;
  document.body.appendChild(m);document.addEventListener('keydown',nbEsc);
 }
-function nbEsc(e){if(e.key==='Escape')nbClose()}
-function nbClose(keep){const m=document.getElementById('nbModal');if(m)m.remove();document.removeEventListener('keydown',nbEsc);if(!keep){NB.open=0;NB.paused=0}}
+function nbEsc(e){if(e.key!=='Escape')return;const z=document.getElementById('nbZoom');if(z){z.remove();return}nbClose()}
+function nbClose(keep){const z=document.getElementById('nbZoom');if(z)z.remove();const m=document.getElementById('nbModal');if(m)m.remove();document.removeEventListener('keydown',nbEsc);if(!keep){NB.open=0;NB.paused=0}}
 function nbDismiss(id){const o=nbRead();o[id]=Date.now();nbWrite(o);nbClose();nbPaint(0)}
 /* automatic rotation: every 9 seconds the notice slides off and the next slides in; stops while reading, hovering or touching */
 if(!window.__nbTimer){window.__nbTimer=setInterval(()=>{try{
@@ -172,11 +183,57 @@ if(!window.__nbTimer){window.__nbTimer=setInterval(()=>{try{
 (function(){const base=home;home=function(){const h=base.apply(this,arguments);try{const b=nbHTML();if(b){setTimeout(nbHint,0);setTimeout(nbHint,400)}return b?h.replace('<div class="mv">','<div class="mv">'+b):h}catch(e){console.warn('Notice board skipped:',e);return h}}})();
 
 /* ---------- ADMIN: Announcements page ---------- */
+/* photos chosen in the composer: [{blob,url}] — shrunk to about 1400 px (JPEG) before upload so they load fast on mobile data */
+const NB_MAXPICS=3;
+NB.pics=NB.pics||[];
+function nbShrink(file){
+ return new Promise((res,rej)=>{
+  const im=new Image(),u=URL.createObjectURL(file);
+  im.onload=()=>{URL.revokeObjectURL(u);const k=Math.min(1,1400/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');
+   c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));
+   const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);
+   c.toBlob(b=>b?res(b):rej(new Error('Could not prepare that photo.')),'image/jpeg',.82)};
+  im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('That file could not be read as a photo. Use a JPG, PNG or WebP image.'))};
+  im.src=u;
+ });
+}
+async function nbAddPics(inp){
+ const files=[...(inp.files||[])];inp.value='';
+ try{
+  for(const f of files){
+   if(NB.pics.length>=NB_MAXPICS)throw'You can add up to '+NB_MAXPICS+' photos.';
+   if(!/^image\//.test(f.type||''))throw'Only photos can be added.';
+   const b=await nbShrink(f);NB.pics.push({blob:b,url:URL.createObjectURL(b),name:f.name});
+  }
+  note('nbmsg','');
+ }catch(e){note('nbmsg',e&&e.message?e.message:e)}
+ nbPicsPaint();nbPreview();
+}
+function nbRmPic(i){const p=NB.pics.splice(i,1)[0];if(p)URL.revokeObjectURL(p.url);nbPicsPaint();nbPreview()}
+function nbPicsHTML(){
+ const th=NB.pics.map((p,i)=>`<div class="nbx-ph"><img src="${esc(p.url)}" alt="Photo ${i+1}"><button type="button" class="nbx-rm" aria-label="Remove photo ${i+1}" onclick="nbRmPic(${i})" style="position:absolute!important;top:5px!important;right:5px!important;width:26px!important;height:26px!important;min-width:0!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important;border-radius:50%!important;background:rgba(4,20,56,.82)!important;color:#fff!important;font-size:17px!important;line-height:1!important;box-shadow:none!important;display:grid!important;place-items:center!important">×</button></div>`).join('');
+ const add=NB.pics.length<NB_MAXPICS?`<label class="nbx-add"><input type="file" accept="image/*" multiple onchange="nbAddPics(this)"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="11" r="2"/><path d="M21 16l-5-5-8 8"/></svg><span>${NB.pics.length?'Add another':'Add photo'}</span></label>`:'';
+ return th+add;
+}
+function nbPicsPaint(){const e=$('nbPics');if(e)e.innerHTML=nbPicsHTML()}
+async function nbUploadPics(){
+ if(!NB.pics.length)return [];
+ if(!storage)throw'Photos cannot be uploaded right now.';
+ const out=[];
+ for(let i=0;i<NB.pics.length;i++){
+  const path='announcement-photos/'+U.uid+'/'+Date.now()+'-'+i+'-'+Math.random().toString(36).slice(2,8)+'.jpg',
+   task=storage.ref(path).put(NB.pics[i].blob,{contentType:'image/jpeg'});
+  const btn=$('nbgo');
+  await new Promise((res,rej)=>task.on('state_changed',sn=>{if(btn)btn.textContent='Uploading photo '+(i+1)+' of '+NB.pics.length+'… '+Math.round(100*sn.bytesTransferred/Math.max(1,sn.totalBytes))+'%'},rej,res));
+  out.push(await task.snapshot.ref.getDownloadURL());
+ }
+ return out;
+}
 const NB_KINDS=[['important','Important (cannot be dismissed)'],['news','News'],['book','Book of the month'],['meeting','Meeting']];
 async function nbLoadAll(){if(NB.loading)return;NB.loading=1;try{const s=await db.collection('announcements').orderBy('createdAt','desc').limit(50).get();NB.all=s.docs.map(d=>({id:d.id,...d.data()}))}catch(e){NB.all=anns.slice()}NB.loading=0;if(tab==='adminNotices')render()}
 function nbDraft(){
  const k=($('nbk')||{}).value||'important',t=(($('nbt')||{}).value||'').trim(),b=(($('nbb')||{}).value||'').trim();
- return {id:'draft',kind:k,tone:k==='important'?'important':'news',label:k==='important'?'IMPORTANT':({book:'BOOK OF THE MONTH',meeting:'MEETING'}[k]||'ANNOUNCEMENT'),when:nbFmt(new Date()),title:t||'Your title appears here',body:b||'Your message appears here.',dismissible:k!=='important'};
+ return {id:'draft',kind:k,tone:k==='important'?'important':'news',label:k==='important'?'IMPORTANT':({book:'BOOK OF THE MONTH',meeting:'MEETING'}[k]||'ANNOUNCEMENT'),when:nbFmt(new Date()),title:t||'Your title appears here',body:b||'Your message appears here.',photos:NB.pics.map(p=>p.url),dismissible:k!=='important'};
 }
 function nbPreview(){const p=$('nbPrev');if(!p)return;const d=nbDraft();p.className='nb nb-preview';p.querySelector('.nb-slide').innerHTML=nbCard(d,0,1,true);const c=$('nbCnt');if(c)c.textContent=(($('nbb')||{}).value||'').length+' / 1000'}
 /* composer helpers: add a layout line at the cursor, or start from a ready-made event layout */
@@ -195,9 +252,12 @@ async function nbPost(){
   const k=$('nbk').value,t=$('nbt').value.trim(),b=$('nbb').value.trim(),days=parseInt($('nbd').value,10)||7;
   if(!t||!b)throw'Enter a title and a message.';if(t.length>120||b.length>1000)throw'Title: 120 characters, message: 1000 characters at most.';
   const btn=$('nbgo');if(btn)btn.disabled=true;
-  await db.collection('announcements').add({title:t,body:b,kind:k,createdBy:U.uid,createdAt:TS(),expiresAt:firebase.firestore.Timestamp.fromDate(new Date(Date.now()+days*864e5))});
+  const photos=await nbUploadPics(),doc={title:t,body:b,kind:k,createdBy:U.uid,createdAt:TS(),expiresAt:firebase.firestore.Timestamp.fromDate(new Date(Date.now()+days*864e5))};
+  if(photos.length)doc.photos=photos;
+  await db.collection('announcements').add(doc);
+  NB.pics.forEach(p=>URL.revokeObjectURL(p.url));NB.pics=[];
   NB.all=null;NB.id='';await refresh();render();
- }catch(e){const btn=$('nbgo');if(btn)btn.disabled=false;note('nbmsg',e&&e.code==='permission-denied'?'You are not allowed to post announcements. Deploy the updated firestore.rules, then try again.':e)}
+ }catch(e){const btn=$('nbgo');if(btn){btn.disabled=false;btn.textContent='Post to all members'}note('nbmsg',e&&e.code&&/permission-denied|unauthorized/.test(e.code)?'You are not allowed to post this. Deploy the updated firestore.rules and storage.rules, then try again.':(e&&e.message)||e)}
 }
 async function nbRemove(id){
  if(me.role!=='admin')return;if(!confirm('Remove this announcement for every member?'))return;
@@ -211,7 +271,7 @@ function adminNoticesPage(){
  const nLive=list.filter(isLive).length,nImp=list.filter(a=>isLive(a)&&a.kind==='important').length;
  const kindName=k=>k==='important'?'Important':({book:'Book of the month',meeting:'Meeting'}[k]||'News');
  const rows=list.map(a=>{const made=nbDate(a.createdAt),exp=nbDate(a.expiresAt),live=isLive(a);
-  return `<div class="nbx-item"><span class="nbx-ico nbx-${esc(a.kind||'news')}">${nbSvg(a.kind==='important'?'important':(a.kind||'news'))}</span><div class="nbx-text"><b>${esc(a.title)}</b><span class="nbx-meta"><span class="nbx-chip nbx-${esc(a.kind||'news')}">${esc(kindName(a.kind))}</span>${made?nbFmt(made):'just now'}${exp?' · until '+nbFmt(exp):''}</span></div><div class="nbx-side"><span class="nbx-status ${live?'live':'ended'}">${live?'Live':'Ended'}</span>${me.role==='admin'?`<button type="button" class="nbx-remove" onclick="nbRemove('${esc(a.id)}')">Remove</button>`:''}</div></div>`}).join('')||'<p class="nbx-empty">No announcements yet. Post your first notice above.</p>';
+  return `<div class="nbx-item"><span class="nbx-ico nbx-${esc(a.kind||'news')}">${nbSvg(a.kind==='important'?'important':(a.kind||'news'))}</span><div class="nbx-text"><b>${esc(a.title)}</b><span class="nbx-meta"><span class="nbx-chip nbx-${esc(a.kind||'news')}">${esc(kindName(a.kind))}</span>${made?nbFmt(made):'just now'}${exp?' · until '+nbFmt(exp):''}${nbPhotos(a.photos).length?' · '+nbPhotos(a.photos).length+' photo'+(nbPhotos(a.photos).length>1?'s':''):''}</span></div><div class="nbx-side"><span class="nbx-status ${live?'live':'ended'}">${live?'Live':'Ended'}</span>${me.role==='admin'?`<button type="button" class="nbx-remove" onclick="nbRemove('${esc(a.id)}')">Remove</button>`:''}</div></div>`}).join('')||'<p class="nbx-empty">No announcements yet. Post your first notice above.</p>';
  return `<div class="workspace-page nbx">${workspacePageIntro('COMMUNICATION','Announcements','Post a notice that appears at the top of every member’s home page. Members see one notice at a time, together with their own reminders.')}
 <div class="nbx-stats"><div><b>${nLive}</b><span>Live now</span></div><div><b>${nImp}</b><span>Important</span></div><div><b>${list.length}</b><span>Total posted</span></div></div>
 <section class="workspace-section nbx-compose"><div class="nbx-head"><span class="nbx-step">1</span><div><h3>New announcement</h3><p>Write it, check the preview, then post.</p></div></div>
@@ -221,6 +281,7 @@ function adminNoticesPage(){
 <div class="nbx-tools" role="toolbar" aria-label="Add layout to the message"><button type="button" onclick="nbInsert('# ')">Heading</button><button type="button" onclick="nbInsert('- ')">Bullet</button><button type="button" onclick="nbInsert('Date: ')">Date</button><button type="button" onclick="nbInsert('Time: ')">Time</button><button type="button" onclick="nbInsert('Venue: ')">Venue</button><button type="button" onclick="nbInsert('Deadline: ')">Deadline</button><button type="button" class="nbx-tpl" onclick="nbTemplate()">Event layout</button></div>
 <label class="s"><textarea id="nbb" rows="7" maxlength="1000" placeholder="Write the message. Use the buttons above to add a heading, bullets, or Date / Time / Venue lines." oninput="nbPreview()"></textarea></label>
 <p class="nbx-hint">Start a line with <b>#</b> for a heading, <b>-</b> for a bullet, or <b>Date:</b> <b>Time:</b> <b>Venue:</b> for event details. Leave a blank line between paragraphs.</p></div>
+<div class="nbx-wide nbx-photos"><label class="s">Photos <span class="nbx-cnt">optional · up to 3</span></label><div id="nbPics" class="nbx-pics">${nbPicsHTML()}</div><p class="nbx-hint">Members see the photos on the right-hand side of the announcement. Photos are resized automatically.</p></div>
 <label class="s nbx-wide">Keep it visible for<select id="nbd"><option value="1">1 day</option><option value="3">3 days</option><option value="7" selected>7 days</option><option value="14">14 days</option><option value="30">30 days</option></select></label></div>
 <p class="nbx-prev-label">Preview <span>how members will see it</span></p>
 <section id="nbPrev" class="nb nb-preview"><div class="nb-slide">${nbCard(nbDraft(),0,1,true)}</div></section>
