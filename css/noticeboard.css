@@ -73,6 +73,32 @@
 @media(prefers-reduced-motion:reduce){.nb-sheet,.nb-modal{animation:none}}
 @media(min-width:700px){.nb-modal{align-items:center}.nb-sheet{border-radius:28px;max-height:84vh}}
 
+/* ---------- photos ---------- */
+/* card: a small photo on the right-hand side of the text */
+.nb-thumb{position:relative;flex:none;width:72px;height:72px;border-radius:16px;overflow:hidden;border:2px solid #fff;box-shadow:0 6px 16px rgba(6,43,114,.2);background:#E9EFFA;cursor:pointer}
+.nb-thumb img{display:block;width:100%;height:100%;object-fit:cover}
+.nb-thumb em{position:absolute;right:4px;bottom:4px;padding:1px 6px;border-radius:999px;background:rgba(4,20,56,.78);color:#fff;font:700 11px/1.5 inherit;font-style:normal}
+.nb-has-photo .mv-next-body{flex:1 1 0}
+@media(max-width:640px){.nb-thumb{width:68px;height:68px}#app .nb .nb-has-photo .mv-next-ico{display:none}}
+/* full message: photos in a column on the right; the text flows beside them and then under them */
+.nb-pics{float:right;display:grid;gap:8px;width:40%;max-width:210px;margin:4px 0 12px 16px}
+.nb-pic{display:block;width:100%;padding:0;border:0;border-radius:16px;overflow:hidden;background:#E9EFFA;cursor:zoom-in;box-shadow:0 8px 20px rgba(6,43,114,.18)}
+.nb-pic img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover}
+.nb-pics-3 .nb-pic img,.nb-pics-2 .nb-pic img{aspect-ratio:1/1}
+.nb-full::after{content:"";display:block;clear:both}
+.nb-zoom{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:16px;background:rgba(2,10,30,.92);cursor:zoom-out;animation:nbFade .15s ease-out}
+.nb-zoom img{max-width:100%;max-height:100%;object-fit:contain;border-radius:12px}
+.nb-zoom-x{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:14px;width:42px;height:42px;border:0;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:26px;line-height:1;cursor:pointer}
+/* admin composer: chosen photos */
+.nbx-pics{display:flex;flex-wrap:wrap;gap:10px}
+.nbx-ph{position:relative;width:92px;height:92px;border-radius:14px;overflow:hidden;border:1px solid #E3EAF7;box-shadow:0 4px 12px rgba(6,43,114,.1)}
+.nbx-ph img{display:block;width:100%;height:100%;object-fit:cover}
+#app .nbx.nbx.nbx.nbx.nbx.nbx.nbx.nbx .nbx-ph button.nbx-rm{position:absolute!important;top:5px!important;right:5px!important;left:auto!important;width:26px!important;height:26px!important;min-width:0!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important;border-radius:50%!important;background:rgba(4,20,56,.82)!important;color:#fff!important;font-size:17px!important;line-height:1!important;box-shadow:none!important;cursor:pointer;display:grid!important;place-items:center}
+.nbx-add svg{display:block}.nbx-add span{display:block;line-height:1.2}
+.nbx-add{position:relative;display:grid;place-items:center;align-content:center;gap:4px;width:92px;height:92px;border:1.5px dashed #9FB2DB;border-radius:14px;background:#F5F8FD;color:#0D3990;font-size:12px;font-weight:700;cursor:pointer;text-align:center}
+.nbx-add input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.nbx-add:focus-within{outline:3px solid #E6AE35;outline-offset:2px}
+
 /* ---------- admin: Announcements page ---------- */
 .nbx .nbx-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
 .nbx .nbx-stats>div{display:grid;gap:2px;padding:14px 10px;border:1px solid #e3eaf7;border-radius:16px;background:#fff;text-align:center;box-shadow:0 6px 16px rgba(6,43,114,.06)}
