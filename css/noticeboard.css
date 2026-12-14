@@ -99,6 +99,9 @@
 .nbx-add input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 .nbx-add:focus-within{outline:3px solid #E6AE35;outline-offset:2px}
 
+#app .nbx .nbx-side{grid-auto-flow:column;gap:8px}
+#app .nbx.nbx.nbx.nbx.nbx.nbx.nbx.nbx.nbx.nbx.nbx.nbx.nbx.nbx.nbx.nbx.nbx.nbx.nbx button.nbx-edit{min-height:32px!important;padding:0 12px!important;border:1px solid #cfdcf3!important;border-radius:10px!important;background:#f1f6ff!important;color:#0D3990!important;font-size:12px;font-weight:800;box-shadow:none!important;cursor:pointer}
+#app .nbx.nbx.nbx.nbx.nbx.nbx.nbx.nbx.nbx.nbx.nbx.nbx.nbx.nbx.nbx.nbx.nbx.nbx.nbx button.nbx-cancel{width:100%;min-height:46px!important;margin-top:10px;border:1px solid #cfdcf3!important;border-radius:14px!important;background:#fff!important;color:#4A5A7A!important;font-size:14px;font-weight:700;box-shadow:none!important;cursor:pointer}
 /* ---------- admin: Announcements page ---------- */
 .nbx .nbx-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
 .nbx .nbx-stats>div{display:grid;gap:2px;padding:14px 10px;border:1px solid #e3eaf7;border-radius:16px;background:#fff;text-align:center;box-shadow:0 6px 16px rgba(6,43,114,.06)}
